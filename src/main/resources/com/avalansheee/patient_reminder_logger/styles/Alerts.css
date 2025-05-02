@@ -1,0 +1,67 @@
+.root {
+    -fx-font-family: "Corbel";
+}
+
+.mfx-button {
+    -fx-cursor: hand;
+}
+
+#headerAnch {
+    -fx-background-color: linear-gradient(to bottom, black, slategrey);
+}
+#headerAnch:pressed {
+    -fx-opacity: 0.7;
+}
+
+#headerLabel {
+    -fx-font-size: 15px;
+    -fx-font-weight: 700;
+    -fx-text-fill: black;
+}
+#bodyLabel {
+    -fx-font-size: 13px;
+    -fx-font-weight: 400;
+    -fx-text-fill: black;
+}
+
+
+#apprCenterAnch {
+    -fx-background-color: linear-gradient(to bottom, silver, mediumseagreen);
+}
+
+
+#errCenterAnch {
+    -fx-background-color: linear-gradient(to bottom, silver, #F13A2C);
+}
+
+#warnCenterAnch {
+    -fx-background-color: linear-gradient(to bottom, silver, #FFCC00);
+}
+
+#confCenterAnch {
+    -fx-background-color: linear-gradient(to bottom, silver, royalblue);
+}
+
+
+
+
+
+
+
+#closeButton {
+    -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
+    -fx-background-image : url('../images/closeIcon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
+}
+
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
+}
+
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
+}
+

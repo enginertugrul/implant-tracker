@@ -1,0 +1,171 @@
+.root {
+    -fx-font-family: "Corbel";
+    -fx-font-size: 13px;
+}
+
+#additionPane {
+    -fx-background-image: url('../images/additionBg.jpg');
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-font-family: "Corbel";
+}
+
+.mfx-button {
+    -fx-font-size: 11px;
+    -fx-font-weight: 900;
+    -fx-background-image: url('../images/additionButtons.jpg');
+    -fx-background-size: cover;
+    -fx-cursor: hand;
+}
+.mfx-button:hover {
+    -fx-opacity: 0.5;
+}
+
+
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell {
+    -fx-background-image: url('../images/additionComboBox.jpg');
+    -fx-background-size: cover;
+    -fx-font-size: 11px;
+    -fx-alignment: center;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell .label {
+    -fx-text-fill: black;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover {
+    -fx-opacity: 0.5;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover .label {
+    -fx-text-fill: black;
+    -fx-font-weight: 900;
+    -fx-font-size: 12px;
+}
+.mfx-combo-box .caret .mfx-ripple-generator:hover , .mfx-combo-box .caret:hover{
+    -fx-background-color: darkgrey;
+    -fx-effect: dropshadow(three-pass-box, lightslategrey, 10, 0, 0, 0);
+    -fx-cursor: hand;
+}
+
+
+
+.date-picker {
+    -fx-background-color: darkseagreen;
+}
+.date-picker .text-field {
+    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
+}
+
+
+.custom-text-field {
+    -fx-focus-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
+}
+
+
+
+
+
+
+.check-box {
+    -fx-focus-color: transparent;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, white, 10, 0, 0, 0);
+}
+
+
+.check-box:selected .box {
+    -fx-effect: dropshadow(three-pass-box, darkgoldenrod, 10, 0, 0, 0);
+}
+
+
+
+
+
+
+
+#headerBar {
+    -fx-background-image: url('../images/additionBar.jpg');
+    -fx-background-size: cover;
+}
+#headerBar:pressed {
+    -fx-opacity: 0.7;
+}
+#headerBar .label {
+    -fx-text-fill: darkblue;
+    -fx-font-weight: 900;
+    -fx-font-size: 13px;
+}
+
+.split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-padding: 1px;
+}
+
+
+#maximizeButton {
+    -fx-background-color: linear-gradient(to bottom, darkgreen, springgreen);
+    -fx-background-image : url('../images/maximizeIcon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 20px;
+}
+#maximizeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, lawngreen, seaGreen);
+}
+#maximizeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, lawngreen, seagreen);
+}
+
+
+
+#minimizeButton {
+    -fx-background-color: linear-gradient(to bottom, darkgreen, springgreen);
+    -fx-background-image : url('../images/minimizeIcon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 20px;
+
+}
+#minimizeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, lawngreen, seagreen);
+}
+#minimizeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, lawngreen, seagreen);
+}
+
+
+#closeButton {
+    -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
+    -fx-background-image : url('../images/closeIcon.png');
+    -fx-background-size: 15px 15px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
+    -fx-background-radius: 20px;
+}
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
+}
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
+}
+
+
+
+
+#toTaskBar {
+    -fx-background-color: linear-gradient(to bottom, darkgreen, springgreen);
+    -fx-background-image : url('../images/toTaskBarIcon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 24px;
+}
+#toTaskBar:hover {
+    -fx-background-color: linear-gradient(to bottom, lawngreen, seaGreen);
+}
+#toTaskBar:pressed {
+    -fx-background-color: linear-gradient(to bottom, lawngreen, seaGreen);
+}

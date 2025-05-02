@@ -1,0 +1,243 @@
+.root {
+    -fx-font-family: "Corbel";
+    -fx-font-weight: bold;
+}
+
+#donePane {
+    -fx-background-image: url('../images/doneBg.jpg');
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+}
+
+
+
+.mfx-button {
+    -fx-background-image: url('../images/doneButtons.png');
+    -fx-background-size: cover;
+    -fx-font-weight: 900;
+    -fx-font-size: 11px;
+    -fx-effect: dropshadow(three-pass-box, #000080, 10, 0, 0, 0);
+    -fx-cursor: hand;
+}
+
+.mfx-button:hover {
+    -fx-opacity: 0.7;
+}
+
+.check-box {
+    -fx-mark-color: transparent;
+    -fx-cursor: hand;
+}
+
+.check-box:selected {
+    -fx-mark-color: green;
+}
+
+.check-box:focused:selected {
+    -fx-text-fill: green;
+}
+
+.check-box:focused {
+    -fx-mark-color: red;
+    -fx-text-fill: red;
+}
+
+
+
+.table-view {
+    -fx-background-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, palegoldenrod, 5, 0.5, 0, 0);
+}
+
+
+.table-view .table-column{
+    -fx-alignment: CENTER;
+}
+
+.table-view .column-header-background .nested-column-header .table-column {
+    -fx-background-image : url('../images/doneColHeader.jpg');
+    -fx-background-size: cover;
+}
+
+
+.table-view .column-header, .table-view .column-header .label {
+    -fx-text-fill: royalblue;
+    -fx-font-size: 14px;
+    -fx-font-weight: 900;
+    -fx-effect: dropshadow(three-pass-box, navajowhite, 7, 0.2, 0, 1);
+
+}
+
+
+.table-view .table-row-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: darkblue;
+    -fx-cursor: hand;
+}
+
+
+.table-view .table-row-cell:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.5);
+    -fx-text-fill: black;
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+}
+
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: darkgoldenrod;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+}
+
+
+.table-view .label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 500;
+    -fx-text-fill: darkblue;
+    -fx-font-family: "Corbel";
+}
+
+
+
+#totalCount {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: darkblue;
+}
+
+
+
+
+
+
+.table-view .scroll-bar {
+    -fx-background-color: navajowhite;
+}
+.table-view .scroll-bar:vertical .track , .table-view .scroll-bar:horizontal .track {
+    -fx-background-color: navajowhite;
+    -fx-background-radius: 10px;
+    -fx-pref-width: 12px;
+}
+.table-view .scroll-bar:vertical .thumb, .table-view .scroll-bar:horizontal .thumb {
+    -fx-background-color: darkgoldenrod;
+    -fx-background-radius: 10px;
+    -fx-pref-width: 12px;
+}
+.table-view .scroll-bar:vertical .thumb:hover,
+.table-view .scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: gold;
+}
+
+.table-view .scroll-bar:vertical .track:hover,
+.table-view .scroll-bar:horizontal .track:hover {
+    -fx-background-color: white;
+}
+.table-view .scroll-bar .increment-button,
+.table-view .scroll-bar .decrement-button {
+    -fx-background-color: darkgray;
+    -fx-background-radius: 5px;
+}
+.table-view .scroll-bar .increment-arrow,
+.table-view .scroll-bar .decrement-arrow {
+    -fx-background-color: forestgreen;
+}
+
+
+
+
+.text-field {
+    -fx-effect: dropshadow(three-pass-box, #000080, 17, 0, 0, 0);
+    -fx-text-fill: darkgoldenrod;
+    -fx-focus-color: yellow;
+}
+
+
+
+#headerBar {
+    -fx-background-image: url('../images/doneBar.jpg');
+    -fx-background-size: cover;
+}
+#headerBar:pressed {
+    -fx-opacity: 0.7;
+}
+#headerBar .label {
+    -fx-text-fill: darkblue;
+    -fx-font-weight: 900;
+    -fx-font-size: 13px;
+}
+
+.split-pane-divider {
+    -fx-background-color: darkgoldenrod;
+    -fx-padding: 0.5;
+}
+
+
+#maximizeButton {
+    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
+    -fx-background-image : url('../images/maximizeIcon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 20px;
+}
+#maximizeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
+}
+#maximizeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
+}
+
+
+
+#minimizeButton {
+    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
+    -fx-background-image : url('../images/minimizeIcon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 20px;
+
+}
+#minimizeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
+}
+#minimizeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
+}
+
+
+#closeButton {
+    -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
+    -fx-background-image : url('../images/closeIcon.png');
+    -fx-background-size: 15px 15px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
+    -fx-background-radius: 20px;
+}
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
+}
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
+}
+
+
+
+
+#toTaskBar {
+    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
+    -fx-background-image : url('../images/toTaskBarIcon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 24px;
+}
+#toTaskBar:hover {
+    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
+}
+#toTaskBar:pressed {
+    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
+}

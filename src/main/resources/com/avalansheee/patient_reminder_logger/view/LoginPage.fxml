@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import io.github.palexdev.materialfx.controls.MFXPasswordField?>
+<?import io.github.palexdev.materialfx.controls.MFXTextField?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="800.0" stylesheets="@../styles/LoginPage.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.LoginPageController">
+    <children>
+        <SplitPane dividerPositions="0.5" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" orientation="VERTICAL" prefHeight="800.0" prefWidth="800.0">
+            <items>
+                <AnchorPane fx:id="headerBar" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="496.0">
+                    <children>
+                        <MFXButton id="toTaskBar" fx:id="toTaskBar" layoutX="401.0" layoutY="1" prefHeight="25.0" prefWidth="29.0" text="" />
+                        <MFXButton id="maximizeButton" fx:id="maximizeButton" layoutX="433.0" layoutY="1" prefHeight="25.0" prefWidth="29.0" text="" />
+                        <MFXButton id="minimizeButton" fx:id="minimizeButton" layoutX="433.0" layoutY="1" prefHeight="25.0" prefWidth="29.0" text="" visible="false" />
+                        <MFXButton id="closeButton" fx:id="closeButton" layoutX="465.0" layoutY="1" prefHeight="26.0" prefWidth="29.0" text="" />
+                        <Label layoutX="35.0" layoutY="2.0" prefHeight="25.0" prefWidth="150.0" text="İmplant Hatırlatıcı Giriş" />
+                        <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../images/logo.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </AnchorPane>
+
+                <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="675.0" prefWidth="496.0">
+                    <children>
+                        <ImageView fitHeight="675.0" fitWidth="496.0" layoutY="-10.0">
+                            <image>
+                                <Image url="@../images/login.png" />
+                            </image>
+                        </ImageView>
+                        <MFXButton fx:id="loginButton" buttonType="RAISED" layoutX="263.0" layoutY="281.0" onAction="#handleLogin" styleClass="mfx-button" text="Giriş Yap" />
+                        <MFXTextField fx:id="usernameField" borderGap="2.0" floatMode="BORDER" floatingText="Kullanıcı Adı" floatingTextGap="1.0" layoutX="180.0" layoutY="162.0" prefHeight="43.0" prefWidth="150.0" styleClass="mfx-text-field" />
+                        <MFXPasswordField fx:id="passwordField" borderGap="2.0" floatMode="BORDER" floatingText="Şifre" hideCharacter="•" layoutX="180.0" layoutY="215.0" onAction="#handleLogin" prefHeight="43.0" prefWidth="185.0" styleClass="mfx-password-field" />
+                        <ImageView fitHeight="32.0" fitWidth="32.0" layoutX="132.0" layoutY="167.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../images/userIcon.png" />
+                            </image>
+                        </ImageView>
+                        <ImageView fitHeight="32.0" fitWidth="32.0" layoutX="132.0" layoutY="215.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../images/lockIcon.png" />
+                            </image>
+                        </ImageView>
+                        <ImageView fitHeight="115.0" fitWidth="199.0" layoutX="149.0" layoutY="55.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../images/implalogo.png" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </AnchorPane>
+            </items>
+        </SplitPane>
+    </children>
+</AnchorPane>
