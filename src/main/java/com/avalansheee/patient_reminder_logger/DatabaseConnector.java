@@ -1,22 +1,48 @@
 package com.avalansheee.patient_reminder_logger;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.*;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
+
 
 public class DatabaseConnector {
 
 
-    private static final String URL = "jdbc:mysql://localhost:3306/YOUR_DATABASE_NAME";
-    private static final String USER = "YOUR_USERNAME";
-    private static final String PASSWORD = "YOUR_PASSWORD";
 
 
 
-    public static Connection connect() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+private static Properties props = new Properties();
+private static final HikariDataSource dataSource;
+
+static {
+    HikariDataSource tempDataSource = null;
+    try (InputStream input = DatabaseConnector.class.getClassLoader().getResourceAsStream("config.properties")) {
+        props.load(input);
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(props.getProperty("db.url"));
+        config.setUsername(props.getProperty("db.user"));
+        config.setPassword(props.getProperty("db.password"));
+        config.setMaximumPoolSize(5);
+        config.setMinimumIdle(2);
+        config.setIdleTimeout(30000);
+        config.setConnectionTimeout(30000);
+        tempDataSource = new HikariDataSource(config);
+    } catch (IOException ex) {
+        ex.printStackTrace();
     }
+    dataSource = tempDataSource;
+}
+
+public static Connection connect() throws SQLException {
+    return dataSource.getConnection();
+}
+
 
 
 
@@ -44,15 +70,11 @@ public class DatabaseConnector {
             ResultSet rs = stmt.executeQuery();
             return rs.next();
 
-        }
-        catch (SQLException e) {
+        } catch (SQLException e) {
             return false;
         }
 
     }
-
-
-
 
 
     public static void addAppointment(Appointment appointment) {
@@ -81,10 +103,6 @@ public class DatabaseConnector {
     }
 
 
-
-
-
-
     public static List<Appointment> getApptsForDay(LocalDate date) {
         String query = "SELECT * FROM appointments WHERE recordDate = ?";
         List<Appointment> appointments = new ArrayList<>();
@@ -107,15 +125,13 @@ public class DatabaseConnector {
                 LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
 
 
-                appointments.add(new Appointment(recordDate,patientNameSurname,apptDescription,patientBirthDate,phoneNumber,tcNumber,doctorName,implantBrand,statusCheck,scheduledDate));
+                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate));
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return appointments;
     }
-
-
 
 
     public static boolean hasApptsOnDate(LocalDate date) {
@@ -132,7 +148,6 @@ public class DatabaseConnector {
         }
         return false;
     }
-
 
 
     public static boolean deleteAppointment(int id) {
@@ -170,12 +185,11 @@ public class DatabaseConnector {
     }
 
 
-
     public static Boolean updateAppointment(Appointment appointment, int id) {
 
         String query = "UPDATE appointments SET patientNameSurname = ?, apptDescription = ?, patientBirthDate = ?, phoneNumber = ?, tcNumber = ?, doctorName = ?, implantBrand = ?, statusCheck = ?, scheduledDate = ?  WHERE id = ?";
         try (Connection conn = connect();
-             PreparedStatement stmt = conn.prepareStatement(query)){
+             PreparedStatement stmt = conn.prepareStatement(query)) {
 
             //  stmt.setDate(1, Date.valueOf(appointment.getRecordDate()));
             stmt.setString(1, appointment.getPatientNameSurname());
@@ -187,14 +201,16 @@ public class DatabaseConnector {
             stmt.setString(7, appointment.getImplantBrand());
             stmt.setBoolean(8, appointment.getStatusCheck());
             stmt.setDate(9, Date.valueOf(appointment.getScheduledDate()));
-            stmt.setInt(10 , id );
+            stmt.setInt(10, id);
 
             int rowsAffected = stmt.executeUpdate();
 
-            if(rowsAffected <= 0) { return false;}
+            if (rowsAffected <= 0) {
+                return false;
+            }
 
 
-        } catch (SQLException e){
+        } catch (SQLException e) {
             e.printStackTrace();
         }
 
@@ -218,15 +234,12 @@ public class DatabaseConnector {
             if (rowsAffected <= 0) {
                 return false;
             }
-        }catch (SQLException e){
+        } catch (SQLException e) {
             e.printStackTrace();
         }
 
         return true;
     }
-
-
-
 
 
     public static List<Appointment> searchAppts(String SearchBarQuery) {
@@ -252,7 +265,7 @@ public class DatabaseConnector {
                 Boolean statusCheck = rs.getBoolean("statusCheck");
                 LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
 
-                appointments.add(new Appointment(recordDate,patientNameSurname,apptDescription,patientBirthDate,phoneNumber,tcNumber,doctorName,implantBrand,statusCheck,scheduledDate));
+                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -284,7 +297,7 @@ public class DatabaseConnector {
                 Boolean statusCheck = rs.getBoolean("statusCheck");
                 LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
 
-                appointments.add(new Appointment(recordDate,patientNameSurname,apptDescription,patientBirthDate,phoneNumber,tcNumber,doctorName,implantBrand,statusCheck,scheduledDate));
+                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -292,7 +305,6 @@ public class DatabaseConnector {
         return appointments;
 
     }
-
 
 
     public static int getIDOfChosenRow(Appointment appointment) {
@@ -314,8 +326,9 @@ public class DatabaseConnector {
 
             ResultSet rs = stmt.executeQuery();
 
-            if(rs.next()) {
-                id = rs.getInt("ID");}
+            if (rs.next()) {
+                id = rs.getInt("ID");
+            }
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -343,7 +356,7 @@ public class DatabaseConnector {
                 String apptDescription = rs.getString("apptDescription");
                 Long phoneNumber = rs.getLong("phoneNumber");
                 Integer daysLeft = rs.getInt("daysLeft");
-                appointments.add(new Appointment(recordDate,patientNameSurname,apptDescription,phoneNumber,daysLeft));
+                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, phoneNumber, daysLeft));
             }
 
         } catch (SQLException e) {
@@ -351,11 +364,9 @@ public class DatabaseConnector {
         }
 
 
-
         return appointments;
 
     }
-
 
 
     public static List<Appointment> getAlarmedAppts() {
@@ -383,21 +394,14 @@ public class DatabaseConnector {
         }
 
 
-
         return appointments;
     }
-
-
-
-
 
 
     public static void switchTables(Appointment appointment) {
 
 
-
         int id = getIDOfChosenRow(appointment);
-
 
 
         if (appointment.getStatusCheck() == true) {
@@ -405,7 +409,6 @@ public class DatabaseConnector {
             String insertQuery = "INSERT INTO doneappointments (recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName,implantBrand , statusCheck,scheduledDate,daysLeft)" +
                     " SELECT recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName,implantBrand , statusCheck, scheduledDate, daysLeft FROM appointments WHERE id = ?";
             String deleteQuery = "DELETE FROM appointments WHERE id = ?";
-
 
 
             try (Connection conn = connect();
@@ -443,19 +446,15 @@ public class DatabaseConnector {
                 deleteStmt.executeUpdate();
 
 
-
             } catch (SQLException e) {
-                e.printStackTrace();}
+                e.printStackTrace();
+            }
 
 
         }
 
 
-
     }
-
-
-
 
 
     public static List<Appointment> getDoneAppts() {
@@ -480,16 +479,13 @@ public class DatabaseConnector {
                 LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
 
 
-                doneAppointments.add(new Appointment(recordDate,patientNameSurname,apptDescription,patientBirthDate,phoneNumber,tcNumber,doctorName,implantBrand,statusCheck,scheduledDate));
+                doneAppointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate));
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return doneAppointments;
     }
-
-
-
 
 
     public static Integer countTotalAppts() {
@@ -503,14 +499,13 @@ public class DatabaseConnector {
 
             }
         } catch (SQLException e) {
-            e.printStackTrace(); }
+            e.printStackTrace();
+        }
 
 
         return count;
 
     }
-
-
 
 
     public static Integer countTotalDoneAppts() {
@@ -528,9 +523,6 @@ public class DatabaseConnector {
         }
         return count;
     }
-
-
-
 
 
 }

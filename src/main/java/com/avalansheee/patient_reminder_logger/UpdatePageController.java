@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
-public class UpdatePageController {
+public class UpdatePageController extends BaseController{
 
     @FXML MFXButton goBackButton;
     @FXML MFXButton updateButton;
@@ -57,10 +57,8 @@ public class UpdatePageController {
     @FXML private MFXButton maximizeButton;
     @FXML private MFXButton closeButton;
     @FXML MFXButton toTaskBar;
-
     @FXML private AnchorPane headerBar;
-    private double xOffset = 0;
-    private double yOffset = 0;
+
 
 
     private Appointment appointment;
@@ -83,7 +81,13 @@ public class UpdatePageController {
     private void initialize() {
 
 
-        headerInit();
+        super.headerBar = headerBar;
+        super.closeButton = closeButton;
+        super.minimizeButton = minimizeButton;
+        super.maximizeButton = maximizeButton;
+        super.toTaskBar = toTaskBar;
+        setupWindowControls();
+
 
         // Set initial styles and text
         updateCheckBoxStyle();
@@ -559,47 +563,7 @@ public class UpdatePageController {
     }
 
 
-    private void headerInit() {
-        toTaskBar.setOnAction(event -> {
-            Stage stage = (Stage) toTaskBar.getScene().getWindow();
-            stage.setIconified(true);
-        });
 
-        maximizeButton.setOnAction(event -> {
-            Stage stage = (Stage) maximizeButton.getScene().getWindow();
-
-            if (!stage.isMaximized()) {
-                stage.setMaximized(true);
-                minimizeButton.setVisible(true);
-                maximizeButton.setVisible(false);
-
-            }
-        });
-
-
-        minimizeButton.setOnAction(event -> {
-            Stage stage = (Stage) minimizeButton.getScene().getWindow();
-            stage.setMaximized(false);
-            minimizeButton.setVisible(false);
-            maximizeButton.setVisible(true);
-        });
-
-        closeButton.setOnAction(event -> {
-            Stage stage = (Stage) closeButton.getScene().getWindow();
-            stage.close();
-        });
-
-        headerBar.setOnMousePressed(event -> {
-            xOffset = event.getSceneX();
-            yOffset = event.getSceneY();
-        });
-
-        headerBar.setOnMouseDragged(event -> {
-            Stage stage = (Stage) ((AnchorPane) event.getSource()).getScene().getWindow();
-            stage.setX(event.getScreenX() - xOffset);
-            stage.setY(event.getScreenY() - yOffset);
-        });
-    }
 
 
 

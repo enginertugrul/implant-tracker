@@ -7,25 +7,17 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 
-public class ConfirmationAlertController {
+public class ConfirmationAlertController extends BaseController {
 
-    private double xOffset = 0;
-    private double yOffset = 0;
 
-    @FXML
-    AnchorPane conHeaderBar;
+    @FXML AnchorPane conHeaderBar;
+    @FXML private MFXButton closeButton;
+    @FXML private MFXButton okButton;
 
-    @FXML
-    Label conTitleLabel;
-    @FXML
-    Label conHeaderLabel;
-    @FXML
-    Label conBodyLabel;
+    @FXML Label conTitleLabel;
+    @FXML Label conHeaderLabel;
+    @FXML Label conBodyLabel;
 
-    @FXML
-    MFXButton closeButton;
-    @FXML
-    MFXButton okButton;
 
     Alarm alarm;
 
@@ -35,27 +27,14 @@ public class ConfirmationAlertController {
     @FXML
     public void initialize() {
 
+        headerBar = conHeaderBar;
+        super.closeButton = closeButton;
+        super.okButton = okButton;
+        setupWindowControls();
+
+
         conBodyLabel.setWrapText(true);
 
-        closeButton.setOnAction(event -> {
-            Stage stage = (Stage) closeButton.getScene().getWindow();
-            stage.close();
-        });
-
-
-
-
-
-        conHeaderBar.setOnMousePressed(event -> {
-            xOffset = event.getSceneX();
-            yOffset = event.getSceneY();
-        });
-
-        conHeaderBar.setOnMouseDragged(event -> {
-            Stage stage = (Stage) ((AnchorPane) event.getSource()).getScene().getWindow();
-            stage.setX(event.getScreenX() - xOffset);
-            stage.setY(event.getScreenY() - yOffset);
-        });
 
     }
 

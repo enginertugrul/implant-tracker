@@ -4,7 +4,6 @@ package com.avalansheee.patient_reminder_logger;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
@@ -16,7 +15,7 @@ import javafx.stage.StageStyle;
 
 import java.io.IOException;
 
-public class LoginPageController {
+public class LoginPageController extends BaseController{
 
     @FXML
     private MFXPasswordField passwordField;
@@ -24,21 +23,11 @@ public class LoginPageController {
     @FXML
     private MFXTextField usernameField;
 
-    @FXML
-    private MFXButton minimizeButton;
-
-    @FXML
-    private MFXButton maximizeButton;
-
-    @FXML
-    private MFXButton closeButton;
-
+    @FXML private MFXButton minimizeButton;
+    @FXML private MFXButton maximizeButton;
+    @FXML private MFXButton closeButton;
     @FXML MFXButton toTaskBar;
-
-    @FXML
-    private AnchorPane headerBar;
-    private double xOffset = 0;
-    private double yOffset = 0;
+    @FXML private AnchorPane headerBar;
 
 
     private DatabaseConnector dbHelper = new DatabaseConnector();
@@ -47,46 +36,12 @@ public class LoginPageController {
     @FXML
     public void initialize() {
 
-        toTaskBar.setOnAction(event -> {
-            Stage stage = (Stage) toTaskBar.getScene().getWindow();
-            stage.setIconified(true);
-        });
-
-        maximizeButton.setOnAction(event -> {
-            Stage stage = (Stage) maximizeButton.getScene().getWindow();
-
-            if (!stage.isMaximized()) {
-                stage.setMaximized(true);
-                minimizeButton.setVisible(true);
-                maximizeButton.setVisible(false);
-
-            }
-        });
-
-
-        minimizeButton.setOnAction(event -> {
-            Stage stage = (Stage) minimizeButton.getScene().getWindow();
-            stage.setMaximized(false);
-            minimizeButton.setVisible(false);
-            maximizeButton.setVisible(true);
-        });
-
-        closeButton.setOnAction(event -> {
-            Platform.exit();
-        });
-
-        headerBar.setOnMousePressed(event -> {
-            xOffset = event.getSceneX();
-            yOffset = event.getSceneY();
-        });
-
-        headerBar.setOnMouseDragged(event -> {
-            Stage stage = (Stage) ((AnchorPane) event.getSource()).getScene().getWindow();
-            stage.setX(event.getScreenX() - xOffset);
-            stage.setY(event.getScreenY() - yOffset);
-        });
-
-
+        super.headerBar = headerBar;
+        super.closeButton = closeButton;
+        super.minimizeButton = minimizeButton;
+        super.maximizeButton = maximizeButton;
+        super.toTaskBar = toTaskBar;
+        setupWindowControls();
 
 
 

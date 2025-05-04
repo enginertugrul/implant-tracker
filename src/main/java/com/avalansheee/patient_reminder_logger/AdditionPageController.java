@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class AdditionPageController {
+public class AdditionPageController extends BaseController{
 
     @FXML MFXButton goBackButton;
     @FXML MFXButton addButton;
@@ -52,8 +52,8 @@ public class AdditionPageController {
     @FXML MFXButton toTaskBar;
 
     @FXML private AnchorPane headerBar;
-    private double xOffset = 0;
-    private double yOffset = 0;
+
+
 
     private final ObservableList<String> doctorOptions = FXCollections.observableArrayList("Doctor1", "Doctor2");
     private final String doctorsFilePath = "src/main/resources/doctors.txt";
@@ -69,8 +69,12 @@ public class AdditionPageController {
     private void initialize() {
 
 
-
-        headerInit();
+        super.headerBar = headerBar;
+        super.closeButton = closeButton;
+        super.minimizeButton = minimizeButton;
+        super.maximizeButton = maximizeButton;
+        super.toTaskBar = toTaskBar;
+        setupWindowControls();
 
         addTextFieldListeners(patientNameField);
         addTextFieldListeners(apptDescriptionField);
@@ -469,47 +473,7 @@ public class AdditionPageController {
     }
 
 
-    private void headerInit() {
-        toTaskBar.setOnAction(event -> {
-            Stage stage = (Stage) toTaskBar.getScene().getWindow();
-            stage.setIconified(true);
-        });
 
-        maximizeButton.setOnAction(event -> {
-            Stage stage = (Stage) maximizeButton.getScene().getWindow();
-
-            if (!stage.isMaximized()) {
-                stage.setMaximized(true);
-                minimizeButton.setVisible(true);
-                maximizeButton.setVisible(false);
-
-            }
-        });
-
-
-        minimizeButton.setOnAction(event -> {
-            Stage stage = (Stage) minimizeButton.getScene().getWindow();
-            stage.setMaximized(false);
-            minimizeButton.setVisible(false);
-            maximizeButton.setVisible(true);
-        });
-
-        closeButton.setOnAction(event -> {
-            Stage stage = (Stage) closeButton.getScene().getWindow();
-            stage.close();
-        });
-
-        headerBar.setOnMousePressed(event -> {
-            xOffset = event.getSceneX();
-            yOffset = event.getSceneY();
-        });
-
-        headerBar.setOnMouseDragged(event -> {
-            Stage stage = (Stage) ((AnchorPane) event.getSource()).getScene().getWindow();
-            stage.setX(event.getScreenX() - xOffset);
-            stage.setY(event.getScreenY() - yOffset);
-        });
-    }
 
 
     private void addTextFieldListeners(TextField textField) {

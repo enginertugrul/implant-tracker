@@ -5,27 +5,20 @@ import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
 
-public class ErrorAlertController {
 
-    private double xOffset = 0;
-    private double yOffset = 0;
+public class ErrorAlertController extends BaseController{
 
-    @FXML
-    AnchorPane errorHeaderBar;
 
-    @FXML
-    Label errorTitleLabel;
-    @FXML
-    Label errorHeaderLabel;
-    @FXML
-    Label errorBodyLabel;
+    @FXML AnchorPane errorHeaderBar;
+    @FXML private MFXButton closeButton;
 
-    @FXML
-    MFXButton closeButton;
-    @FXML
-    MFXButton okButton;
+    @FXML Label errorTitleLabel;
+    @FXML Label errorHeaderLabel;
+    @FXML Label errorBodyLabel;
+
+
+    @FXML MFXButton okButton;
 
     Alarm alarm;
 
@@ -34,30 +27,12 @@ public class ErrorAlertController {
     @FXML
     public void initialize() {
 
+        headerBar = errorHeaderBar;
+        super.closeButton = closeButton;
+        super.okButton = okButton;
+
+        setupWindowControls();
         errorBodyLabel.setWrapText(true);
-
-        closeButton.setOnAction(event -> {
-            Stage stage = (Stage) closeButton.getScene().getWindow();
-            stage.close();
-        });
-
-
-        okButton.setOnAction(event -> {
-            Stage stage = (Stage) okButton.getScene().getWindow();
-            stage.close();
-        });
-
-
-        errorHeaderBar.setOnMousePressed(event -> {
-            xOffset = event.getSceneX();
-            yOffset = event.getSceneY();
-        });
-
-        errorHeaderBar.setOnMouseDragged(event -> {
-            Stage stage = (Stage) ((AnchorPane) event.getSource()).getScene().getWindow();
-            stage.setX(event.getScreenX() - xOffset);
-            stage.setY(event.getScreenY() - yOffset);
-        });
 
     }
 

@@ -2,7 +2,6 @@ package com.avalansheee.patient_reminder_logger;
 
 
 import io.github.palexdev.materialfx.controls.MFXButton;
-import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,7 +16,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class DonePageController {
+public class DonePageController extends BaseController{
 
 
     @FXML TableView doneTable;
@@ -48,8 +47,7 @@ public class DonePageController {
 
     @FXML
     private AnchorPane headerBar;
-    private double xOffset = 0;
-    private double yOffset = 0;
+
 
 
 
@@ -62,50 +60,12 @@ public class DonePageController {
         loadDoneTable();
         loadDoneCount();
 
-        toTaskBar.setOnAction(event -> {
-            Stage stage = (Stage) toTaskBar.getScene().getWindow();
-            stage.setIconified(true);
-        });
-
-        maximizeButton.setOnAction(event -> {
-            Stage stage = (Stage) maximizeButton.getScene().getWindow();
-
-            if (!stage.isMaximized()) {
-                stage.setMaximized(true);
-                minimizeButton.setVisible(true);
-                maximizeButton.setVisible(false);
-
-            }
-        });
-
-
-        minimizeButton.setOnAction(event -> {
-            Stage stage = (Stage) minimizeButton.getScene().getWindow();
-            stage.setMaximized(false);
-            minimizeButton.setVisible(false);
-            maximizeButton.setVisible(true);
-        });
-
-        closeButton.setOnAction(event -> {
-            Stage stage = (Stage) closeButton.getScene().getWindow();
-            stage.close();
-        });
-
-        headerBar.setOnMousePressed(event -> {
-            xOffset = event.getSceneX();
-            yOffset = event.getSceneY();
-        });
-
-        headerBar.setOnMouseDragged(event -> {
-            Stage stage = (Stage) ((AnchorPane) event.getSource()).getScene().getWindow();
-            stage.setX(event.getScreenX() - xOffset);
-            stage.setY(event.getScreenY() - yOffset);
-        });
-
-        Platform.runLater(() -> {
-            Stage stage = (Stage) doneTable.getScene().getWindow();
-            stage.centerOnScreen();
-        });
+        super.headerBar = headerBar;
+        super.closeButton = closeButton;
+        super.minimizeButton = minimizeButton;
+        super.maximizeButton = maximizeButton;
+        super.toTaskBar = toTaskBar;
+        setupWindowControls();
     }
 
     private void loadDoneCount() {

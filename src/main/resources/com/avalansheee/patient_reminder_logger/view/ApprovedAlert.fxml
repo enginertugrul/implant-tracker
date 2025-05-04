@@ -10,7 +10,7 @@
 
 <BorderPane fx:id="apprRoot" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0" prefWidth="458.0" styleClass="border-pane" stylesheets="@../styles/Alerts.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.ApprovedAlertController">
     <top>
-        <AnchorPane id="headerAnch" fx:id="apprHeaderBar" layoutX="213.0" layoutY="37.0" prefHeight="26.0" prefWidth="460.0" styleClass="anchor-pane">
+        <AnchorPane id="headerAnch" fx:id="approvedHeaderBar" layoutX="213.0" layoutY="37.0" prefHeight="26.0" prefWidth="460.0" styleClass="anchor-pane">
             <children>
                 <MFXButton id="closeButton" fx:id="closeButton" layoutX="430.0" layoutY="-1.0" prefHeight="29.0" prefWidth="29.0" text="" />
                 <Label fx:id="apprTitleLabel" layoutX="40.0" layoutY="4.0" prefHeight="19.0" prefWidth="284.0" text="Başlık" textFill="WHITE" />

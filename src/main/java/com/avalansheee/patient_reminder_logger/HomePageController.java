@@ -2,7 +2,6 @@ package com.avalansheee.patient_reminder_logger;
 
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXTextField;
-import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -29,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class HomePageController {
+public class HomePageController extends  BaseController {
 
 
     @FXML private TableView<Appointment> apptDetailsTable;
@@ -91,53 +90,20 @@ public class HomePageController {
 
     @FXML
     private AnchorPane headerBar;
-    private double xOffset = 0;
-    private double yOffset = 0;
+
 
 
 
     @FXML
     public void initialize() {
 
+        super.headerBar = headerBar;
+        super.closeButton = closeButton;
+        super.minimizeButton = minimizeButton;
+        super.maximizeButton = maximizeButton;
+        super.toTaskBar = toTaskBar;
+        setupWindowControls();
 
-        toTaskBar.setOnAction(event -> {
-            Stage stage = (Stage) toTaskBar.getScene().getWindow();
-            stage.setIconified(true);
-        });
-
-        maximizeButton.setOnAction(event -> {
-            Stage stage = (Stage) maximizeButton.getScene().getWindow();
-
-            if (!stage.isMaximized()) {
-                stage.setMaximized(true);
-                minimizeButton.setVisible(true);
-                maximizeButton.setVisible(false);
-
-            }
-        });
-
-
-        minimizeButton.setOnAction(event -> {
-            Stage stage = (Stage) minimizeButton.getScene().getWindow();
-            stage.setMaximized(false);
-            minimizeButton.setVisible(false);
-            maximizeButton.setVisible(true);
-        });
-
-        closeButton.setOnAction(event -> {
-            Platform.exit();
-        });
-
-        headerBar.setOnMousePressed(event -> {
-            xOffset = event.getSceneX();
-            yOffset = event.getSceneY();
-        });
-
-        headerBar.setOnMouseDragged(event -> {
-            Stage stage = (Stage) ((AnchorPane) event.getSource()).getScene().getWindow();
-            stage.setX(event.getScreenX() - xOffset);
-            stage.setY(event.getScreenY() - yOffset);
-        });
         updateCalendar(currentMonth);
         setupApptDetailsTable();
         loadApptDetailsTable(LocalDate.now());
