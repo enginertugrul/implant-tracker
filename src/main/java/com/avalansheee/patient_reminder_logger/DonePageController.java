@@ -114,8 +114,10 @@ public class DonePageController extends BaseController{
                 property.addListener((obs, wasSelected, isSelected) -> {
                     if (!isSelected) {
 
-                        Boolean doubleCheck = AlarmManager.showConfirmation("Onay", "Randevu Aktif Listeye Taşınacak", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
-                                "aktif randevular listesine taşınacak, emin misiniz ?", "confirmationAlert.mp3");
+                        Alert alert1 = new Alert(Alert.AlertType.CONFIRMATION, "Onay", "Randevu Aktif Listeye Taşınacak", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
+                                "aktif randevular listesine taşınacak, emin misiniz ?");
+                        Boolean doubleCheck = AlertManager.popUpAlert(alert1);
+
                         if (!doubleCheck) {
                             loadDoneTable();
                             return;
@@ -123,8 +125,10 @@ public class DonePageController extends BaseController{
 
                             Boolean success = DatabaseConnector.updateDoneAppointment(appointment, DatabaseConnector.getIDOfChosenRow(appointment));
                             if (success) {
-                                AlarmManager.showApproved("Başarılı !", "Randevu Aktif Listeye Taşındı", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
-                                        "aktif randevular listesine taşındı.", "approvedAlert.mp3");
+                                Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı !", "Randevu Aktif Listeye Taşındı", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
+                                        "aktif randevular listesine taşındı.");
+                                AlertManager.popUpAlert(alert);
+
                             }
                             DatabaseConnector.switchTables(appointment);
 
@@ -180,12 +184,15 @@ public class DonePageController extends BaseController{
 
 
         if (selectedAppointment == null) {
-            AlarmManager.showError("Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
+            AlertManager.popUpAlert(alert);
             return;
         }
 
-        Boolean doubleCheck = AlarmManager.showConfirmation("Silme İşlemi", "Randevu silinmek üzere...", selectedAppointment.getPatientNameSurname() +
-                " isimli hastanın randevusunu silmek istediğinize emin misiniz?", "confirmationAlert.mp3");
+
+        Alert alert1 = new Alert(Alert.AlertType.CONFIRMATION, "Onay", "Randevu silinmek üzere...", selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu " +
+                "silmek istediğinize emin misiniz ?");
+        Boolean doubleCheck = AlertManager.popUpAlert(alert1);
 
         if (!doubleCheck) {return;}
 
@@ -195,11 +202,15 @@ public class DonePageController extends BaseController{
 
         if (isDeleted) {
 
-            AlarmManager.showApproved("Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname()+" isimli hastanın randevusu başarıyla silindi.", "approvedAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
+                    " isimli hastanın randevusu başarıyla silindi.");
+            AlertManager.popUpAlert(alert);
+
             loadDoneCount();
             loadDoneTable();
         }else {
-            AlarmManager.showError("Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.");
+            AlertManager.popUpAlert(alert);
         }
 
 

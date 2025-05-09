@@ -91,9 +91,7 @@ public class AdditionPageController extends BaseController{
         updateCheckBoxStyle();
 
 
-        statusCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> {
-            updateCheckBoxStyle();
-        });
+        statusCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> updateCheckBoxStyle());
 
 
         loadDoctorOptions();
@@ -140,22 +138,18 @@ public class AdditionPageController extends BaseController{
 
         daysAfterField.setText("105");
 
-        daysAfterField.textProperty().addListener((observable, oldValue, newValue) -> {
-            updateSchLabel();
-        });
+        daysAfterField.textProperty().addListener((observable, oldValue, newValue) -> updateSchLabel());
 
         daysAfterField.setOnKeyPressed(event -> {
-            switch (event.getCode()) {
-                case ENTER:
+            if(event.getCode()== javafx.scene.input.KeyCode.ENTER) {
                     submitNewDate();
                     currSchDate.setText(tempDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
                     currSchDate.setStyle("-fx-text-fill: green; -fx-font-size:15px;");
                     daysAfterField.setStyle("-fx-effect: dropshadow(three-pass-box, green, 10, 0, 0, 0);");
-                    break;
-                default:
-                    updateSchLabel();
-                    daysAfterField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
-                    break;
+
+            }else {
+                updateSchLabel();
+                daysAfterField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
             }
         });
 
@@ -196,7 +190,8 @@ public class AdditionPageController extends BaseController{
                 saveDoctorOptions();
                 newDoctorField.clear();
             } else {
-                AlarmManager.showError("Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...", "errorAlert.mp3");
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...");
+                AlertManager.popUpAlert(alert);
             }
         });
 
@@ -239,7 +234,9 @@ public class AdditionPageController extends BaseController{
                 saveBrandOptions();
                 newBrandField.clear();
             } else {
-                AlarmManager.showError("Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...", "errorAlert.mp3");
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...");
+                AlertManager.popUpAlert(alert);
+
             }
         });
 
@@ -291,37 +288,47 @@ public class AdditionPageController extends BaseController{
 
         Appointment newAppointment = new Appointment(recordDate, patientName, apptDescription ,patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate);
 
+
+        if (!((phoneNumberString != null) && (phoneNumberString.matches("\\d{10}"))) ) {
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen telefon numarasını 10 haneli giriniz");
+            AlertManager.popUpAlert(alert);
+            return;
+        }
+        if (!((tcNumberString != null) && (tcNumberString.matches("\\d{11}"))) ) {
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen TC numarasını 11 haneli giriniz");
+            AlertManager.popUpAlert(alert);
+            return;
+        }
+
         if (!isValidEntry(patientName,apptDescription,recordDate,patientBirthDate,doctorName,implantBrand)) {
 
-            AlarmManager.showError("Eklemede Hata", "Eksik Bilgi", "Lütfen tüm alanları doldurunuz.", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen tüm alanları doldurunuz.");
+            AlertManager.popUpAlert(alert);
             return;
         }
         if (DatabaseConnector.isLoggedThatDay(newAppointment)) {
 
-            AlarmManager.showError("Eklemede Hata", "Aynı Randevu", "Bu hastaya aynı gün randevu verilmiş. Lütfen başka bir tarih seçiniz.", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Aynı Randevu", "Bu hastaya aynı gün randevu verilmiş. Lütfen başka bir tarih seçiniz.");
+            AlertManager.popUpAlert(alert);
             return;
         }
 
 
 
-        if (!((phoneNumberString != null) && (phoneNumberString.matches("\\d{10}"))) ) {
-            AlarmManager.showError("Eklemede Hata", "Eksik Bilgi", "Lütfen telefon numarasını 10 haneli giriniz", "errorAlert.mp3");
-            return;
-        }
-        if (!((tcNumberString != null) && (tcNumberString.matches("\\d{11}"))) ) {
-            AlarmManager.showError("Eklemede Hata", "Eksik Bilgi", "Lütfen TC kimlik numarasını 11 haneli giriniz", "errorAlert.mp3");
-            return;
-        }
 
 
 
         DatabaseConnector.addAppointment(newAppointment);
 
-        AlarmManager.showApproved("Ekleme Başarılı", "Yeni Randevu Eklendi", newAppointment.getPatientNameSurname() + " isimli hastanın randevusu başarıyla eklendi.", "approvedAlert.mp3");
+        Alert alert = new Alert(Alert.AlertType.APPROVED, "Ekleme Başarılı", "Yeni Randevu Eklendi", newAppointment.getPatientNameSurname() + " isimli hastanın randevusu başarıyla eklendi.");
+        AlertManager.popUpAlert(alert);
 
         if (newAppointment.getStatusCheck()){
+
             DatabaseConnector.switchTables(newAppointment);
-            AlarmManager.showApproved("Tablo Değişimi", "Başarılı", "Yeni randevu başarıyla biten randevular tablosuna eklendi.", "approvedAlert.mp3");
+            Alert alert1 = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Tablo değişimi", "Yeni randevu başarıyla biten randevular tablosuna eklendi.");
+            AlertManager.popUpAlert(alert1);
+
         }
 
 
@@ -370,7 +377,6 @@ public class AdditionPageController extends BaseController{
             }
         } catch (IOException e) {
             e.printStackTrace();
-            AlarmManager.showError("Hata", save ? "Doktor Eklenemedi" : "", save ? "Doktor eklenirken hata oluştu." : "Doktor seçenekleri yüklenirken hata oluştu.", "errorAlert.mp3");
         }
     }
 
@@ -405,7 +411,6 @@ public class AdditionPageController extends BaseController{
             }
         } catch (IOException e) {
             e.printStackTrace();
-            AlarmManager.showError("Hata", save ? "Marka Eklenemedi" : "", save ? "Marka eklenirken hata oluştu." : "Marka seçenekleri yüklenirken hata oluştu.", "errorAlert.mp3");
         }
     }
 

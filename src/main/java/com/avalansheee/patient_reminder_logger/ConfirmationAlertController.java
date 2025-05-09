@@ -19,7 +19,7 @@ public class ConfirmationAlertController extends BaseController {
     @FXML Label conBodyLabel;
 
 
-    Alarm alarm;
+    Alert alert;
 
     private Boolean okButtonClicked = false;
 
@@ -27,9 +27,9 @@ public class ConfirmationAlertController extends BaseController {
     @FXML
     public void initialize() {
 
+
         headerBar = conHeaderBar;
         super.closeButton = closeButton;
-        super.okButton = okButton;
         setupWindowControls();
 
 
@@ -38,11 +38,11 @@ public class ConfirmationAlertController extends BaseController {
 
     }
 
-    public void setAlarm(Alarm alarm) {
-        this.alarm = alarm;
-        conTitleLabel.setText(alarm.getAlarmTitle());
-        conHeaderLabel.setText(alarm.getAlarmHeader());
-        conBodyLabel.setText(alarm.getAlarmContent());
+    public void setAlarm(Alert alert) {
+        this.alert = alert;
+        conTitleLabel.setText(alert.getAlertHeadline());
+        conHeaderLabel.setText(alert.getAlertHeader());
+        conBodyLabel.setText(alert.getAlertContent());
     }
 
     public Boolean isOkButtonClicked() {

@@ -20,7 +20,7 @@ public class ErrorAlertController extends BaseController{
 
     @FXML MFXButton okButton;
 
-    Alarm alarm;
+    Alert alert;
 
 
 
@@ -36,11 +36,11 @@ public class ErrorAlertController extends BaseController{
 
     }
 
-    public void setAlarm(Alarm alarm) {
-        this.alarm = alarm;
-        errorTitleLabel.setText(alarm.getAlarmTitle());
-        errorHeaderLabel.setText(alarm.getAlarmHeader());
-        errorBodyLabel.setText(alarm.getAlarmContent());
+    public void setAlarm(Alert alert) {
+        this.alert = alert;
+        errorTitleLabel.setText(alert.getAlertHeadline());
+        errorHeaderLabel.setText(alert.getAlertHeader());
+        errorBodyLabel.setText(alert.getAlertContent());
     }
 
 

@@ -22,7 +22,7 @@ public class ApprovedAlertController extends BaseController{
 
 
 
-    Alarm alarm;
+    Alert alert;
 
 
 
@@ -39,11 +39,11 @@ public class ApprovedAlertController extends BaseController{
 
     }
 
-    public void setAlarm(Alarm alarm) {
-        this.alarm = alarm;
-        apprTitleLabel.setText(alarm.getAlarmTitle());
-        apprHeaderLabel.setText(alarm.getAlarmHeader());
-        apprBodyLabel.setText(alarm.getAlarmContent());
+    public void setAlarm(Alert alert) {
+        this.alert = alert;
+        apprTitleLabel.setText(alert.getAlertHeadline());
+        apprHeaderLabel.setText(alert.getAlertHeader());
+        apprBodyLabel.setText(alert.getAlertContent());
     }
 
 

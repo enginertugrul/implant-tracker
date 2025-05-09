@@ -20,7 +20,7 @@ public class WarnAlertController extends BaseController{
 
 
 
-    Alarm alarm;
+    Alert alert;
 
 
     @FXML
@@ -35,11 +35,11 @@ public class WarnAlertController extends BaseController{
 
     }
 
-    public void setAlarm(Alarm alarm) {
-        this.alarm = alarm;
-        warnTitleLabel.setText(alarm.getAlarmTitle());
-        warnHeaderLabel.setText(alarm.getAlarmHeader());
-        warnBodyLabel.setText(alarm.getAlarmContent());
+    public void setAlert(Alert alert) {
+        this.alert = alert;
+        warnTitleLabel.setText(alert.getAlertHeadline());
+        warnHeaderLabel.setText(alert.getAlertHeader());
+        warnBodyLabel.setText(alert.getAlertContent());
     }
 
 

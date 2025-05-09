@@ -57,7 +57,11 @@ public class LoginPageController extends BaseController{
 
             switchStage("/com/avalansheee/patient_reminder_logger/view/HomePage.fxml");
         } else {
-            AlarmManager.showError("Hata","Kullanıcı Bilgileri Hatalı", "Lütfen kullanıcı adı ve şifreyi kontrol ediniz ...", "errorAlert.mp3");
+
+            Alert alert = new Alert(Alert.AlertType.ERROR,
+                    "Hata", "Kullanıcı Bilgileri Hatalı", "Lütfen kullanıcı adı ve şifreyi kontrol ediniz ...");
+
+            AlertManager.popUpAlert(alert);
 
         }
     }

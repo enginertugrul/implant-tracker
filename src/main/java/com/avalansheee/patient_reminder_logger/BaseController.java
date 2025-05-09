@@ -19,7 +19,6 @@ public abstract class BaseController {
     protected void setupWindowControls() {
 
 
-
         if (toTaskBar != null) {
             toTaskBar.setOnAction(event -> {
                 Stage stage = (Stage) toTaskBar.getScene().getWindow();

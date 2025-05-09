@@ -17,7 +17,7 @@ public class DatabaseConnector {
 
 
 
-private static Properties props = new Properties();
+private static final Properties props = new Properties();
 private static final HikariDataSource dataSource;
 
 static {

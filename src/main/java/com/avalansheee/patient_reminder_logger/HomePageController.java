@@ -113,7 +113,7 @@ public class HomePageController extends  BaseController {
         setupReminderTable();
         loadReminderTable();
         loadApptCount();
-        AlarmManager.alarmChecker();
+        AlertManager.alarmChecker();
         searchField.clear();
 
     }
@@ -472,13 +472,16 @@ public class HomePageController extends  BaseController {
 
 
         if (selectedAppointment == null) {
-            AlarmManager.showError("Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
+            AlertManager.popUpAlert(alert);
             return;
         }
 
 
-        Boolean doubleCheck = AlarmManager.showConfirmation("Silme İşlemi", "Randevu silinmek üzere...", selectedAppointment.getPatientNameSurname() +
-                " isimli hastanın randevusunu silmek istediğinize emin misiniz?", "confirmationAlert.mp3");
+
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,"Silme İşlemi","Randevu silinmek üzere",selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu silmek istediğinize emin misiniz?");
+        Boolean doubleCheck = AlertManager.popUpAlert(alert);
 
         if (!doubleCheck) return;
 
@@ -489,10 +492,14 @@ public class HomePageController extends  BaseController {
 
         if (isDeleted) {
 
-            AlarmManager.showApproved("Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname()+" isimli hastanın randevusu başarıyla silindi.", "approvedAlert.mp3");
+            Alert alert1 = new Alert(Alert.AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
+                    " isimli hastanın randevusu başarıyla silindi.");
+            AlertManager.popUpAlert(alert1);
+
             initialize();
         }else {
-            AlarmManager.showError("Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.", "errorAlert.mp3");
+            Alert alert1 = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
+            AlertManager.popUpAlert(alert1);
         }
 
     }
@@ -505,7 +512,8 @@ public class HomePageController extends  BaseController {
 
 
         if (selectedAppointment == null) {
-            AlarmManager.showError("Güncelleme İşlemi", "Randevu Seçilmedi", "Lütfen güncellemek istediğiniz randevuyu seçiniz.", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Güncelleme İşlemi", "Randevu Seçilmedi", "Lütfen güncellemek istediğiniz randevuyu seçiniz.");
+            AlertManager.popUpAlert(alert);
             return;
         }
 
@@ -554,7 +562,7 @@ public class HomePageController extends  BaseController {
 
     private void updateMonthLabel(LocalDate month) {
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("tr"));
+        DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("tr"));
         String monthText = month.getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("tr")) + " " + month.getYear();
         monthLabel.setText(monthText);
     }

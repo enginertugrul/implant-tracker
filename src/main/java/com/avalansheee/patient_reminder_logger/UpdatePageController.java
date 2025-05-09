@@ -272,17 +272,19 @@ public class UpdatePageController extends BaseController{
 
 
         if (!((phoneNumberString != null) && (phoneNumberString.matches("\\d{10}"))) ) {
-            AlarmManager.showError("Güncellemede Hata", "Eksik Bilgi", "Lütfen telefon numarasını 10 haneli giriniz", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Eksik Bilgi", "Lütfen telefon numarasını 10 haneli giriniz");
+            AlertManager.popUpAlert(alert);
             return;
         }
         if (!((tcNumberString != null) && (tcNumberString.matches("\\d{11}"))) ) {
-            AlarmManager.showError("Güncellemede Hata", "Eksik Bilgi", "Lütfen TC numarasını 11 haneli giriniz", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Eksik Bilgi", "Lütfen TC numarasını 11 haneli giriniz");
+            AlertManager.popUpAlert(alert);
             return;
         }
 
         if (!isValidEntry(patientName,apptDescription,patientBirthDate,doctorName,implantBrand)) {
-
-            AlarmManager.showError("Güncellemede Hata", "Eksik Bilgi", "Lütfen tüm alanları doldurunuz", "errorAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Eksik Bilgi", "Lütfen tüm alanları doldurunuz");
+            AlertManager.popUpAlert(alert);
             return;
 
         }
@@ -292,9 +294,11 @@ public class UpdatePageController extends BaseController{
 
             Boolean success = DatabaseConnector.updateAppointment(updatedAppointment, idValue);
             if (success) {
-                AlarmManager.showApproved("Başarılı", "Güncelleme Başarılı", "Randevu başarıyla güncellendi", "approvedAlert.mp3");
+                Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi");
+                AlertManager.popUpAlert(alert);
             } else {
-                AlarmManager.showError("Güncellemede Hata", "Hata", "Randevu güncellenirken hata oluştu", "errorAlert.mp3");
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Hata", "Randevu güncellenirken hata oluştu");
+                AlertManager.popUpAlert(alert);
             }
 
 
@@ -305,13 +309,17 @@ public class UpdatePageController extends BaseController{
             success = DatabaseConnector.updateAppointment(updatedAppointment, idValue);
 
             if (success) {
-                AlarmManager.showApproved("Başarılı", "Güncelleme Başarılı", "Randevu başarıyla güncellendi", "approvedAlert.mp3");
+                Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi");
+                AlertManager.popUpAlert(alert);
             } else {
-                AlarmManager.showError("Güncellemede Hata", "Hata", "Randevu güncellenirken hata oluştu", "errorAlert.mp3");
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Hata", "Randevu güncellenirken hata oluştu");
+                AlertManager.popUpAlert(alert);
             }
 
             DatabaseConnector.switchTables(updatedAppointment);
-            AlarmManager.showApproved("Tablo Değişimi", "Başarılı", "Randevu biten tablosuna geçirildi.", "approvedAlert.mp3");
+            Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Tablo Değişimi Başarılı", "Randevu biten tablosuna geçirildi");
+            AlertManager.popUpAlert(alert);
+
         }
 
 
@@ -343,7 +351,8 @@ public class UpdatePageController extends BaseController{
                 saveDoctorOptions();
                 newDoctorField.clear();
             } else {
-                AlarmManager.showError("Hata","","Lütfen Boş Alan Bırakmayınız...","errorAlert.mp3");
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Hata", "", "Lütfen Boş Alan Bırakmayınız...");
+                AlertManager.popUpAlert(alert);
             }
         });
 
@@ -393,7 +402,8 @@ public class UpdatePageController extends BaseController{
                 saveBrandOptions();
                 newBrandField.clear();
             } else {
-                AlarmManager.showError("Hata","","Lütfen Boş Alan Bırakmayınız...","errorAlert.mp3");
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Hata", "", "Lütfen Boş Alan Bırakmayınız...");
+                AlertManager.popUpAlert(alert);
             }
         });
 
@@ -440,7 +450,6 @@ public class UpdatePageController extends BaseController{
             }
         } catch (IOException e) {
             e.printStackTrace();
-            AlarmManager.showError("Hata", save ? "Doktor Eklenemedi" : "", save ? "Doktor eklenirken hata oluştu." : "Doktor seçenekleri yüklenirken hata oluştu.", "errorAlert.mp3");
         }
     }
 
@@ -475,7 +484,6 @@ public class UpdatePageController extends BaseController{
             }
         } catch (IOException e) {
             e.printStackTrace();
-            AlarmManager.showError("Hata", save ? "Marka Eklenemedi" : "", save ? "Marka eklenirken hata oluştu." : "Marka seçenekleri yüklenirken hata oluştu.", "errorAlert.mp3");
         }
     }
 
