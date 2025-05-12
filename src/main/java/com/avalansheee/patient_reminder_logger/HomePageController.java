@@ -75,6 +75,7 @@ public class HomePageController extends  BaseController {
     @FXML private TableColumn<Appointment, Long> rPhoneNumberColumn;
     @FXML private TableColumn<Appointment, LocalDate> rRecordDateColumn;
 
+
     @FXML private Label apptCount;
 
     @FXML
@@ -285,8 +286,9 @@ public class HomePageController extends  BaseController {
         if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
             Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
             if (selectedAppointment != null) {
-                int id = DatabaseConnector.getIDOfChosenRow(selectedAppointment);
-                openUpdatePage(selectedAppointment, id);
+                int apptID = selectedAppointment.getApptID();
+                openUpdatePage(selectedAppointment, apptID);
+
             }
         }
     }
@@ -416,8 +418,6 @@ public class HomePageController extends  BaseController {
 
     private void searchForAppts(String query) {
         List<Appointment> matchingAppointments = DatabaseConnector.searchAppts(query);
-
-
         ObservableList<Appointment> results = FXCollections.observableArrayList(matchingAppointments);
         apptDetailsTable.setItems(results);
 
@@ -485,10 +485,10 @@ public class HomePageController extends  BaseController {
 
         if (!doubleCheck) return;
 
-        int id = DatabaseConnector.getIDOfChosenRow(selectedAppointment);
+        int apptID = selectedAppointment.getApptID();
 
 
-        boolean isDeleted = DatabaseConnector.deleteAppointment(id);
+        boolean isDeleted = DatabaseConnector.deleteAppointment(apptID);
 
         if (isDeleted) {
 
@@ -517,8 +517,8 @@ public class HomePageController extends  BaseController {
             return;
         }
 
-        int id = DatabaseConnector.getIDOfChosenRow(selectedAppointment);
-        openUpdatePage(selectedAppointment, id);
+        int apptID = selectedAppointment.getApptID();
+        openUpdatePage(selectedAppointment, apptID);
 
     }
 

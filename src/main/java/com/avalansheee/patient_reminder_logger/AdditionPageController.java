@@ -306,12 +306,7 @@ public class AdditionPageController extends BaseController{
             AlertManager.popUpAlert(alert);
             return;
         }
-        if (DatabaseConnector.isLoggedThatDay(newAppointment)) {
 
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Aynı Randevu", "Bu hastaya aynı gün randevu verilmiş. Lütfen başka bir tarih seçiniz.");
-            AlertManager.popUpAlert(alert);
-            return;
-        }
 
 
 

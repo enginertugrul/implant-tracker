@@ -123,7 +123,7 @@ public class DonePageController extends BaseController{
                             return;
                         }else {
 
-                            Boolean success = DatabaseConnector.updateDoneAppointment(appointment, DatabaseConnector.getIDOfChosenRow(appointment));
+                            Boolean success = DatabaseConnector.updateDoneAppointment(appointment, appointment.getApptID());
                             if (success) {
                                 Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı !", "Randevu Aktif Listeye Taşındı", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
                                         "aktif randevular listesine taşındı.");
@@ -196,9 +196,9 @@ public class DonePageController extends BaseController{
 
         if (!doubleCheck) {return;}
 
-        int id = DatabaseConnector.getIDOfChosenRow(selectedAppointment);
+        int apptID = selectedAppointment.getApptID();
 
-        boolean isDeleted = DatabaseConnector.deleteDoneAppointment(id);
+        boolean isDeleted = DatabaseConnector.deleteDoneAppointment(apptID);
 
         if (isDeleted) {
 

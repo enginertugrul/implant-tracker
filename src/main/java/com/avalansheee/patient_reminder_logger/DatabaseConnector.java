@@ -28,7 +28,7 @@ static {
         config.setJdbcUrl(props.getProperty("db.url"));
         config.setUsername(props.getProperty("db.user"));
         config.setPassword(props.getProperty("db.password"));
-        config.setMaximumPoolSize(5);
+        config.setMaximumPoolSize(7);
         config.setMinimumIdle(2);
         config.setIdleTimeout(30000);
         config.setConnectionTimeout(30000);
@@ -60,21 +60,6 @@ public static Connection connect() throws SQLException {
         }
     }
 
-    public static boolean isLoggedThatDay(Appointment appointment) {
-        String query = "SELECT * FROM appointments WHERE patientNameSurname = ? AND recordDate = ?";
-        try (Connection conn = connect();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-
-            stmt.setString(1, appointment.getPatientNameSurname());
-            stmt.setDate(2, Date.valueOf(appointment.getRecordDate()));
-            ResultSet rs = stmt.executeQuery();
-            return rs.next();
-
-        } catch (SQLException e) {
-            return false;
-        }
-
-    }
 
 
     public static void addAppointment(Appointment appointment) {
@@ -123,9 +108,10 @@ public static Connection connect() throws SQLException {
                 String implantBrand = rs.getString("implantBrand");
                 Boolean statusCheck = rs.getBoolean("statusCheck");
                 LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
+                Integer apptID = rs.getInt("ID");
 
 
-                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate));
+                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate, apptID));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -264,8 +250,9 @@ public static Connection connect() throws SQLException {
                 String implantBrand = rs.getString("implantBrand");
                 Boolean statusCheck = rs.getBoolean("statusCheck");
                 LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
+                Integer apptID = rs.getInt("ID");
 
-                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate));
+                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate,apptID));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -296,8 +283,9 @@ public static Connection connect() throws SQLException {
                 String implantBrand = rs.getString("implantBrand");
                 Boolean statusCheck = rs.getBoolean("statusCheck");
                 LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
+                Integer apptID = rs.getInt("ID");
 
-                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate));
+                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate, apptID));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -307,35 +295,6 @@ public static Connection connect() throws SQLException {
     }
 
 
-    public static int getIDOfChosenRow(Appointment appointment) {
-
-        String query = "SELECT ID FROM appointments WHERE patientNameSurname = ? AND apptDescription = ? AND recordDate = ? " +
-                "UNION " +
-                "SELECT ID FROM doneappointments WHERE patientNameSurname = ? AND apptDescription = ? AND recordDate = ?";
-
-        int id = 0;
-        try (Connection conn = connect();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, appointment.getPatientNameSurname());
-            stmt.setString(2, appointment.getApptDescription());
-            stmt.setDate(3, Date.valueOf(appointment.getRecordDate()));
-
-            stmt.setString(4, appointment.getPatientNameSurname());
-            stmt.setString(5, appointment.getApptDescription());
-            stmt.setDate(6, Date.valueOf(appointment.getRecordDate()));
-
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                id = rs.getInt("ID");
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        return id;
-    }
 
 
     public static List<Appointment> getCloserFive() {
@@ -343,7 +302,7 @@ public static Connection connect() throws SQLException {
         List<Appointment> appointments = new ArrayList<>();
 
 
-        String query = "SELECT recordDate,patientNameSurname, apptDescription, phoneNumber, daysLeft FROM appointments WHERE daysLeft > 0 ORDER BY daysLeft ASC LIMIT 5";
+        String query = "SELECT recordDate,patientNameSurname, apptDescription, phoneNumber, daysLeft FROM appointments ORDER BY daysLeft ASC LIMIT 5";
 
         try (Connection conn = connect();
              PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -356,6 +315,7 @@ public static Connection connect() throws SQLException {
                 String apptDescription = rs.getString("apptDescription");
                 Long phoneNumber = rs.getLong("phoneNumber");
                 Integer daysLeft = rs.getInt("daysLeft");
+
                 appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, phoneNumber, daysLeft));
             }
 
@@ -401,7 +361,7 @@ public static Connection connect() throws SQLException {
     public static void switchTables(Appointment appointment) {
 
 
-        int id = getIDOfChosenRow(appointment);
+        int apptID = appointment.getApptID();
 
 
         if (appointment.getStatusCheck() == true) {
@@ -415,8 +375,8 @@ public static Connection connect() throws SQLException {
                  PreparedStatement insertStmt = conn.prepareStatement(insertQuery);
                  PreparedStatement deleteStmt = conn.prepareStatement(deleteQuery)) {
 
-                insertStmt.setInt(1, id);
-                deleteStmt.setInt(1, id);
+                insertStmt.setInt(1, apptID);
+                deleteStmt.setInt(1, apptID);
 
                 insertStmt.executeUpdate();
                 deleteStmt.executeUpdate();
@@ -438,8 +398,8 @@ public static Connection connect() throws SQLException {
                  PreparedStatement insertStmt = conn.prepareStatement(insertQuery);
                  PreparedStatement deleteStmt = conn.prepareStatement(deleteQuery)) {
 
-                insertStmt.setInt(1, id);
-                deleteStmt.setInt(1, id);
+                insertStmt.setInt(1, apptID);
+                deleteStmt.setInt(1, apptID);
 
 
                 insertStmt.executeUpdate();
@@ -477,9 +437,10 @@ public static Connection connect() throws SQLException {
                 String implantBrand = rs.getString("implantBrand");
                 Boolean statusCheck = rs.getBoolean("statusCheck");
                 LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
+                Integer apptID = rs.getInt("ID");
 
 
-                doneAppointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate));
+                doneAppointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate,apptID));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -516,7 +477,6 @@ public static Connection connect() throws SQLException {
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
                 count = rs.getInt(1);
-
             }
         } catch (SQLException e) {
             e.printStackTrace();

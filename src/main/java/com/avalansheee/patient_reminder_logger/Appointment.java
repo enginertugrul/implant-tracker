@@ -7,6 +7,7 @@ import java.time.LocalDate;
 
 public class Appointment {
 
+    private IntegerProperty apptID;
     private  ObjectProperty<LocalDate> recordDate;
     private  StringProperty patientNameSurname;
     private  StringProperty apptDescription;
@@ -21,7 +22,24 @@ public class Appointment {
     private IntegerProperty daysLeft;
 
 
-    public Appointment(LocalDate recordDate, String patientNameSurname, String apptDescription ,String patientBirthDate, Long phoneNumber, Long tcNumber,
+    public Appointment(LocalDate recordDate, String patientNameSurname, String apptDescription , String patientBirthDate, Long phoneNumber, Long tcNumber,
+                       String doctorName, String implantBrand, boolean statusCheck, LocalDate scheduledDate, Integer apptID) {
+
+        this.recordDate = new SimpleObjectProperty<>(recordDate);
+        this.patientNameSurname = new SimpleStringProperty(patientNameSurname);
+        this.apptDescription = new SimpleStringProperty(apptDescription);
+        this.patientBirthDate = new SimpleStringProperty(patientBirthDate);
+        this.phoneNumber = new SimpleLongProperty(phoneNumber);
+        this.tcNumber = new SimpleLongProperty(tcNumber);
+        this.doctorName = new SimpleStringProperty(doctorName);
+        this.implantBrand = new SimpleStringProperty(implantBrand);
+        this.statusCheck = new SimpleBooleanProperty(statusCheck);
+        this.scheduledDate = new SimpleObjectProperty<>(scheduledDate);
+        this.apptID = new SimpleIntegerProperty(apptID);
+    }
+
+
+    public Appointment(LocalDate recordDate, String patientNameSurname, String apptDescription , String patientBirthDate, Long phoneNumber, Long tcNumber,
                        String doctorName, String implantBrand, boolean statusCheck, LocalDate scheduledDate) {
 
         this.recordDate = new SimpleObjectProperty<>(recordDate);
@@ -36,11 +54,6 @@ public class Appointment {
         this.scheduledDate = new SimpleObjectProperty<>(scheduledDate);
     }
 
-    public Appointment(LocalDate recordDate,String patientNameSurname, String apptDescription) {
-        this.recordDate = new SimpleObjectProperty<>(recordDate);
-        this.patientNameSurname = new SimpleStringProperty(patientNameSurname);
-        this.apptDescription = new SimpleStringProperty(apptDescription);
-    }
 
 
 
@@ -101,9 +114,8 @@ public class Appointment {
     public ObjectProperty<LocalDate> scheduledDateProperty() {
         return scheduledDate;
     }
-    public IntegerProperty daysLeftProperty() {
-        return daysLeft;
-    }
+    public IntegerProperty daysLeftProperty() {return daysLeft; }
+    public IntegerProperty idProperty() {return apptID;}
 
 
 
@@ -138,6 +150,7 @@ public class Appointment {
     }
     public LocalDate getScheduledDate() { return scheduledDate.get();}
     public Integer getDaysLeft() {return daysLeft.get();}
+    public Integer getApptID() {return apptID.get();}
 
 
 

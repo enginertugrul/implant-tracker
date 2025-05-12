@@ -70,11 +70,11 @@ public class UpdatePageController extends BaseController{
     private final ObservableList<String> brandOptions = FXCollections.observableArrayList("Brand1");
     private final String brandsFilePath = "src/main/resources/implantBrands.txt";
 
-    public int getId() {
-        return id;
+    public int getApptID() {
+        return apptID;
     }
 
-    private int id;
+    private int apptID;
 
 
     @FXML
@@ -197,9 +197,9 @@ public class UpdatePageController extends BaseController{
     }
 
 
-    public void setApptID(Appointment appointment, int id) {
+    public void setApptID(Appointment appointment, int apptID) {
         this.appointment = appointment;
-        this.id = id;
+        this.apptID = apptID;
 
 
         recordDatePicker.setValue(appointment.getRecordDate());
@@ -239,7 +239,7 @@ public class UpdatePageController extends BaseController{
     @FXML
     private void onUpdateChanges(ActionEvent event) {
 
-        int idValue = getId();
+        int apptID = getApptID();
 
 
         LocalDate recordDate = appointment.getRecordDate();
@@ -292,7 +292,7 @@ public class UpdatePageController extends BaseController{
         if (statusCheckBox.isSelected() == false) {
 
 
-            Boolean success = DatabaseConnector.updateAppointment(updatedAppointment, idValue);
+            Boolean success = DatabaseConnector.updateAppointment(updatedAppointment, apptID);
             if (success) {
                 Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi");
                 AlertManager.popUpAlert(alert);
@@ -306,7 +306,7 @@ public class UpdatePageController extends BaseController{
         } else if (statusCheckBox.isSelected() == true) {
 
             Boolean success = false;
-            success = DatabaseConnector.updateAppointment(updatedAppointment, idValue);
+            success = DatabaseConnector.updateAppointment(updatedAppointment, apptID);
 
             if (success) {
                 Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi");
