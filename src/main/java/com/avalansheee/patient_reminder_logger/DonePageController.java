@@ -19,7 +19,7 @@ import java.util.List;
 public class DonePageController extends BaseController{
 
 
-    @FXML TableView doneTable;
+    @FXML private TableView doneTable;
     @FXML private TableColumn<Appointment, String> patientNameColumn;
     @FXML private TableColumn<Appointment, String> apptDescriptionColumn;
     @FXML private TableColumn<Appointment, LocalDate> recordDateColumn;
@@ -48,8 +48,8 @@ public class DonePageController extends BaseController{
     @FXML
     private AnchorPane headerBar;
 
-
-
+    AppointmentRepository repo = new AppointmentRepositoryImpl();
+    AppointmentService service = new AppointmentServiceImpl(repo);
 
 
     @FXML
@@ -70,7 +70,7 @@ public class DonePageController extends BaseController{
 
     private void loadDoneCount() {
 
-        int count = DatabaseConnector.countTotalDoneAppts();
+        int count = service.countTotalAppts("doneappointments");
         doneCount.setText("Toplam Tamamlanan Randevu Sayısı: " + count);
 
     }
@@ -118,24 +118,18 @@ public class DonePageController extends BaseController{
                                 "aktif randevular listesine taşınacak, emin misiniz ?");
                         Boolean doubleCheck = AlertManager.popUpAlert(alert1);
 
-                        if (!doubleCheck) {
-                            loadDoneTable();
-                            return;
-                        }else {
-
-                            Boolean success = DatabaseConnector.updateDoneAppointment(appointment, appointment.getApptID());
-                            if (success) {
-                                Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı !", "Randevu Aktif Listeye Taşındı", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
-                                        "aktif randevular listesine taşındı.");
+                        if (doubleCheck) {
+                            if (service.switchTables(appointment, "doneappointments", "appointments")) {
+                                Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı !", "Randevu Aktif Listeye Taşındı", appointment.getPatientNameSurname() +
+                                " isimli hastanın randevusu, " + "aktif randevular listesine taşındı.");
                                 AlertManager.popUpAlert(alert);
 
                             }
-                            DatabaseConnector.switchTables(appointment);
 
-
-                            loadDoneTable();
-                            loadDoneCount();
                         }
+                        loadDoneTable();
+                        loadDoneCount();
+
 
                     }
                 });
@@ -169,9 +163,9 @@ public class DonePageController extends BaseController{
 
     private void loadDoneTable() {
 
-        List<Appointment> appointmentsDone = DatabaseConnector.getDoneAppts();
+        List<Appointment> doneAppointments = service.getDoneAppts();
 
-        ObservableList<Appointment> appointmentData = FXCollections.observableArrayList(appointmentsDone);
+        ObservableList<Appointment> appointmentData = FXCollections.observableArrayList(doneAppointments);
 
         doneTable.setItems(appointmentData);
     }
@@ -192,26 +186,34 @@ public class DonePageController extends BaseController{
 
         Alert alert1 = new Alert(Alert.AlertType.CONFIRMATION, "Onay", "Randevu silinmek üzere...", selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu " +
                 "silmek istediğinize emin misiniz ?");
-        Boolean doubleCheck = AlertManager.popUpAlert(alert1);
 
-        if (!doubleCheck) {return;}
+        boolean doubleCheck = AlertManager.popUpAlert(alert1);
 
-        int apptID = selectedAppointment.getApptID();
+        if (doubleCheck) {
 
-        boolean isDeleted = DatabaseConnector.deleteDoneAppointment(apptID);
+            boolean isDeleted = service.deleteAppt(selectedAppointment,"doneappointments");
 
-        if (isDeleted) {
 
-            Alert alert = new Alert(Alert.AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
-                    " isimli hastanın randevusu başarıyla silindi.");
-            AlertManager.popUpAlert(alert);
+            if (isDeleted) {
 
-            loadDoneCount();
-            loadDoneTable();
-        }else {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.");
-            AlertManager.popUpAlert(alert);
+                Alert alert = new Alert(Alert.AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
+                        " isimli hastanın randevusu başarıyla silindi.");
+                AlertManager.popUpAlert(alert);
+
+                loadDoneCount();
+                loadDoneTable();
+            }else {
+                Alert alert = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.");
+                AlertManager.popUpAlert(alert);
+            }
+
         }
+
+
+
+
+
+
 
 
     }
@@ -234,7 +236,8 @@ public class DonePageController extends BaseController{
 
     private void searchForEvents(String query) {
 
-        List<Appointment> matchingAppointments = DatabaseConnector.searchDoneAppts(query);
+
+        List<Appointment> matchingAppointments = service.searchAppointments(query,"doneappointments");
 
         ObservableList<Appointment> results = FXCollections.observableArrayList(matchingAppointments);
 

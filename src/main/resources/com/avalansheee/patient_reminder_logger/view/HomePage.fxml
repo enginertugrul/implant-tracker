@@ -11,143 +11,158 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="760.0" prefWidth="1360.0" stylesheets="@../styles/HomePage.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.HomePageController">
-    <children>
-        <SplitPane dividerPositions="0.5" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" orientation="VERTICAL" prefHeight="760.0" prefWidth="1360.0" stylesheets="@../styles/HomePage.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
-            <items>
-
-                <AnchorPane fx:id="headerBar" prefHeight="41.0" prefWidth="1360.0">
-                    <children>
-                        <MFXButton id="toTaskBar" fx:id="toTaskBar" layoutX="1269.0" prefHeight="25.0" prefWidth="27.0" text="" />
-                        <MFXButton id="maximizeButton" fx:id="maximizeButton" layoutX="1300.0" layoutY="0" prefHeight="25.0" prefWidth="27.0" text="" />
-                        <MFXButton id="minimizeButton" fx:id="minimizeButton" layoutX="1300.0" layoutY="0" prefHeight="25.0" prefWidth="27.0" text="" visible="false" />
-                        <MFXButton id="closeButton" fx:id="closeButton" layoutX="1330.0" prefHeight="25.0" prefWidth="27.0" text="" />
-                        <Label layoutX="35.0" prefHeight="25.0" prefWidth="75.0" text="Ana Sayfa" textFill="#232a35" />
-                        <ImageView fitHeight="29.0" fitWidth="35.0" layoutX="0.0" layoutY="0.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/logo.png" />
-                            </image>
-                        </ImageView>
-                    </children>
-                </AnchorPane>
-
-
-                <AnchorPane id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="733.0" prefWidth="1358.0">
-                    <children>
-                        <MFXButton layoutX="22.0" layoutY="14.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onAction="#onPreviousMonth" text="Önceki Ay" AnchorPane.leftAnchor="22.0" AnchorPane.topAnchor="14.0" />
-
-                        <Label id="displayedMonth" fx:id="monthLabel" layoutX="110.0" layoutY="17.0" text="January 2024" AnchorPane.leftAnchor="110.0" AnchorPane.topAnchor="17.0" />
-                        <MFXButton layoutX="210.0" layoutY="14.0" onAction="#onNextMonth" styleClass="next-month-button" text="Sonraki Ay" AnchorPane.leftAnchor="210.0" AnchorPane.topAnchor="14.0" />
-
-                        <Label id="selectedDate" fx:id="selectedDateLabel" alignment="CENTER" layoutX="33.0" layoutY="44.0" prefHeight="17.0" prefWidth="239.0" text="Henüz gün seçmediniz... " />
-
-                        <TableView id="calendarTable" fx:id="calendarTable" layoutX="33.0" layoutY="68.0" prefHeight="194.0" prefWidth="239.0" AnchorPane.leftAnchor="33.0" AnchorPane.topAnchor="68.0">
-                            <columns>
-                                <TableColumn fx:id="mondayColumn" editable="false" prefWidth="30.0" sortable="false" text="Pts" />
-                                <TableColumn fx:id="tuesdayColumn" editable="false" prefWidth="30.0" sortable="false" text="Sal" />
-                                <TableColumn fx:id="wednesdayColumn" editable="false" prefWidth="30.0" sortable="false" text="Çar" />
-                                <TableColumn fx:id="thursdayColumn" editable="false" prefWidth="30.0" sortable="false" text="Prş" />
-                                <TableColumn fx:id="fridayColumn" editable="false" prefWidth="30.0" sortable="false" text="Cum" />
-                                <TableColumn fx:id="saturdayColumn" editable="false" prefWidth="30.0" sortable="false" text="Cts" />
-                                <TableColumn fx:id="sundayColumn" editable="false" prefWidth="30.0" sortable="false" text="Paz" />
-                            </columns>
-                            <placeholder>
-                                <Label text="Henüz içerik yok..." />
-                            </placeholder>
-                            <columnResizePolicy>
-                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                            </columnResizePolicy>
-                        </TableView>
-                        <Label layoutX="521.0" layoutY="73.0" prefHeight="20.0" prefWidth="194.0" text="Randevusu En Yakın 5 Hasta">
-                            <font>
-                                <Font name="System Bold" size="14.0" />
-                            </font>
-                        </Label>
-                        <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="715.0" layoutY="71.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/reminderIcon.png" />
-                            </image>
-                        </ImageView>
-                        <TableView id="reminderTable" fx:id="reminderTable" layoutX="374.0" layoutY="104.0" prefHeight="147.0" prefWidth="522.0">
-                            <columns>
-                                <TableColumn fx:id="rRecordDateColumn" prefWidth="0" text="Kayıt Tarihi" />
-                                <TableColumn fx:id="rPatientNameColumn" prefWidth="150" text="Hasta Adı Soyadı" />
-                                <TableColumn fx:id="rApptDescriptionColumn" prefWidth="150" text="Randevu Açıklaması" />
-                                <TableColumn fx:id="rPhoneNumberColumn" prefWidth="150" text="Telefon Numarası" />
-                                <TableColumn fx:id="daysLeftColumn" prefWidth="70.0" text="Kalan Gün" />
-                            </columns>
-                            <placeholder>
-                                <Label text="Randevusu yaklaşan hasta yok ..." />
-                            </placeholder>
-                        </TableView>
-                        <ImageView fitHeight="127.0" fitWidth="278.0" layoutX="549.0" layoutY="602.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/implalogo.png" />
-                            </image>
-                        </ImageView>
-                        <Label id="totalCount" fx:id="apptCount" layoutX="258.0" layoutY="628.0" prefHeight="25.0" prefWidth="232.0" text="Toplam Randevu Sayısı :" />
-
-                        <MFXTextField fx:id="searchField" floatMode="DISABLED" layoutX="235.0" layoutY="293.0" prefHeight="25.0" prefWidth="278.0" promptText="Hasta adına veya TC'sine göre arama yapınız ..." />
-                        <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="516.0" layoutY="293.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/searchIcon.png" />
-                            </image>
-                        </ImageView>
-                        <MFXButton fx:id="goAdditionButton" layoutX="577.0" layoutY="293.0" onAction="#openAdditionPage" text="Yeni Randevu Ekle" AnchorPane.leftAnchor="577.0" AnchorPane.topAnchor="293.0" />
-                        <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="688.0" layoutY="293.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/addIcon.png" />
-                            </image>
-                        </ImageView>
-                        <MFXButton fx:id="donePageButton" layoutX="746.0" layoutY="293.0" mnemonicParsing="false" onAction="#openDonePage" text="Bitmiş Randevuları Görüntüle" />
-                        <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="907.0" layoutY="293.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/doneIcon.png" />
-                            </image>
-                        </ImageView>
-                        <MFXButton buttonType="RAISED" layoutX="968.0" layoutY="294.0" onAction="#onUpdateClick" text="Randevu Güncelle" />
-                        <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="1076.0" layoutY="292.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/updateIcon.png" />
-                            </image>
-                        </ImageView>
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="760.0"
+            prefWidth="1360.0" stylesheets="@../styles/HomePage.css" xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.avalansheee.patient_reminder_logger.HomePageController">
+    <SplitPane dividerPositions="0.5" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+               minWidth="-Infinity" orientation="VERTICAL" prefHeight="760.0" prefWidth="1360.0"
+               stylesheets="@../styles/HomePage.css" xmlns="http://javafx.com/javafx/23.0.1"
+               xmlns:fx="http://javafx.com/fxml/1">
+        <AnchorPane fx:id="headerBar" prefHeight="41.0" prefWidth="1360.0">
+            <MFXButton id="toTaskBar" fx:id="toTaskBar" layoutX="1269.0" prefHeight="25.0" prefWidth="27.0" text=""
+            />
+            <MFXButton id="maximizeButton" fx:id="maximizeButton" layoutX="1300.0" prefHeight="25.0" text=""
+                       prefWidth="27.0"/>
+            <MFXButton id="minimizeButton" fx:id="minimizeButton" layoutX="1300.0" prefHeight="25.0" text=""
+                       prefWidth="27.0" visible="false"/>
+            <MFXButton id="closeButton" fx:id="closeButton" layoutX="1330.0" prefHeight="25.0" prefWidth="27.0" text=""
+            />
+            <Label layoutX="35.0" prefHeight="25.0" prefWidth="75.0" text="Ana Sayfa" textFill="#232a35"/>
+            <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/logo.png"/>
+            </ImageView>
+        </AnchorPane>
 
 
-                        <MFXButton layoutX="1150.0" layoutY="294.0" onAction="#onDeleteClick" text="Randevu Sil" />
-                        <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="1228.0" layoutY="292.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/deleteIcon.png" />
-                            </image>
-                        </ImageView>
+        <AnchorPane id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                    minWidth="-Infinity" prefHeight="733.0" prefWidth="1358.0">
+            <MFXButton layoutX="22.0" layoutY="14.0" maxHeight="-Infinity" maxWidth="-Infinity"
+                       minHeight="-Infinity" minWidth="-Infinity" onAction="#onPreviousMonth" text="Önceki Ay"
+                       AnchorPane.leftAnchor="22.0" AnchorPane.topAnchor="14.0"/>
+
+            <Label id="displayedMonth" fx:id="monthLabel" layoutX="110.0" layoutY="17.0" text="January 2024"
+                   AnchorPane.leftAnchor="110.0" AnchorPane.topAnchor="17.0"/>
+            <MFXButton layoutX="210.0" layoutY="14.0" onAction="#onNextMonth"
+                       text="Sonraki Ay" AnchorPane.leftAnchor="210.0" AnchorPane.topAnchor="14.0"/>
+
+            <Label id="selectedDate" fx:id="selectedDateLabel" alignment="CENTER" layoutX="33.0" layoutY="44.0"
+                   prefHeight="17.0" prefWidth="239.0" text="Henüz gün seçmediniz... "/>
+
+            <TableView id="calendarTable" fx:id="calendarTable" layoutX="33.0" layoutY="68.0" prefHeight="194.0"
+                       prefWidth="239.0" AnchorPane.leftAnchor="33.0" AnchorPane.topAnchor="68.0">
+                <columns>
+                    <TableColumn fx:id="mondayColumn" editable="false" prefWidth="30.0" sortable="false"
+                                 text="Pts"/>
+                    <TableColumn fx:id="tuesdayColumn" editable="false" prefWidth="30.0" sortable="false"
+                                 text="Sal"/>
+                    <TableColumn fx:id="wednesdayColumn" editable="false" prefWidth="30.0" sortable="false"
+                                 text="Çar"/>
+                    <TableColumn fx:id="thursdayColumn" editable="false" prefWidth="30.0" sortable="false"
+                                 text="Prş"/>
+                    <TableColumn fx:id="fridayColumn" editable="false" prefWidth="30.0" sortable="false"
+                                 text="Cum"/>
+                    <TableColumn fx:id="saturdayColumn" editable="false" prefWidth="30.0" sortable="false"
+                                 text="Cts"/>
+                    <TableColumn fx:id="sundayColumn" editable="false" prefWidth="30.0" sortable="false"
+                                 text="Paz"/>
+                </columns>
+                <placeholder>
+                    <Label text="Henüz içerik yok..."/>
+                </placeholder>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+            <Label layoutX="521.0" layoutY="73.0" prefHeight="20.0" prefWidth="194.0"
+                   text="Randevusu En Yakın 5 Hasta">
+                <font>
+                    <Font name="System Bold" size="14.0"/>
+                </font>
+            </Label>
+            <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="715.0" layoutY="71.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/reminderIcon.png"/>
+            </ImageView>
+            <TableView id="reminderTable" fx:id="reminderTable" layoutX="374.0" layoutY="104.0"
+                       prefHeight="147.0" prefWidth="522.0">
+                <columns>
+                    <TableColumn fx:id="rRecordDateColumn" prefWidth="0" text="Kayıt Tarihi"/>
+                    <TableColumn fx:id="rPatientNameColumn" prefWidth="150" text="Hasta Adı Soyadı"/>
+                    <TableColumn fx:id="rApptDescriptionColumn" prefWidth="150" text="Randevu Açıklaması"/>
+                    <TableColumn fx:id="rPhoneNumberColumn" prefWidth="150" text="Telefon Numarası"/>
+                    <TableColumn fx:id="daysLeftColumn" prefWidth="70.0" text="Kalan Gün"/>
+                </columns>
+                <placeholder>
+                    <Label text="Randevusu yaklaşan hasta yok ..."/>
+                </placeholder>
+            </TableView>
+            <ImageView fitHeight="127.0" fitWidth="278.0" layoutX="549.0" layoutY="602.0"
+                       pickOnBounds="true" preserveRatio="true">
+                <Image url="@../images/implalogo.png"/>
+            </ImageView>
+            <Label id="totalCount" fx:id="apptCount" layoutX="258.0" layoutY="628.0" prefHeight="25.0"
+                   prefWidth="232.0" text="Toplam Randevu Sayısı :"/>
+
+            <MFXTextField fx:id="searchField" floatMode="DISABLED" layoutX="235.0" layoutY="293.0"
+                          prefHeight="25.0" prefWidth="278.0"
+                          promptText="Hasta adına veya TC'sine göre arama yapınız ..."/>
+            <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="516.0" layoutY="293.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/searchIcon.png"/>
+            </ImageView>
+            <MFXButton layoutX="577.0" layoutY="293.0" onAction="#openAdditionPage"
+                       text="Yeni Randevu Ekle" AnchorPane.leftAnchor="577.0" AnchorPane.topAnchor="293.0"/>
+            <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="688.0" layoutY="293.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/addIcon.png"/>
+            </ImageView>
+            <MFXButton layoutX="746.0" layoutY="293.0" mnemonicParsing="false"
+                       onAction="#openDonePage" text="Bitmiş Randevuları Görüntüle"/>
+            <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="907.0" layoutY="293.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/doneIcon.png"/>
+            </ImageView>
+            <MFXButton buttonType="RAISED" layoutX="968.0" layoutY="294.0" onAction="#onUpdateClick"
+                       text="Randevu Güncelle"/>
+            <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="1076.0" layoutY="292.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/updateIcon.png"/>
+            </ImageView>
 
 
-                        <TableView id="apptDetailsTable" fx:id="apptDetailsTable" editable="true" layoutX="151.0" layoutY="335.0" prefHeight="255.0" prefWidth="1114.0">
-                            <columns>
-                                <TableColumn fx:id="patientNameColumn" prefWidth="143.0" text="Hasta Adı Soyadı" />
-                                <TableColumn fx:id="apptDescriptionColumn" prefWidth="138.0" text="Randevu Açıklaması" />
-                                <TableColumn fx:id="scheduledDateColumn" prefWidth="106.0" text="Randevu Günü" />
-                                <TableColumn fx:id="patientBirthDateColumn" prefWidth="96.0" text="Doğum Tarihi" />
-                                <TableColumn fx:id="phoneNumberColumn" prefWidth="90.0" text="Telefon No" />
-                                <TableColumn fx:id="tcNumberColumn" prefWidth="108.0" text="TC Kimlik No" />
-                                <TableColumn fx:id="doctorNameColumn" prefWidth="88.0" text="Doktoru" />
-                                <TableColumn fx:id="implantBrandColumn" prefWidth="114.0" text="İmplant Markası" />
-                                <TableColumn fx:id="statusCheckColumn" prefWidth="120.0" text="Randevu Bilgisi" />
-                                <TableColumn fx:id="recordDateColumn" prefWidth="109.0" text="Kaydedilen Gün" />
-                            </columns>
-                            <placeholder>
-                                <Label text="Seçili günde randevu yok ..." />
-                            </placeholder>
-                        </TableView>
-                        <ImageView fitHeight="150.0" fitWidth="200.0" layoutX="1000.0" layoutY="90.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@../images/implantTooth.png" />
-                            </image>
-                        </ImageView>
+            <MFXButton layoutX="1150.0" layoutY="294.0" onAction="#onDeleteClick" text="Randevu Sil"/>
+            <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="1228.0" layoutY="292.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/deleteIcon.png"/>
+            </ImageView>
 
-                    </children>
-                </AnchorPane>
-            </items>
-        </SplitPane>
 
-    </children>
+            <TableView id="apptDetailsTable" fx:id="apptDetailsTable" editable="true" layoutX="151.0"
+                       layoutY="335.0" prefHeight="255.0" prefWidth="1114.0">
+                <columns>
+                    <TableColumn fx:id="patientNameColumn" prefWidth="143.0" text="Hasta Adı Soyadı"/>
+                    <TableColumn fx:id="apptDescriptionColumn" prefWidth="138.0" text="Randevu Açıklaması"/>
+                    <TableColumn fx:id="scheduledDateColumn" prefWidth="106.0" text="Randevu Günü"/>
+                    <TableColumn fx:id="patientBirthDateColumn" prefWidth="96.0" text="Doğum Tarihi"/>
+                    <TableColumn fx:id="phoneNumberColumn" prefWidth="90.0" text="Telefon No"/>
+                    <TableColumn fx:id="tcNumberColumn" prefWidth="108.0" text="TC Kimlik No"/>
+                    <TableColumn fx:id="doctorNameColumn" prefWidth="88.0" text="Doktoru"/>
+                    <TableColumn fx:id="implantBrandColumn" prefWidth="114.0" text="İmplant Markası"/>
+                    <TableColumn fx:id="statusCheckColumn" prefWidth="120.0" text="Randevu Bilgisi"/>
+                    <TableColumn fx:id="recordDateColumn" prefWidth="109.0" text="Kaydedilen Gün"/>
+                </columns>
+                <placeholder>
+                    <Label text="Seçili günde randevu yok ..."/>
+                </placeholder>
+            </TableView>
+            <ImageView fitHeight="150.0" fitWidth="200.0" layoutX="1000.0" layoutY="90.0"
+                       pickOnBounds="true" preserveRatio="true">
+                <Image url="@../images/implantTooth.png"/>
+            </ImageView>
+
+        </AnchorPane>
+    </SplitPane>
+
 </AnchorPane>

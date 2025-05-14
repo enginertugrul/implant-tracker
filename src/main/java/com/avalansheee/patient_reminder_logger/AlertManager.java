@@ -11,33 +11,12 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 
-import java.util.List;
 
 public class AlertManager {
 
 
-    public static void alarmChecker() {
-
-        List<Appointment> alarmedAppts = DatabaseConnector.getAlarmedAppts();
 
 
-        if (!alarmedAppts.isEmpty()) {
-            for (Appointment appt : alarmedAppts) {
-                if (appt.getDaysLeft() == 0) {
-
-                    Alert alert = new Alert(Alert.AlertType.WARNING, "Alarm", "Hastayı Bilgilendirmeniz Gerekli", "Lüfen" + " " + appt.getPatientNameSurname() + " adlı hastanın randevu bilgisini bugün veriniz" + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber());
-                    popUpAlert(alert);
-
-
-                } else {
-                    Alert alert2 = new Alert(Alert.AlertType.WARNING, "Alarm", "Hastayı Bilgilendirmeniz Gerekli", appt.getPatientNameSurname() + " adlı hastanın randevu bilgisi " + -(appt.getDaysLeft()) + " gün önce verilmesi gerekiyordu. " + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber());
-                    popUpAlert(alert2);
-                }
-            }
-        }
-
-
-    }
 
 
     public static Boolean popUpAlert(Alert alert) {
@@ -112,12 +91,13 @@ public class AlertManager {
 
         if (fileName.equals("errorAlert.mp3") || fileName.equals("warnAlert.mp3") || fileName.equals("confirmationAlert.mp3") || fileName.equals("approvedAlert.mp3")) {
             java.net.URL resource = AlertManager.class.getResource("/" + fileName);
-            String resourcePath = resource.toString();
+            String resourcePath = null;
+            if (resource != null) {
+                resourcePath = resource.toString();
+            }
             Media media = new Media(resourcePath);
             MediaPlayer mediaPlayer = new MediaPlayer(media);
             mediaPlayer.play();
-        } else {
-            System.err.println("Alarm dosyası bulunamadı.");
         }
 
 

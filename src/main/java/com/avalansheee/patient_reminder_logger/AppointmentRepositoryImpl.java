@@ -71,7 +71,7 @@ public class AppointmentRepositoryImpl implements AppointmentRepository{
             throw new IllegalArgumentException("Invalid table name " + tableName);
         }
 
-        String query = "UPDATE appointments SET patientNameSurname = ?, apptDescription = ?, patientBirthDate = ?, phoneNumber = ?, tcNumber = ?, doctorName = ?, implantBrand = ?, statusCheck = ?, scheduledDate = ?  WHERE id = ?";
+        String query = "UPDATE "+ tableName +" SET patientNameSurname = ?, apptDescription = ?, patientBirthDate = ?, phoneNumber = ?, tcNumber = ?, doctorName = ?, implantBrand = ?, statusCheck = ?, scheduledDate = ?  WHERE id = ?";
 
         try (Connection conn = DatabaseConnector.connect();
              PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -118,19 +118,9 @@ public class AppointmentRepositoryImpl implements AppointmentRepository{
             ResultSet rs = stmt.executeQuery();
 
             while (rs.next()) {
-                LocalDate recordDate = rs.getDate("recordDate").toLocalDate();
-                String patientNameSurname = rs.getString("patientNameSurname");
-                String apptDescription = rs.getString("apptDescription");
-                String patientBirthDate = rs.getString("patientBirthDate");
-                Long phoneNumber = rs.getLong("phoneNumber");
-                Long tcNumber = rs.getLong("tcNumber");
-                String doctorName = rs.getString("doctorName");
-                String implantBrand = rs.getString("implantBrand");
-                Boolean statusCheck = rs.getBoolean("statusCheck");
-                LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
-                Integer apptID = rs.getInt("ID");
 
-                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate,apptID));
+                appointments.add(mapResultSetToAppointment(rs));
+
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -152,22 +142,12 @@ public class AppointmentRepositoryImpl implements AppointmentRepository{
 
             ResultSet rs = stmt.executeQuery();
             while(rs.next()) {
-                LocalDate recordDate = rs.getDate("recordDate").toLocalDate();
-                String patientNameSurname = rs.getString("patientNameSurname");
-                String apptDescription = rs.getString("apptDescription");
-                String patientBirthDate = rs.getString("patientBirthDate");
-                Long phoneNumber = rs.getLong("phoneNumber");
-                Long tcNumber = rs.getLong("tcNumber");
-                String doctorName = rs.getString("doctorName");
-                String implantBrand = rs.getString("implantBrand");
-                Boolean statusCheck = rs.getBoolean("statusCheck");
-                LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
-                Integer apptID = rs.getInt("ID");
 
-                doneAppointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate,apptID));
+                doneAppointments.add(mapResultSetToAppointment(rs));
+
             }
 
-            stmt.executeUpdate();
+
 
             return doneAppointments;
 
@@ -188,20 +168,8 @@ public class AppointmentRepositoryImpl implements AppointmentRepository{
             ResultSet rs = stmt.executeQuery();
 
             while(rs.next()) {
-                LocalDate recordDate = rs.getDate("recordDate").toLocalDate();
-                String patientNameSurname = rs.getString("patientNameSurname");
-                String apptDescription = rs.getString("apptDescription");
-                String patientBirthDate = rs.getString("patientBirthDate");
-                Long phoneNumber = rs.getLong("phoneNumber");
-                Long tcNumber = rs.getLong("tcNumber");
-                String doctorName = rs.getString("doctorName");
-                String implantBrand = rs.getString("implantBrand");
-                Boolean statusCheck = rs.getBoolean("statusCheck");
-                LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
-                Integer apptID = rs.getInt("ID");
 
-
-                appointments.add(new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate, apptID));
+                appointments.add(mapResultSetToAppointment(rs));
 
             }
         } catch (SQLException e) {
@@ -293,7 +261,7 @@ public class AppointmentRepositoryImpl implements AppointmentRepository{
 
         Integer apptID = appointment.getApptID();
 
-        String insertQuery = "INSERT INTO "+ toTable +"(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName,implantBrand , statusCheck,scheduledDate,daysLeft)" +
+        String insertQuery = "INSERT INTO "+ toTable +" (recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName,implantBrand , statusCheck,scheduledDate,daysLeft)" +
                 " SELECT recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName,implantBrand , statusCheck, scheduledDate, daysLeft FROM "+ fromTable +" WHERE id = ?";
         String deleteQuery = "DELETE FROM "+ fromTable +" WHERE id = ?";
 
@@ -302,7 +270,7 @@ public class AppointmentRepositoryImpl implements AppointmentRepository{
             PreparedStatement deleteStmt =conn.prepareStatement(deleteQuery)) {
 
             insertStmt.setInt(1,apptID);
-            deleteStmt.setInt(2,apptID);
+            deleteStmt.setInt(1,apptID);
 
             return ( (insertStmt.executeUpdate() > 0) && (deleteStmt.executeUpdate() > 0) ) ;
 
@@ -317,7 +285,7 @@ public class AppointmentRepositoryImpl implements AppointmentRepository{
 
 
     @Override
-    public int countApptTables(String tableName) {
+    public int countTotalAppts(String tableName) {
 
         if (!ALLOWED_TABLES.contains(tableName)) {
             throw new IllegalArgumentException("Invalid table name " + tableName);
@@ -342,6 +310,22 @@ public class AppointmentRepositoryImpl implements AppointmentRepository{
         return count;
     }
 
+
+    private Appointment mapResultSetToAppointment(ResultSet rs) throws SQLException {
+        LocalDate recordDate = rs.getDate("recordDate").toLocalDate();
+        String patientNameSurname = rs.getString("patientNameSurname");
+        String apptDescription = rs.getString("apptDescription");
+        String patientBirthDate = rs.getString("patientBirthDate");
+        Long phoneNumber = rs.getLong("phoneNumber");
+        Long tcNumber = rs.getLong("tcNumber");
+        String doctorName = rs.getString("doctorName");
+        String implantBrand = rs.getString("implantBrand");
+        Boolean statusCheck = rs.getBoolean("statusCheck");
+        LocalDate scheduledDate = rs.getDate("scheduledDate").toLocalDate();
+        Integer apptID = rs.getInt("ID");
+
+        return new Appointment(recordDate, patientNameSurname, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate,apptID);
+    }
 
 
 }

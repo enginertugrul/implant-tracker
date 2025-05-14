@@ -19,40 +19,63 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class AdditionPageController extends BaseController{
+public class AdditionPageController extends BaseController {
 
-    @FXML MFXButton goBackButton;
-    @FXML MFXButton addButton;
-    @FXML MFXButton configureDoctorsButton;
-    @FXML MFXButton configureBrandsButton;
+    @FXML
+    MFXButton goBackButton;
+    @FXML
+    MFXButton addButton;
+    @FXML
+    MFXButton configureDoctorsButton;
+    @FXML
+    MFXButton configureBrandsButton;
 
-    @FXML TextField patientNameField;
-    @FXML TextField apptDescriptionField;
-    @FXML DatePicker recordDatePicker;
-    @FXML TextField phoneNumberField;
-    @FXML Label phoneWarnLabel;
-    @FXML TextField tcNumberField;
-    @FXML Label tcWarnLabel;
-    @FXML TextField patientBirthDateField;
-    @FXML MFXComboBox<String> doctorChoiceBox;
-    @FXML TextField daysAfterField;
-    @FXML MFXComboBox<String> implantBrandChoiceBox;
-    @FXML CheckBox statusCheckBox;
+    @FXML
+    TextField patientNameField;
+    @FXML
+    TextField apptDescriptionField;
+    @FXML
+    DatePicker recordDatePicker;
+    @FXML
+    TextField phoneNumberField;
+    @FXML
+    Label phoneWarnLabel;
+    @FXML
+    TextField tcNumberField;
+    @FXML
+    Label tcWarnLabel;
+    @FXML
+    TextField patientBirthDateField;
+    @FXML
+    MFXComboBox<String> doctorChoiceBox;
+    @FXML
+    TextField daysAfterField;
+    @FXML
+    MFXComboBox<String> implantBrandChoiceBox;
+    @FXML
+    CheckBox statusCheckBox;
 
-    @FXML Label currSchDate;
-    @FXML Label updtSchDate;
-    @FXML Label shdwLabel;
+    @FXML
+    Label currSchDate;
+    @FXML
+    Label updtSchDate;
+    @FXML
+    Label shdwLabel;
 
-    @FXML private MFXButton minimizeButton;
+    @FXML
+    private MFXButton minimizeButton;
 
-    @FXML private MFXButton maximizeButton;
+    @FXML
+    private MFXButton maximizeButton;
 
-    @FXML private MFXButton closeButton;
+    @FXML
+    private MFXButton closeButton;
 
-    @FXML MFXButton toTaskBar;
+    @FXML
+    MFXButton toTaskBar;
 
-    @FXML private AnchorPane headerBar;
-
+    @FXML
+    private AnchorPane headerBar;
 
 
     private final ObservableList<String> doctorOptions = FXCollections.observableArrayList("Doctor1", "Doctor2");
@@ -63,7 +86,8 @@ public class AdditionPageController extends BaseController{
 
     private static LocalDate tempDate;
 
-
+    private final AppointmentRepository repo = new AppointmentRepositoryImpl();
+    private final AppointmentService service = new AppointmentServiceImpl(repo);
 
     @FXML
     private void initialize() {
@@ -86,8 +110,6 @@ public class AdditionPageController extends BaseController{
         addTextFieldListeners(recordDatePicker.getEditor());
 
 
-
-
         updateCheckBoxStyle();
 
 
@@ -105,8 +127,6 @@ public class AdditionPageController extends BaseController{
         if (!brandOptions.isEmpty()) {
             implantBrandChoiceBox.setValue(brandOptions.get(0));
         }
-
-
 
 
         phoneNumberField.setTextFormatter(new javafx.scene.control.TextFormatter<>(c -> {
@@ -141,13 +161,13 @@ public class AdditionPageController extends BaseController{
         daysAfterField.textProperty().addListener((observable, oldValue, newValue) -> updateSchLabel());
 
         daysAfterField.setOnKeyPressed(event -> {
-            if(event.getCode()== javafx.scene.input.KeyCode.ENTER) {
-                    submitNewDate();
-                    currSchDate.setText(tempDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
-                    currSchDate.setStyle("-fx-text-fill: green; -fx-font-size:15px;");
-                    daysAfterField.setStyle("-fx-effect: dropshadow(three-pass-box, green, 10, 0, 0, 0);");
+            if (event.getCode() == javafx.scene.input.KeyCode.ENTER) {
+                submitNewDate();
+                currSchDate.setText(tempDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+                currSchDate.setStyle("-fx-text-fill: green; -fx-font-size:15px;");
+                daysAfterField.setStyle("-fx-effect: dropshadow(three-pass-box, green, 10, 0, 0, 0);");
 
-            }else {
+            } else {
                 updateSchLabel();
                 daysAfterField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
             }
@@ -163,9 +183,6 @@ public class AdditionPageController extends BaseController{
 
 
     }
-
-
-
 
 
     @FXML
@@ -258,9 +275,8 @@ public class AdditionPageController extends BaseController{
     }
 
 
-
     @FXML
-    public void handleAddition(ActionEvent event) {
+    public void handleAddition() {
 
         LocalDate recordDate = recordDatePicker.getValue();
         String patientName = patientNameField.getText();
@@ -272,10 +288,12 @@ public class AdditionPageController extends BaseController{
 
         long phoneNumber = 0;
         long tcNumber = 0;
-        try{
+        try {
             tcNumber = Long.parseLong(tcNumberString);
             phoneNumber = Long.parseLong(phoneNumberString);
-        }catch(Exception e){e.printStackTrace();}
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
 
         String doctorName = doctorChoiceBox.getValue();
@@ -286,69 +304,18 @@ public class AdditionPageController extends BaseController{
         LocalDate scheduledDate = tempDate;
 
 
-        Appointment newAppointment = new Appointment(recordDate, patientName, apptDescription ,patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate);
+        Appointment newAppointment = new Appointment(recordDate, patientName, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate);
 
 
-        if (!((phoneNumberString != null) && (phoneNumberString.matches("\\d{10}"))) ) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen telefon numarasını 10 haneli giriniz");
+
+        if (service.addAppt(newAppointment)) {
+            Alert alert = new Alert(Alert.AlertType.APPROVED, "Ekleme Başarılı", "Yeni Randevu Eklendi", newAppointment.getPatientNameSurname() + " isimli hastanın randevusu başarıyla eklendi.");
             AlertManager.popUpAlert(alert);
-            return;
+            clearFields();
         }
-        if (!((tcNumberString != null) && (tcNumberString.matches("\\d{11}"))) ) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen TC numarasını 11 haneli giriniz");
-            AlertManager.popUpAlert(alert);
-            return;
-        }
-
-        if (!isValidEntry(patientName,apptDescription,recordDate,patientBirthDate,doctorName,implantBrand)) {
-
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen tüm alanları doldurunuz.");
-            AlertManager.popUpAlert(alert);
-            return;
-        }
-
-
-
-
-
-
-
-        DatabaseConnector.addAppointment(newAppointment);
-
-        Alert alert = new Alert(Alert.AlertType.APPROVED, "Ekleme Başarılı", "Yeni Randevu Eklendi", newAppointment.getPatientNameSurname() + " isimli hastanın randevusu başarıyla eklendi.");
-        AlertManager.popUpAlert(alert);
-
-        if (newAppointment.getStatusCheck()){
-
-            DatabaseConnector.switchTables(newAppointment);
-            Alert alert1 = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Tablo değişimi", "Yeni randevu başarıyla biten randevular tablosuna eklendi.");
-            AlertManager.popUpAlert(alert1);
-
-        }
-
-
-        clearFields();
-
 
 
     }
-
-
-
-
-
-
-    public static boolean isValidEntry(String patientName, String apptDescription, LocalDate recordDate , String patientBirthDate, String doctorName,
-                                       String implantBrand) {
-
-        return !patientName.isEmpty() && !apptDescription.isEmpty() && recordDate != null && !patientBirthDate.isEmpty() && !doctorName.isEmpty() && !implantBrand.isEmpty() ;
-    }
-
-
-
-
-
-
 
 
     private void manageDoctorOptions(boolean save) {
@@ -382,7 +349,6 @@ public class AdditionPageController extends BaseController{
     private void loadDoctorOptions() {
         manageDoctorOptions(false);
     }
-
 
 
     private void manageBrandOptions(boolean save) {
@@ -473,9 +439,6 @@ public class AdditionPageController extends BaseController{
     }
 
 
-
-
-
     private void addTextFieldListeners(TextField textField) {
         textField.textProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue.isEmpty()) {
@@ -510,8 +473,6 @@ public class AdditionPageController extends BaseController{
     }
 
 
-
-
     public void clearFields() {
         patientNameField.clear();
         apptDescriptionField.clear();
@@ -526,9 +487,6 @@ public class AdditionPageController extends BaseController{
     }
 
 
-
-
-
     @FXML
     private void handleGoBack(ActionEvent event) {
 
@@ -536,10 +494,6 @@ public class AdditionPageController extends BaseController{
         popupStage.close();
 
     }
-
-
-
-
 
 
 }

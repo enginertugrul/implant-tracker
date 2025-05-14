@@ -25,5 +25,5 @@ public interface AppointmentRepository {
 
     boolean switchTables(Appointment appointment, String fromTable, String toTable);
 
-    int countApptTables(String tableName);
+    int countTotalAppts(String tableName);
 }

@@ -76,6 +76,8 @@ public class UpdatePageController extends BaseController{
 
     private int apptID;
 
+    private final AppointmentRepository repo = new AppointmentRepositoryImpl();
+    private final AppointmentService service = new AppointmentServiceImpl(repo);
 
     @FXML
     private void initialize() {
@@ -267,63 +269,17 @@ public class UpdatePageController extends BaseController{
 
         boolean statusCheck = statusCheckBox.isSelected();
 
-        Appointment updatedAppointment = new Appointment(recordDate ,patientName, apptDescription ,patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, newSchDate);
+        Appointment updatedAppointment = new Appointment(recordDate ,patientName, apptDescription ,patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, newSchDate,apptID);
 
 
-
-        if (!((phoneNumberString != null) && (phoneNumberString.matches("\\d{10}"))) ) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Eksik Bilgi", "Lütfen telefon numarasını 10 haneli giriniz");
+        if (service.updateAppt(updatedAppointment)) {
+            Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi.");
             AlertManager.popUpAlert(alert);
-            return;
-        }
-        if (!((tcNumberString != null) && (tcNumberString.matches("\\d{11}"))) ) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Eksik Bilgi", "Lütfen TC numarasını 11 haneli giriniz");
-            AlertManager.popUpAlert(alert);
-            return;
-        }
-
-        if (!isValidEntry(patientName,apptDescription,patientBirthDate,doctorName,implantBrand)) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Eksik Bilgi", "Lütfen tüm alanları doldurunuz");
-            AlertManager.popUpAlert(alert);
-            return;
-
-        }
-
-        if (statusCheckBox.isSelected() == false) {
-
-
-            Boolean success = DatabaseConnector.updateAppointment(updatedAppointment, apptID);
-            if (success) {
-                Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi");
-                AlertManager.popUpAlert(alert);
-            } else {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Hata", "Randevu güncellenirken hata oluştu");
-                AlertManager.popUpAlert(alert);
-            }
-
-
-
-        } else if (statusCheckBox.isSelected() == true) {
-
-            Boolean success = false;
-            success = DatabaseConnector.updateAppointment(updatedAppointment, apptID);
-
-            if (success) {
-                Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi");
-                AlertManager.popUpAlert(alert);
-            } else {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Güncellemede Hata", "Hata", "Randevu güncellenirken hata oluştu");
-                AlertManager.popUpAlert(alert);
-            }
-
-            DatabaseConnector.switchTables(updatedAppointment);
-            Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Tablo Değişimi Başarılı", "Randevu biten tablosuna geçirildi");
-            AlertManager.popUpAlert(alert);
-
+            closeStage();
         }
 
 
-        closeStage();
+
 
     }
 
@@ -505,11 +461,6 @@ public class UpdatePageController extends BaseController{
 
 
 
-
-    private boolean isValidEntry(String patientName, String apptDescription, String patientBirthDate, String doctorName, String implantBrand) {
-
-        return !patientName.isEmpty() && !apptDescription.isEmpty()&& !patientBirthDate.isEmpty() && !doctorName.isEmpty() && !implantBrand.isEmpty() ;
-    }
 
 
 

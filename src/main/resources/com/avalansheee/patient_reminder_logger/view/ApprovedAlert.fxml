@@ -8,33 +8,32 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 
-<BorderPane fx:id="apprRoot" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0" prefWidth="458.0" styleClass="border-pane" stylesheets="@../styles/Alerts.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.ApprovedAlertController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0" prefWidth="458.0" stylesheets="@../styles/Alerts.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.ApprovedAlertController">
     <top>
-        <AnchorPane id="headerAnch" fx:id="approvedHeaderBar" layoutX="213.0" layoutY="37.0" prefHeight="26.0" prefWidth="460.0" styleClass="anchor-pane">
-            <children>
-                <MFXButton id="closeButton" fx:id="closeButton" layoutX="430.0" layoutY="-1.0" prefHeight="29.0" prefWidth="29.0" text="" />
-                <Label fx:id="apprTitleLabel" layoutX="40.0" layoutY="4.0" prefHeight="19.0" prefWidth="284.0" text="Başlık" textFill="WHITE" />
-                <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
-                    <image>
-                        <Image url="@../images/logo.png" />
-                    </image>
-                </ImageView>
-            </children>
+        <AnchorPane id="headerAnch" fx:id="approvedHeaderBar" layoutX="213.0" layoutY="37.0" prefHeight="26.0"
+                    prefWidth="460.0" styleClass="anchor-pane">
+            <MFXButton id="closeButton" fx:id="closeButton" layoutX="430.0" layoutY="-1.0" prefHeight="29.0" text=""
+                       prefWidth="29.0"/>
+            <Label fx:id="apprTitleLabel" layoutX="40.0" layoutY="4.0" prefHeight="19.0" prefWidth="284.0" text="Başlık"
+                   textFill="WHITE"/>
+            <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../images/logo.png"/>
+            </ImageView>
         </AnchorPane>
     </top>
 
     <center>
         <AnchorPane id="apprCenterAnch" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
-            <children>
-                <ImageView fitHeight="64.0" fitWidth="64.0" layoutX="27.0" layoutY="32.0" pickOnBounds="true" preserveRatio="true">
-                    <image>
-                        <Image url="@../images/approved.png" />
-                    </image></ImageView>
-                <Label id="headerLabel" fx:id="apprHeaderLabel" alignment="CENTER" layoutX="116.0" layoutY="24.0" prefHeight="17.0" prefWidth="299.0" text="Gövde Başlığı" />
-                <Label id="bodyLabel" fx:id="apprBodyLabel" alignment="TOP_LEFT" layoutX="116.0" layoutY="72.0" prefHeight="71.0" prefWidth="325.0" text="Gövde Metni" />
-                <Separator layoutX="116.0" layoutY="41.0" prefHeight="11.0" prefWidth="297.0" />
-                <MFXButton fx:id="okButton" layoutX="265.0" layoutY="151.0" text="Tamam" />
-            </children>
+            <ImageView fitHeight="64.0" fitWidth="64.0" layoutX="27.0" layoutY="32.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/approved.png"/>
+            </ImageView>
+            <Label id="headerLabel" fx:id="apprHeaderLabel" alignment="CENTER" layoutX="116.0" layoutY="24.0"
+                   prefHeight="17.0" prefWidth="299.0" text="Gövde Başlığı"/>
+            <Label id="bodyLabel" fx:id="apprBodyLabel" alignment="TOP_LEFT" layoutX="116.0" layoutY="72.0"
+                   prefHeight="71.0" prefWidth="325.0" text="Gövde Metni"/>
+            <Separator layoutX="116.0" layoutY="41.0" prefHeight="11.0" prefWidth="297.0"/>
+            <MFXButton fx:id="okButton" layoutX="265.0" layoutY="151.0" text="Tamam"/>
         </AnchorPane>
     </center>
 

@@ -78,20 +78,14 @@ public class HomePageController extends  BaseController {
 
     @FXML private Label apptCount;
 
-    @FXML
-    private MFXButton minimizeButton;
-
-    @FXML
-    private MFXButton maximizeButton;
-
-    @FXML
-    private MFXButton closeButton;
-
+    @FXML private MFXButton minimizeButton;
+    @FXML private MFXButton maximizeButton;
+    @FXML private MFXButton closeButton;
     @FXML MFXButton toTaskBar;
+    @FXML private AnchorPane headerBar;
 
-    @FXML
-    private AnchorPane headerBar;
-
+    AppointmentRepository repo = new AppointmentRepositoryImpl();
+    AppointmentService service = new AppointmentServiceImpl(repo);
 
 
 
@@ -114,8 +108,10 @@ public class HomePageController extends  BaseController {
         setupReminderTable();
         loadReminderTable();
         loadApptCount();
-        AlertManager.alarmChecker();
+
         searchField.clear();
+
+        service.alarmChecker();
 
     }
 
@@ -145,10 +141,10 @@ public class HomePageController extends  BaseController {
                         DayCell dayCell = getTableView().getItems().get(getIndex()).get(dayIndex);
                         if (dayCell != null && !dayCell.getDayText().isEmpty()) {
                             LocalDate dayDate = date.withDayOfMonth(Integer.parseInt(dayCell.getDayText()));
-                            boolean hasEvents = DatabaseConnector.hasApptsOnDate(dayDate);
-                            setStyle(hasEvents ? "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, deeppink, transparent); -fx-text-fill: white;"
+                            boolean hasAppts = service.hasApptsOnDate(dayDate);
+                            setStyle(hasAppts ? "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, deeppink, transparent); -fx-text-fill: white;"
                                     : "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, #D0C9FF, transparent); -fx-text-fill: black;");
-                            setOnMouseClicked(event -> handleDayCellClick(dayDate, hasEvents, this));
+                            setOnMouseClicked(event -> handleDayCellClick(dayDate, hasAppts, this));
                         } else {
                             setStyle("");
                         }
@@ -417,10 +413,9 @@ public class HomePageController extends  BaseController {
 
 
     private void searchForAppts(String query) {
-        List<Appointment> matchingAppointments = DatabaseConnector.searchAppts(query);
+        List<Appointment> matchingAppointments = service.searchAppointments(query,"appointments");
         ObservableList<Appointment> results = FXCollections.observableArrayList(matchingAppointments);
         apptDetailsTable.setItems(results);
-
 
     }
 
@@ -485,10 +480,8 @@ public class HomePageController extends  BaseController {
 
         if (!doubleCheck) return;
 
-        int apptID = selectedAppointment.getApptID();
 
-
-        boolean isDeleted = DatabaseConnector.deleteAppointment(apptID);
+        boolean isDeleted = service.deleteAppt(selectedAppointment,"appointments");
 
         if (isDeleted) {
 
@@ -536,7 +529,7 @@ public class HomePageController extends  BaseController {
         if (date == null) return;
 
 
-        List<Appointment> appointmentsForDay = DatabaseConnector.getApptsForDay(date);
+        List<Appointment> appointmentsForDay = service.getApptsForDate(date);
 
         ObservableList<Appointment> appointmentData = FXCollections.observableArrayList(appointmentsForDay);
 
@@ -546,7 +539,7 @@ public class HomePageController extends  BaseController {
 
     private void loadReminderTable() {
 
-        List<Appointment> closestAppts = DatabaseConnector.getCloserFive();
+        List<Appointment> closestAppts = service.getClosestFiveAppts();
         ObservableList<Appointment> reminderData = FXCollections.observableArrayList(closestAppts);
         reminderTable.setItems(reminderData);
 
@@ -554,7 +547,7 @@ public class HomePageController extends  BaseController {
 
 
     private void loadApptCount() {
-        int count = DatabaseConnector.countTotalAppts();
+        int count = service.countTotalAppts("appointments");
         apptCount.setText("Toplam Randevu Sayısı : " + count);
     }
 
