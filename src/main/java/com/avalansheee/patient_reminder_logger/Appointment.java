@@ -8,9 +8,9 @@ import java.time.LocalDate;
 public class Appointment {
 
     private IntegerProperty apptID;
-    private  ObjectProperty<LocalDate> recordDate;
-    private  StringProperty patientNameSurname;
-    private  StringProperty apptDescription;
+    private ObjectProperty<LocalDate> recordDate;
+    private StringProperty patientNameSurname;
+    private StringProperty apptDescription;
 
     private StringProperty patientBirthDate;
     private LongProperty phoneNumber;
@@ -115,7 +115,6 @@ public class Appointment {
         return scheduledDate;
     }
     public IntegerProperty daysLeftProperty() {return daysLeft; }
-    public IntegerProperty idProperty() {return apptID;}
 
 
 

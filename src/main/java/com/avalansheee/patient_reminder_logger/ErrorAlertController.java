@@ -7,7 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 
 
-public class ErrorAlertController extends BaseController{
+public class ErrorAlertController extends AlertController{
 
 
     @FXML AnchorPane errorHeaderBar;
@@ -20,7 +20,7 @@ public class ErrorAlertController extends BaseController{
 
     @FXML MFXButton okButton;
 
-    Alert alert;
+    protected Alert alert;
 
 
 
@@ -36,11 +36,19 @@ public class ErrorAlertController extends BaseController{
 
     }
 
-    public void setAlarm(Alert alert) {
-        this.alert = alert;
-        errorTitleLabel.setText(alert.getAlertHeadline());
-        errorHeaderLabel.setText(alert.getAlertHeader());
-        errorBodyLabel.setText(alert.getAlertContent());
+    @Override
+    protected Label getTitleLabel() {
+        return errorTitleLabel;
+    }
+
+    @Override
+    protected Label getHeaderLabel() {
+        return errorHeaderLabel;
+    }
+
+    @Override
+    protected Label getBodyLabel() {
+        return errorBodyLabel;
     }
 
 

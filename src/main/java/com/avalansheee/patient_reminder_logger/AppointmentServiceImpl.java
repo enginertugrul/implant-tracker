@@ -6,24 +6,30 @@ import java.util.List;
 public class AppointmentServiceImpl implements AppointmentService{
 
     private final AppointmentRepository repo;
+    private Appointment appointment;
 
     AppointmentServiceImpl(AppointmentRepository repo) {
         this.repo = repo;
     }
 
     @Override
-    public boolean addAppt(Appointment appointment) {
+    public String addAppt(Appointment appointment) {
+        String errorMessage = validateAppointment(appointment);
 
-        if (AppUtils.isValidInput(appointment)) {
-
+        if (errorMessage.isEmpty()) {
+            boolean success;
             if (appointment.getStatusCheck()) {
-                return repo.addAppt(appointment, "doneappointments");
+                success = repo.addAppt(appointment, "doneappointments");
+            } else {
+                success = repo.addAppt(appointment, "appointments");
             }
 
-            return repo.addAppt(appointment, "appointments");
+            if (!success) {
+                return "DataBase Hatası...";
+            }
         }
 
-        return false;
+        return errorMessage;
     }
 
 
@@ -37,17 +43,22 @@ public class AppointmentServiceImpl implements AppointmentService{
 
 
     @Override
-    public boolean updateAppt(Appointment appointment) {
+    public String updateAppt(Appointment appointment) {
 
-    if(AppUtils.isValidInput(appointment)) {
+        String errorMessage = validateAppointment(appointment);
+        boolean success;
+
+        if (!errorMessage.isEmpty()) return errorMessage;
+
         if (appointment.getStatusCheck()) {
-            repo.updateAppt(appointment, "appointments");
-            return repo.switchTables(appointment,"appointments","doneappointments");
+            success = repo.updateAppt(appointment, "doneappointments");
+        } else {
+            success = repo.updateAppt(appointment,"appointments");
         }
-        return repo.updateAppt(appointment,"appointments");
-    }
 
-        return false;
+        if(!success) return "Database hatası...";
+
+        return "";
     }
 
 
@@ -84,25 +95,9 @@ public class AppointmentServiceImpl implements AppointmentService{
     }
 
     @Override
-    public void alarmChecker() {
+    public List<Appointment> getAlarmedAppts() {
 
-        List<Appointment> alarmedAppts = repo.getAlarmedAppts();
-
-        if (!alarmedAppts.isEmpty()) {
-
-            for (Appointment appt : alarmedAppts) {
-                if (appt.getDaysLeft() == 0) {
-
-                    Alert alert = new Alert(Alert.AlertType.WARNING, "Alarm", "Hastayı Bilgilendirmeniz Gerekli", "Lüfen" + " " + appt.getPatientNameSurname() + " adlı hastanın randevu bilgisini bugün veriniz" + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber());
-                    AlertManager.popUpAlert(alert);
-
-
-                } else {
-                    Alert alert2 = new Alert(Alert.AlertType.WARNING, "Alarm", "Hastayı Bilgilendirmeniz Gerekli", appt.getPatientNameSurname() + " adlı hastanın randevu bilgisi " + -(appt.getDaysLeft()) + " gün önce verilmesi gerekiyordu. " + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber());
-                    AlertManager.popUpAlert(alert2);
-                }
-            }
-        }
+        return repo.getAlarmedAppts();
     }
 
 
@@ -114,11 +109,37 @@ public class AppointmentServiceImpl implements AppointmentService{
 
 
 
+    @Override
+    public String validateAppointment(Appointment appointment) {
 
 
+        if ((appointment.getPhoneNumber().toString().isEmpty()) || !(appointment.getPhoneNumber().toString().matches("\\d{10}"))) {
+            return "Eksik bilgi girildi. Lütfen telefon numarasını 10 haneli giriniz";
+        }
+
+        if ((appointment.getTcNumber().toString().isEmpty()) || !(appointment.getTcNumber().toString().matches("\\d{11}"))) {
+            return "Eksik bilgi girildi. Lütfen TC numarasını 11 haneli giriniz";
+        }
+
+        if (appointment.getPatientNameSurname().isEmpty() || appointment.getApptDescription().isEmpty() ||
+                appointment.getRecordDate() == null || appointment.getPatientBirthDate().isEmpty() ||
+                appointment.getDoctorName() == null || appointment.getImplantBrand() == null) {
+            return "Eksik bilgi girildi. Lütfen tüm alanları doldurunuz.";
+        }
+
+        return "";
+    }
 
 
+    @Override
+    public void setAppointment(Appointment appointment) {
+        this.appointment = appointment;
+    }
 
+    @Override
+    public Appointment getAppointment() {
+        return appointment;
+    }
 
 
 }

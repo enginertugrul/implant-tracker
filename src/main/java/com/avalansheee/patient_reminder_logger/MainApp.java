@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
@@ -12,27 +13,39 @@ import javafx.stage.StageStyle;
 public class MainApp extends Application {
 
     @Override
-    public void start(Stage loginStage) throws Exception {
+    public void start(Stage primaryStage) throws Exception {
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/avalansheee/patient_reminder_logger/view/LoginPage.fxml"));
-        Scene loginScene = new Scene(loader.load());
+        AppointmentRepository repo = new AppointmentRepositoryImpl();
+        AppointmentService appointmentService = new AppointmentServiceImpl(repo);
+        ServiceManager serviceManager = new ServiceManager(appointmentService);
 
 
+
+
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(ViewFile.LOGIN_PAGE.getFileName()));
+        AnchorPane anchorPane = loader.load();
+
+
+        InteractiveController controller = loader.getController();
+        controller.setServiceManager(serviceManager);
 
         Image appLogo = new Image(getClass().getResourceAsStream("/com/avalansheee/patient_reminder_logger/images/appLogo.png"));
-        loginStage.getIcons().add(appLogo);
+        primaryStage.getIcons().add(appLogo);
 
-        loginStage.setScene(loginScene);
-        loginStage.setResizable(true);
-        loginStage.setWidth(800);
-        loginStage.setHeight(750);
 
-        loginStage.initStyle(StageStyle.TRANSPARENT);
-        loginStage.isAlwaysOnTop();
+        primaryStage.setResizable(true);
+        primaryStage.setWidth(anchorPane.getPrefWidth());
+        primaryStage.setHeight(anchorPane.getPrefHeight());
+        Scene loginScene = new Scene(anchorPane);
+
+        primaryStage.setScene(loginScene);
+
+        primaryStage.centerOnScreen();
+        primaryStage.initStyle(StageStyle.TRANSPARENT);
+        primaryStage.isAlwaysOnTop();
         loginScene.setFill(Color.TRANSPARENT);
-
-
-        loginStage.show();
+        primaryStage.show();
     }
 
     public static void main(String[] args) {

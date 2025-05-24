@@ -2,26 +2,27 @@ package com.avalansheee.patient_reminder_logger;
 
 
 import io.github.palexdev.materialfx.controls.MFXButton;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 
-public class ConfirmationAlertController extends BaseController {
+public class ConfirmationAlertController extends AlertController {
 
 
     @FXML AnchorPane conHeaderBar;
     @FXML private MFXButton closeButton;
-    @FXML private MFXButton okButton;
+    @FXML private MFXButton sureButton;
 
     @FXML Label conTitleLabel;
     @FXML Label conHeaderLabel;
     @FXML Label conBodyLabel;
 
 
-    Alert alert;
+    protected Alert alert;
 
-    private Boolean okButtonClicked = false;
+    private Boolean sureButtonClicked = false;
 
 
     @FXML
@@ -38,34 +39,46 @@ public class ConfirmationAlertController extends BaseController {
 
     }
 
-    public void setAlarm(Alert alert) {
-        this.alert = alert;
-        conTitleLabel.setText(alert.getAlertHeadline());
-        conHeaderLabel.setText(alert.getAlertHeader());
-        conBodyLabel.setText(alert.getAlertContent());
+
+    public Boolean getSureButtonClicked() {
+        return sureButtonClicked;
     }
 
-    public Boolean isOkButtonClicked() {
-        return okButtonClicked;
-    }
-
-    private void setOkButtonClicked(Boolean okButtonClicked) {
-        this.okButtonClicked = okButtonClicked;
+    private void setSureButtonClicked(Boolean okButtonClicked) {
+        this.sureButtonClicked = okButtonClicked;
     }
 
     @FXML
-    private void sureClicked() {
-        setOkButtonClicked(true);
+    private void sureClicked(ActionEvent event) {
+        setSureButtonClicked(true);
         Stage stage = (Stage) closeButton.getScene().getWindow();
         stage.close();
     }
 
     @FXML
-    private void giveUpClicked() {
-        setOkButtonClicked(false);
-        Stage stage = (Stage) okButton.getScene().getWindow();
+    private void giveUpClicked(ActionEvent event) {
+        setSureButtonClicked(false);
+        Stage stage = (Stage) sureButton.getScene().getWindow();
         stage.close();
     }
 
+    @Override
+    protected Boolean getResult() {
+        return getSureButtonClicked();
+    }
 
+    @Override
+    protected Label getTitleLabel() {
+        return conTitleLabel;
+    }
+
+    @Override
+    protected Label getHeaderLabel() {
+        return conHeaderLabel;
+    }
+
+    @Override
+    protected Label getBodyLabel() {
+        return conBodyLabel;
+    }
 }

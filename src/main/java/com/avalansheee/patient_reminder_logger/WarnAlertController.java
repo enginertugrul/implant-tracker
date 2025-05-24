@@ -6,7 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 
-public class WarnAlertController extends BaseController{
+public class WarnAlertController extends AlertController{
 
 
     @FXML AnchorPane warnHeaderBar;
@@ -19,8 +19,6 @@ public class WarnAlertController extends BaseController{
     @FXML Label warnBodyLabel;
 
 
-
-    Alert alert;
 
 
     @FXML
@@ -35,12 +33,22 @@ public class WarnAlertController extends BaseController{
 
     }
 
-    public void setAlert(Alert alert) {
-        this.alert = alert;
-        warnTitleLabel.setText(alert.getAlertHeadline());
-        warnHeaderLabel.setText(alert.getAlertHeader());
-        warnBodyLabel.setText(alert.getAlertContent());
+    @Override
+    protected Label getTitleLabel() {
+        return warnTitleLabel;
     }
+
+    @Override
+    protected Label getHeaderLabel() {
+        return warnHeaderLabel;
+    }
+
+    @Override
+    protected Label getBodyLabel() {
+        return warnBodyLabel;
+    }
+
+
 
 
 }

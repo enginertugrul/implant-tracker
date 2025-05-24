@@ -19,63 +19,50 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class AdditionPageController extends BaseController {
+public class AdditionPageController extends InteractiveController implements AppointmentServiceAware{
 
-    @FXML
-    MFXButton goBackButton;
-    @FXML
-    MFXButton addButton;
-    @FXML
-    MFXButton configureDoctorsButton;
-    @FXML
-    MFXButton configureBrandsButton;
 
-    @FXML
-    TextField patientNameField;
-    @FXML
-    TextField apptDescriptionField;
-    @FXML
-    DatePicker recordDatePicker;
-    @FXML
-    TextField phoneNumberField;
-    @FXML
-    Label phoneWarnLabel;
-    @FXML
-    TextField tcNumberField;
-    @FXML
-    Label tcWarnLabel;
-    @FXML
-    TextField patientBirthDateField;
-    @FXML
-    MFXComboBox<String> doctorChoiceBox;
-    @FXML
-    TextField daysAfterField;
-    @FXML
-    MFXComboBox<String> implantBrandChoiceBox;
-    @FXML
-    CheckBox statusCheckBox;
 
-    @FXML
-    Label currSchDate;
-    @FXML
-    Label updtSchDate;
-    @FXML
-    Label shdwLabel;
+    private AppointmentService appointmentService;
 
-    @FXML
-    private MFXButton minimizeButton;
 
-    @FXML
-    private MFXButton maximizeButton;
+    @Override
+    public void setApptService(AppointmentService appointmentService) {
+        this.appointmentService = appointmentService;
+    }
 
-    @FXML
-    private MFXButton closeButton;
 
-    @FXML
-    MFXButton toTaskBar;
 
-    @FXML
-    private AnchorPane headerBar;
+
+
+
+    @FXML MFXButton goBackButton;
+    @FXML MFXButton addButton;
+    @FXML MFXButton configureDoctorsButton;
+    @FXML MFXButton configureBrandsButton;
+
+    @FXML TextField patientNameField;
+    @FXML TextField apptDescriptionField;
+    @FXML DatePicker recordDatePicker;
+    @FXML TextField phoneNumberField;
+    @FXML Label phoneWarnLabel;
+    @FXML TextField tcNumberField;
+    @FXML Label tcWarnLabel;
+    @FXML TextField patientBirthDateField;
+    @FXML MFXComboBox<String> doctorChoiceBox;
+    @FXML TextField daysAfterField;
+    @FXML MFXComboBox<String> implantBrandChoiceBox;
+    @FXML CheckBox statusCheckBox;
+
+    @FXML Label currSchDate;
+    @FXML Label updtSchDate;
+    @FXML Label shdwLabel;
+
+    @FXML private MFXButton minimizeButton;
+    @FXML private MFXButton maximizeButton;
+    @FXML private MFXButton closeButton;
+    @FXML MFXButton toTaskBar;
+    @FXML private AnchorPane headerBar;
 
 
     private final ObservableList<String> doctorOptions = FXCollections.observableArrayList("Doctor1", "Doctor2");
@@ -86,8 +73,9 @@ public class AdditionPageController extends BaseController {
 
     private static LocalDate tempDate;
 
-    private final AppointmentRepository repo = new AppointmentRepositoryImpl();
-    private final AppointmentService service = new AppointmentServiceImpl(repo);
+
+
+
 
     @FXML
     private void initialize() {
@@ -207,8 +195,8 @@ public class AdditionPageController extends BaseController {
                 saveDoctorOptions();
                 newDoctorField.clear();
             } else {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...");
-                AlertManager.popUpAlert(alert);
+                Alert alert = new Alert(AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...");
+                popUpAlert(alert);
             }
         });
 
@@ -251,8 +239,8 @@ public class AdditionPageController extends BaseController {
                 saveBrandOptions();
                 newBrandField.clear();
             } else {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...");
-                AlertManager.popUpAlert(alert);
+                Alert alert = new Alert(AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...");
+                popUpAlert(alert);
 
             }
         });
@@ -308,10 +296,18 @@ public class AdditionPageController extends BaseController {
 
 
 
-        if (service.addAppt(newAppointment)) {
-            Alert alert = new Alert(Alert.AlertType.APPROVED, "Ekleme Başarılı", "Yeni Randevu Eklendi", newAppointment.getPatientNameSurname() + " isimli hastanın randevusu başarıyla eklendi.");
-            AlertManager.popUpAlert(alert);
+        String errorMessage = appointmentService.addAppt(newAppointment);
+
+        if (errorMessage.isEmpty()) {
+            Alert alert = new Alert(AlertType.APPROVED, "Ekleme Başarılı",
+                    "Yeni Randevu Eklendi",
+                    newAppointment.getPatientNameSurname() + " isimli hastanın randevusu başarıyla eklendi.");
+            popUpAlert(alert);
             clearFields();
+        } else {
+
+            Alert alert = new Alert(AlertType.ERROR, "Hata", "İşlem tamamlanamadı", errorMessage);
+            popUpAlert(alert);
         }
 
 
@@ -488,10 +484,10 @@ public class AdditionPageController extends BaseController {
 
 
     @FXML
-    private void handleGoBack(ActionEvent event) {
+    private void handleGoBack() {
 
-        Stage popupStage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
-        popupStage.close();
+        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        switchScene(currentStage,ViewFile.HOME_PAGE);
 
     }
 

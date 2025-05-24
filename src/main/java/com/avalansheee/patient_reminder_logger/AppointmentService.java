@@ -5,11 +5,11 @@ import java.util.List;
 
 public interface AppointmentService {
 
-    boolean addAppt(Appointment appointment);
+    String addAppt(Appointment appointment);
 
     boolean deleteAppt(Appointment appointment,String tableName);
 
-    boolean updateAppt(Appointment appointment);
+    String updateAppt(Appointment appointment);
 
     boolean switchTables(Appointment appointment, String fromTable, String toTable);
 
@@ -23,11 +23,15 @@ public interface AppointmentService {
 
     List<Appointment> getDoneAppts();
 
-    void alarmChecker();
+    List<Appointment> getAlarmedAppts();
 
     int countTotalAppts(String tableName);
 
+    String validateAppointment(Appointment appointment);
 
+    void setAppointment(Appointment appointment);
+
+    Appointment getAppointment();
 
 
 

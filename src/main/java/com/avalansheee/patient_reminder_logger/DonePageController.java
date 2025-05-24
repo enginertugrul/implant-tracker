@@ -5,7 +5,6 @@ import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.beans.property.BooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.CheckBoxTableCell;
@@ -16,49 +15,67 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class DonePageController extends BaseController{
+public class DonePageController extends InteractiveController implements AppointmentServiceAware{
+
+    private AppointmentService appointmentService;
 
 
-    @FXML private TableView doneTable;
-    @FXML private TableColumn<Appointment, String> patientNameColumn;
-    @FXML private TableColumn<Appointment, String> apptDescriptionColumn;
-    @FXML private TableColumn<Appointment, LocalDate> recordDateColumn;
-    @FXML private TableColumn<Appointment, String> patientBirthDateColumn;
-    @FXML private TableColumn<Appointment, Long> phoneNumberColumn;
-    @FXML private TableColumn<Appointment, Long> tcNumberColumn;
-    @FXML private TableColumn<Appointment, String> doctorNameColumn;
-    @FXML private TableColumn<Appointment, String> implantBrandColumn;
-    @FXML private TableColumn<Appointment, Boolean> statusCheckColumn;
-    @FXML private TableColumn<Appointment, LocalDate> scheduledDateColumn;
+    @Override
+    public void setApptService(AppointmentService appointmentService) {
+        this.appointmentService = appointmentService;
+        initializeWithService();
+    }
+
+    @FXML
+    private TableView doneTable;
+    @FXML
+    private TableColumn<Appointment, String> patientNameColumn;
+    @FXML
+    private TableColumn<Appointment, String> apptDescriptionColumn;
+    @FXML
+    private TableColumn<Appointment, LocalDate> recordDateColumn;
+    @FXML
+    private TableColumn<Appointment, String> patientBirthDateColumn;
+    @FXML
+    private TableColumn<Appointment, Long> phoneNumberColumn;
+    @FXML
+    private TableColumn<Appointment, Long> tcNumberColumn;
+    @FXML
+    private TableColumn<Appointment, String> doctorNameColumn;
+    @FXML
+    private TableColumn<Appointment, String> implantBrandColumn;
+    @FXML
+    private TableColumn<Appointment, Boolean> statusCheckColumn;
+    @FXML
+    private TableColumn<Appointment, LocalDate> scheduledDateColumn;
 
 
-    @FXML TextField searchField;
-    @FXML MFXButton goBackButton;
-    @FXML Label doneCount;
+    @FXML
+    TextField searchField;
+    @FXML
+    MFXButton goBackButton;
+    @FXML
+    Label doneCount;
 
 
-    @FXML private MFXButton minimizeButton;
-
-    @FXML private MFXButton maximizeButton;
-
-    @FXML private MFXButton closeButton;
-
-    @FXML MFXButton toTaskBar;
-
+    @FXML
+    private MFXButton minimizeButton;
+    @FXML
+    private MFXButton maximizeButton;
+    @FXML
+    private MFXButton closeButton;
+    @FXML
+    MFXButton toTaskBar;
     @FXML
     private AnchorPane headerBar;
 
-    AppointmentRepository repo = new AppointmentRepositoryImpl();
-    AppointmentService service = new AppointmentServiceImpl(repo);
+
 
 
     @FXML
     public void initialize() {
 
-        setupSearchBar();
-        setupDoneTable();
-        loadDoneTable();
-        loadDoneCount();
+
 
         super.headerBar = headerBar;
         super.closeButton = closeButton;
@@ -68,9 +85,17 @@ public class DonePageController extends BaseController{
         setupWindowControls();
     }
 
+    public void initializeWithService() {
+        setupSearchBar();
+        setupDoneTable();
+        loadDoneTable();
+        loadDoneCount();
+    }
+
+
     private void loadDoneCount() {
 
-        int count = service.countTotalAppts("doneappointments");
+        int count = appointmentService.countTotalAppts("doneappointments");
         doneCount.setText("Toplam Tamamlanan Randevu Sayısı: " + count);
 
     }
@@ -103,7 +128,6 @@ public class DonePageController extends BaseController{
         implantBrandColumn.setCellValueFactory(cellData -> cellData.getValue().implantBrandProperty());
 
 
-
         statusCheckColumn.setCellFactory(tc -> {
             CheckBoxTableCell<Appointment, Boolean> cell = new CheckBoxTableCell<>();
             cell.setSelectedStateCallback(index -> {
@@ -114,21 +138,20 @@ public class DonePageController extends BaseController{
                 property.addListener((obs, wasSelected, isSelected) -> {
                     if (!isSelected) {
 
-                        Alert alert1 = new Alert(Alert.AlertType.CONFIRMATION, "Onay", "Randevu Aktif Listeye Taşınacak", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
+                        Alert alert1 = new Alert(AlertType.CONFIRMATION, "Onay", "Randevu Aktif Listeye Taşınacak", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
                                 "aktif randevular listesine taşınacak, emin misiniz ?");
-                        Boolean doubleCheck = AlertManager.popUpAlert(alert1);
+                        Boolean doubleCheck = popUpAlert(alert1);
 
                         if (doubleCheck) {
-                            if (service.switchTables(appointment, "doneappointments", "appointments")) {
-                                Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı !", "Randevu Aktif Listeye Taşındı", appointment.getPatientNameSurname() +
-                                " isimli hastanın randevusu, " + "aktif randevular listesine taşındı.");
-                                AlertManager.popUpAlert(alert);
+                            if (appointmentService.switchTables(appointment, "doneappointments", "appointments")) {
+                                Alert alert = new Alert(AlertType.APPROVED, "Başarılı !", "Randevu Aktif Listeye Taşındı", appointment.getPatientNameSurname() +
+                                        " isimli hastanın randevusu, " + "aktif randevular listesine taşındı.");
+                                popUpAlert(alert);
 
                             }
 
                         }
-                        loadDoneTable();
-                        loadDoneCount();
+                        initializeWithService();
 
 
                     }
@@ -163,7 +186,7 @@ public class DonePageController extends BaseController{
 
     private void loadDoneTable() {
 
-        List<Appointment> doneAppointments = service.getDoneAppts();
+        List<Appointment> doneAppointments = appointmentService.getDoneAppts();
 
         ObservableList<Appointment> appointmentData = FXCollections.observableArrayList(doneAppointments);
 
@@ -178,47 +201,38 @@ public class DonePageController extends BaseController{
 
 
         if (selectedAppointment == null) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
-            AlertManager.popUpAlert(alert);
+            Alert alert = new Alert(AlertType.ERROR, "Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
+            popUpAlert(alert);
             return;
         }
 
 
-        Alert alert1 = new Alert(Alert.AlertType.CONFIRMATION, "Onay", "Randevu silinmek üzere...", selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu " +
+        Alert alert1 = new Alert(AlertType.CONFIRMATION, "Onay", "Randevu silinmek üzere...", selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu " +
                 "silmek istediğinize emin misiniz ?");
 
-        boolean doubleCheck = AlertManager.popUpAlert(alert1);
+        boolean doubleCheck = popUpAlert(alert1);
 
         if (doubleCheck) {
 
-            boolean isDeleted = service.deleteAppt(selectedAppointment,"doneappointments");
+            boolean isDeleted = appointmentService.deleteAppt(selectedAppointment, "doneappointments");
 
 
             if (isDeleted) {
 
-                Alert alert = new Alert(Alert.AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
+                Alert alert = new Alert(AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
                         " isimli hastanın randevusu başarıyla silindi.");
-                AlertManager.popUpAlert(alert);
+                popUpAlert(alert);
 
-                loadDoneCount();
-                loadDoneTable();
-            }else {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.");
-                AlertManager.popUpAlert(alert);
+                initializeWithService();
+            } else {
+                Alert alert = new Alert(AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.");
+                popUpAlert(alert);
             }
 
         }
 
 
-
-
-
-
-
-
     }
-
-
 
 
     private void setupSearchBar() {
@@ -227,17 +241,15 @@ public class DonePageController extends BaseController{
                 loadDoneTable();
                 return;
             }
-            searchForEvents(newValue);
+            searchForAppts(newValue);
         });
 
     }
 
 
+    private void searchForAppts(String query) {
 
-    private void searchForEvents(String query) {
-
-
-        List<Appointment> matchingAppointments = service.searchAppointments(query,"doneappointments");
+        List<Appointment> matchingAppointments = appointmentService.searchAppointments(query, "doneappointments");
 
         ObservableList<Appointment> results = FXCollections.observableArrayList(matchingAppointments);
 
@@ -246,19 +258,13 @@ public class DonePageController extends BaseController{
     }
 
 
-
-
-
-
     @FXML
-    private void handleGoBack(ActionEvent event) {
+    private void handleGoBack() {
 
-        Stage popupStage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
-        popupStage.close();
+        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        switchScene(currentStage, ViewFile.HOME_PAGE);
 
     }
-
-
 
 
 }

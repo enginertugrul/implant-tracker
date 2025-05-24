@@ -112,14 +112,14 @@
                        preserveRatio="true">
                 <Image url="@../images/searchIcon.png"/>
             </ImageView>
-            <MFXButton layoutX="577.0" layoutY="293.0" onAction="#openAdditionPage"
+            <MFXButton layoutX="577.0" layoutY="293.0" onAction="#onAdditionClick"
                        text="Yeni Randevu Ekle" AnchorPane.leftAnchor="577.0" AnchorPane.topAnchor="293.0"/>
             <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="688.0" layoutY="293.0" pickOnBounds="true"
                        preserveRatio="true">
                 <Image url="@../images/addIcon.png"/>
             </ImageView>
             <MFXButton layoutX="746.0" layoutY="293.0" mnemonicParsing="false"
-                       onAction="#openDonePage" text="Bitmiş Randevuları Görüntüle"/>
+                       onAction="#onDonePageClick" text="Bitmiş Randevuları Görüntüle"/>
             <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="907.0" layoutY="293.0" pickOnBounds="true"
                        preserveRatio="true">
                 <Image url="@../images/doneIcon.png"/>

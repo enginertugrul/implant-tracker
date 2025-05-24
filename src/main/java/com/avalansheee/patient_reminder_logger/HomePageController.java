@@ -8,19 +8,12 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 
-
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -28,8 +21,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class HomePageController extends  BaseController {
+public class HomePageController extends  InteractiveController implements AppointmentServiceAware {
 
+    private AppointmentService apptService;
+
+
+
+
+
+    @Override
+    public void setApptService(AppointmentService appointmentService) {
+        this.apptService = appointmentService;
+        initializeWithService();
+    }
 
     @FXML private TableView<Appointment> apptDetailsTable;
     @FXML private TableColumn<Appointment, String> patientNameColumn;
@@ -84,8 +88,9 @@ public class HomePageController extends  BaseController {
     @FXML MFXButton toTaskBar;
     @FXML private AnchorPane headerBar;
 
-    AppointmentRepository repo = new AppointmentRepositoryImpl();
-    AppointmentService service = new AppointmentServiceImpl(repo);
+
+
+
 
 
 
@@ -99,6 +104,11 @@ public class HomePageController extends  BaseController {
         super.toTaskBar = toTaskBar;
         setupWindowControls();
 
+
+
+    }
+
+    private void initializeWithService() {
         updateCalendar(currentMonth);
         setupApptDetailsTable();
         loadApptDetailsTable(LocalDate.now());
@@ -108,13 +118,29 @@ public class HomePageController extends  BaseController {
         setupReminderTable();
         loadReminderTable();
         loadApptCount();
-
-        searchField.clear();
-
-        service.alarmChecker();
-
+        alarmChecker();
     }
 
+    private void alarmChecker() {
+
+        List<Appointment> alarmedAppts = apptService.getAlarmedAppts();
+
+        if (!alarmedAppts.isEmpty()) {
+
+            for (Appointment appt : alarmedAppts) {
+                if (appt.getDaysLeft() == 0) {
+
+                    Alert alert = new Alert(AlertType.WARNING, "Alarm", "Hastayı Bilgilendirmeniz Gerekli", "Lüfen" + " " + appt.getPatientNameSurname() + " adlı hastanın randevu bilgisini bugün veriniz" + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber());
+                    popUpAlert(alert);
+
+
+                } else {
+                    Alert alert2 = new Alert(AlertType.WARNING, "Alarm", "Hastayı Bilgilendirmeniz Gerekli", appt.getPatientNameSurname() + " adlı hastanın randevu bilgisi " + -(appt.getDaysLeft()) + " gün önce verilmesi gerekiyordu. " + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber());
+                    popUpAlert(alert2);
+                }
+            }
+        }
+    }
 
 
 
@@ -141,7 +167,7 @@ public class HomePageController extends  BaseController {
                         DayCell dayCell = getTableView().getItems().get(getIndex()).get(dayIndex);
                         if (dayCell != null && !dayCell.getDayText().isEmpty()) {
                             LocalDate dayDate = date.withDayOfMonth(Integer.parseInt(dayCell.getDayText()));
-                            boolean hasAppts = service.hasApptsOnDate(dayDate);
+                            boolean hasAppts = apptService.hasApptsOnDate(dayDate);
                             setStyle(hasAppts ? "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, deeppink, transparent); -fx-text-fill: white;"
                                     : "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, #D0C9FF, transparent); -fx-text-fill: black;");
                             setOnMouseClicked(event -> handleDayCellClick(dayDate, hasAppts, this));
@@ -282,9 +308,9 @@ public class HomePageController extends  BaseController {
         if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
             Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
             if (selectedAppointment != null) {
-                int apptID = selectedAppointment.getApptID();
-                openUpdatePage(selectedAppointment, apptID);
-
+                apptService.setAppointment(selectedAppointment);
+                Stage currentStage = (Stage) headerBar.getScene().getWindow();
+                switchScene(currentStage, ViewFile.UPDATE_PAGE);
             }
         }
     }
@@ -295,113 +321,38 @@ public class HomePageController extends  BaseController {
 
 
     @FXML
-    private void openAdditionPage(){
+    private void onAdditionClick(){
 
-        try {
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/avalansheee/patient_reminder_logger/view/AdditionPage.fxml"));
-            AnchorPane additionPageRoot = loader.load();
-
-            Stage additionStage = new Stage();
-            additionStage.setTitle("Randevu Ekle");
-
-            Image implalogo = new Image(getClass().getResourceAsStream("/com/avalansheee/patient_reminder_logger/images/appLogo.png"));
-            additionStage.getIcons().add(implalogo);
-
-
-            additionStage.setScene(new Scene(additionPageRoot));
-
-
-            additionStage.initStyle(StageStyle.TRANSPARENT);
-            additionStage.initModality(Modality.APPLICATION_MODAL);
-            additionStage.showAndWait();
-
-
-            initialize();
-
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
+        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        switchScene(currentStage, ViewFile.ADDITION_PAGE);
 
     }
 
 
 
-
     @FXML
-    private void openUpdatePage(Appointment appointment, int id) {
-        try {
+    private void onUpdateClick() {
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/avalansheee/patient_reminder_logger/view/UpdatePage.fxml"));
-            AnchorPane updatePageRoot = loader.load();
+        Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
 
-
-            UpdatePageController updatePageController = loader.getController();
-            updatePageController.setApptID(appointment, id);
-
-
-            Stage updateStage = new Stage();
-            updateStage.setTitle("Randevu Güncelle");
-            Scene updateScene = new Scene(updatePageRoot);
-            updateStage.setScene(updateScene);
-
-
-            Image implalogo = new Image((getClass().getResourceAsStream("/com/avalansheee/patient_reminder_logger/images/appLogo.png")));
-            updateStage.getIcons().add(implalogo);
-
-            updateStage.initStyle(StageStyle.TRANSPARENT);
-            updateStage.initModality(Modality.APPLICATION_MODAL);
-            updateStage.showAndWait();
-
-
-            initialize();
-
-
-
-
-        } catch (IOException e) {
-            e.printStackTrace();
+        if (selectedAppointment == null) {
+            Alert alert = new Alert(AlertType.ERROR, "Güncelleme İşlemi", "Randevu Seçilmedi", "Lütfen güncellemek istediğiniz randevuyu seçiniz.");
+            popUpAlert(alert);
+            return;
         }
+
+        apptService.setAppointment(selectedAppointment);
+        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        switchScene(currentStage, ViewFile.UPDATE_PAGE);
+
     }
 
 
     @FXML
-    private void openDonePage(){
+    private void onDonePageClick(){
 
-        try {
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/avalansheee/patient_reminder_logger/view/DonePage.fxml"));
-
-            AnchorPane donePageRoot = loader.load();
-
-
-            Stage doneStage = new Stage();
-            doneStage.setTitle("Bitmiş Randevular");
-
-            Image implalogo = new Image(getClass().getResourceAsStream("/com/avalansheee/patient_reminder_logger/images/appLogo.png"));
-            doneStage.getIcons().add(implalogo);
-
-
-            doneStage.setScene(new Scene(donePageRoot));
-
-
-
-            doneStage.initStyle(StageStyle.TRANSPARENT);
-            doneStage.initModality(Modality.APPLICATION_MODAL);
-            doneStage.showAndWait();
-
-
-            initialize();
-
-
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-
+        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        switchScene(currentStage, ViewFile.DONE_PAGE);
 
     }
 
@@ -413,7 +364,7 @@ public class HomePageController extends  BaseController {
 
 
     private void searchForAppts(String query) {
-        List<Appointment> matchingAppointments = service.searchAppointments(query,"appointments");
+        List<Appointment> matchingAppointments = apptService.searchAppointments(query,"appointments");
         ObservableList<Appointment> results = FXCollections.observableArrayList(matchingAppointments);
         apptDetailsTable.setItems(results);
 
@@ -467,53 +418,39 @@ public class HomePageController extends  BaseController {
 
 
         if (selectedAppointment == null) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
-            AlertManager.popUpAlert(alert);
+            Alert alert = new Alert(AlertType.ERROR, "Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
+            popUpAlert(alert);
             return;
         }
 
 
 
 
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,"Silme İşlemi","Randevu silinmek üzere",selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu silmek istediğinize emin misiniz?");
-        Boolean doubleCheck = AlertManager.popUpAlert(alert);
+        Alert alert = new Alert(AlertType.CONFIRMATION,"Silme İşlemi","Randevu silinmek üzere",selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu silmek istediğinize emin misiniz?");
+        Boolean doubleCheck = popUpAlert(alert);
 
         if (!doubleCheck) return;
 
 
-        boolean isDeleted = service.deleteAppt(selectedAppointment,"appointments");
+        boolean isDeleted = apptService.deleteAppt(selectedAppointment,"appointments");
 
         if (isDeleted) {
 
-            Alert alert1 = new Alert(Alert.AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
+            Alert alert1 = new Alert(AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
                     " isimli hastanın randevusu başarıyla silindi.");
-            AlertManager.popUpAlert(alert1);
+            popUpAlert(alert1);
 
             initialize();
+            initializeWithService();
         }else {
-            Alert alert1 = new Alert(Alert.AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
-            AlertManager.popUpAlert(alert1);
+            Alert alert1 = new Alert(AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken hata oluştu.");
+            popUpAlert(alert1);
         }
 
     }
 
 
-    @FXML
-    private void onUpdateClick() {
 
-        Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
-
-
-        if (selectedAppointment == null) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Güncelleme İşlemi", "Randevu Seçilmedi", "Lütfen güncellemek istediğiniz randevuyu seçiniz.");
-            AlertManager.popUpAlert(alert);
-            return;
-        }
-
-        int apptID = selectedAppointment.getApptID();
-        openUpdatePage(selectedAppointment, apptID);
-
-    }
 
 
 
@@ -529,7 +466,7 @@ public class HomePageController extends  BaseController {
         if (date == null) return;
 
 
-        List<Appointment> appointmentsForDay = service.getApptsForDate(date);
+        List<Appointment> appointmentsForDay = apptService.getApptsForDate(date);
 
         ObservableList<Appointment> appointmentData = FXCollections.observableArrayList(appointmentsForDay);
 
@@ -539,7 +476,7 @@ public class HomePageController extends  BaseController {
 
     private void loadReminderTable() {
 
-        List<Appointment> closestAppts = service.getClosestFiveAppts();
+        List<Appointment> closestAppts = apptService.getClosestFiveAppts();
         ObservableList<Appointment> reminderData = FXCollections.observableArrayList(closestAppts);
         reminderTable.setItems(reminderData);
 
@@ -547,7 +484,7 @@ public class HomePageController extends  BaseController {
 
 
     private void loadApptCount() {
-        int count = service.countTotalAppts("appointments");
+        int count = apptService.countTotalAppts("appointments");
         apptCount.setText("Toplam Randevu Sayısı : " + count);
     }
 
@@ -576,4 +513,6 @@ public class HomePageController extends  BaseController {
         currentMonth = currentMonth.minusMonths(1);
         updateCalendar(currentMonth);
     }
+
+
 }

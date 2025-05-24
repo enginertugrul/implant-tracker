@@ -25,7 +25,17 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
-public class UpdatePageController extends BaseController{
+public class UpdatePageController extends InteractiveController implements AppointmentServiceAware{
+
+    private AppointmentService appointmentService;
+
+
+    @Override
+    public void setApptService(AppointmentService appointmentService) {
+        this.appointmentService = appointmentService;
+    }
+
+
 
     @FXML MFXButton goBackButton;
     @FXML MFXButton updateButton;
@@ -76,8 +86,10 @@ public class UpdatePageController extends BaseController{
 
     private int apptID;
 
-    private final AppointmentRepository repo = new AppointmentRepositoryImpl();
-    private final AppointmentService service = new AppointmentServiceImpl(repo);
+
+
+
+
 
     @FXML
     private void initialize() {
@@ -91,7 +103,6 @@ public class UpdatePageController extends BaseController{
         setupWindowControls();
 
 
-        // Set initial styles and text
         updateCheckBoxStyle();
 
         statusCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> {
@@ -199,9 +210,9 @@ public class UpdatePageController extends BaseController{
     }
 
 
-    public void setApptID(Appointment appointment, int apptID) {
+    public void passApptToUpdate(Appointment appointment) {
         this.appointment = appointment;
-        this.apptID = apptID;
+        this.apptID = appointment.getApptID();
 
 
         recordDatePicker.setValue(appointment.getRecordDate());
@@ -271,11 +282,15 @@ public class UpdatePageController extends BaseController{
 
         Appointment updatedAppointment = new Appointment(recordDate ,patientName, apptDescription ,patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, newSchDate,apptID);
 
+        String errorMessage = appointmentService.updateAppt(updatedAppointment);
 
-        if (service.updateAppt(updatedAppointment)) {
-            Alert alert = new Alert(Alert.AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi.");
-            AlertManager.popUpAlert(alert);
-            closeStage();
+        if (errorMessage.isEmpty()) {
+            Alert alert = new Alert(AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi.");
+            popUpAlert(alert);
+            handleGoBack();
+        } else {
+            Alert alert = new Alert(AlertType.ERROR,"Hata","İşlem tamamlanamadı.", errorMessage);
+            popUpAlert(alert);
         }
 
 
@@ -307,8 +322,8 @@ public class UpdatePageController extends BaseController{
                 saveDoctorOptions();
                 newDoctorField.clear();
             } else {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Hata", "", "Lütfen Boş Alan Bırakmayınız...");
-                AlertManager.popUpAlert(alert);
+                Alert alert = new Alert(AlertType.ERROR, "Hata", "", "Lütfen Boş Alan Bırakmayınız...");
+                popUpAlert(alert);
             }
         });
 
@@ -358,8 +373,8 @@ public class UpdatePageController extends BaseController{
                 saveBrandOptions();
                 newBrandField.clear();
             } else {
-                Alert alert = new Alert(Alert.AlertType.ERROR, "Hata", "", "Lütfen Boş Alan Bırakmayınız...");
-                AlertManager.popUpAlert(alert);
+                Alert alert = new Alert(AlertType.ERROR, "Hata", "", "Lütfen Boş Alan Bırakmayınız...");
+                popUpAlert(alert);
             }
         });
 
@@ -597,20 +612,14 @@ public class UpdatePageController extends BaseController{
 
 
 
-    private void closeStage() {
-        Stage stage = (Stage) updateButton.getScene().getWindow();
-        stage.close();
-    }
-
 
     @FXML
-    private void handleGoBack(ActionEvent event) {
+    private void handleGoBack() {
 
-        Stage popupStage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
-        popupStage.close();
+        Stage currentStage = (Stage) updateButton.getScene().getWindow();
+        switchScene(currentStage,ViewFile.HOME_PAGE);
 
     }
-
 
 
 }

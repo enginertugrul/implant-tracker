@@ -7,7 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 
 
-public class ApprovedAlertController extends BaseController{
+public class ApprovedAlertController extends AlertController{
 
 
 
@@ -22,7 +22,6 @@ public class ApprovedAlertController extends BaseController{
 
 
 
-    Alert alert;
 
 
 
@@ -39,16 +38,22 @@ public class ApprovedAlertController extends BaseController{
 
     }
 
-    public void setAlarm(Alert alert) {
-        this.alert = alert;
-        apprTitleLabel.setText(alert.getAlertHeadline());
-        apprHeaderLabel.setText(alert.getAlertHeader());
-        apprBodyLabel.setText(alert.getAlertContent());
+
+
+
+    @Override
+    protected Label getTitleLabel() {
+        return apprTitleLabel;
     }
 
+    @Override
+    protected Label getHeaderLabel() {
+        return apprHeaderLabel;
+    }
 
-
-
-
+    @Override
+    protected Label getBodyLabel() {
+        return apprBodyLabel;
+    }
 }
 

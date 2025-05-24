@@ -34,7 +34,7 @@
             <Label id="bodyLabel" fx:id="conBodyLabel" alignment="TOP_LEFT" layoutX="117.0" layoutY="70.0"
                    prefHeight="70.0" prefWidth="322.0" text="Gövde Metni"/>
             <Separator layoutX="118.0" layoutY="53.0" prefHeight="11.0" prefWidth="297.0"/>
-            <MFXButton fx:id="okButton" layoutX="236.0" layoutY="154.0" onAction="#sureClicked" text="Eminim"/>
+            <MFXButton fx:id="sureButton" layoutX="236.0" layoutY="154.0" onAction="#sureClicked" text="Eminim"/>
             <MFXButton layoutX="314.0" layoutY="154.0" onAction="#giveUpClicked" text="Vazgeç"/>
         </AnchorPane>
     </center>
