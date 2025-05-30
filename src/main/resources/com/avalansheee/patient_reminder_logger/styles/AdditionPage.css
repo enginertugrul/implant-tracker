@@ -102,38 +102,7 @@
 }
 
 
-#maximizeButton {
-    -fx-background-color: linear-gradient(to bottom, darkgreen, springgreen);
-    -fx-background-image : url('../images/maximizeIcon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
-}
-#maximizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, lawngreen, seaGreen);
-}
-#maximizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, lawngreen, seagreen);
-}
 
-
-
-#minimizeButton {
-    -fx-background-color: linear-gradient(to bottom, darkgreen, springgreen);
-    -fx-background-image : url('../images/minimizeIcon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
-
-}
-#minimizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, lawngreen, seagreen);
-}
-#minimizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, lawngreen, seagreen);
-}
 
 
 #closeButton {

@@ -6,7 +6,7 @@ import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 
@@ -21,11 +21,10 @@ public class LoginPageController extends InteractiveController{
     @FXML
     private MFXTextField usernameField;
 
-    @FXML private MFXButton minimizeButton;
-    @FXML private MFXButton maximizeButton;
+
     @FXML private MFXButton closeButton;
     @FXML MFXButton toTaskBar;
-    @FXML private AnchorPane headerBar;
+    @FXML private HBox windowControls;
 
 
     private DatabaseConnector dbHelper = new DatabaseConnector();
@@ -35,10 +34,8 @@ public class LoginPageController extends InteractiveController{
     @FXML
     public void initialize() {
 
-        super.headerBar = headerBar;
+        super.windowControls = windowControls;
         super.closeButton = closeButton;
-        super.minimizeButton = minimizeButton;
-        super.maximizeButton = maximizeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
 
@@ -58,8 +55,12 @@ public class LoginPageController extends InteractiveController{
             switchScene(currentStage, ViewFile.HOME_PAGE);
         } else {
 
-            Alert alert = new Alert(AlertType.ERROR,
-                    "Hata", "Kullanıcı Bilgileri Hatalı", "Lütfen kullanıcı adı ve şifreyi kontrol ediniz ...");
+            Alert alert = new Alert.Builder(AlertType.ERROR)
+                    .headline("Hata")
+                    .header("Kullanıcı Bilgileri Hatalı")
+                    .content("Lütfen kullanıcı adı ve şifreyi kontrol ediniz ...")
+                    .build();
+
             popUpAlert(alert);
 
         }

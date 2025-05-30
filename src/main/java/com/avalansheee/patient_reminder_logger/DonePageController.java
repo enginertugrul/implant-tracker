@@ -2,15 +2,12 @@ package com.avalansheee.patient_reminder_logger;
 
 
 import io.github.palexdev.materialfx.controls.MFXButton;
-import javafx.beans.property.BooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.CheckBoxTableCell;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
-
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -27,7 +24,7 @@ public class DonePageController extends InteractiveController implements Appoint
     }
 
     @FXML
-    private TableView doneTable;
+    private TableView<Appointment> doneTable;
     @FXML
     private TableColumn<Appointment, String> patientNameColumn;
     @FXML
@@ -45,8 +42,6 @@ public class DonePageController extends InteractiveController implements Appoint
     @FXML
     private TableColumn<Appointment, String> implantBrandColumn;
     @FXML
-    private TableColumn<Appointment, Boolean> statusCheckColumn;
-    @FXML
     private TableColumn<Appointment, LocalDate> scheduledDateColumn;
 
 
@@ -58,16 +53,11 @@ public class DonePageController extends InteractiveController implements Appoint
     Label doneCount;
 
 
-    @FXML
-    private MFXButton minimizeButton;
-    @FXML
-    private MFXButton maximizeButton;
-    @FXML
-    private MFXButton closeButton;
-    @FXML
-    MFXButton toTaskBar;
-    @FXML
-    private AnchorPane headerBar;
+    @FXML private MFXButton minimizeButton;
+    @FXML private MFXButton maximizeButton;
+    @FXML private MFXButton closeButton;
+    @FXML MFXButton toTaskBar;
+    @FXML private HBox windowControls;
 
 
 
@@ -77,7 +67,7 @@ public class DonePageController extends InteractiveController implements Appoint
 
 
 
-        super.headerBar = headerBar;
+        super.windowControls = windowControls;
         super.closeButton = closeButton;
         super.minimizeButton = minimizeButton;
         super.maximizeButton = maximizeButton;
@@ -128,39 +118,6 @@ public class DonePageController extends InteractiveController implements Appoint
         implantBrandColumn.setCellValueFactory(cellData -> cellData.getValue().implantBrandProperty());
 
 
-        statusCheckColumn.setCellFactory(tc -> {
-            CheckBoxTableCell<Appointment, Boolean> cell = new CheckBoxTableCell<>();
-            cell.setSelectedStateCallback(index -> {
-                Appointment appointment = (Appointment) doneTable.getItems().get(index);
-                BooleanProperty property = appointment.statusCheckProperty();
-
-
-                property.addListener((obs, wasSelected, isSelected) -> {
-                    if (!isSelected) {
-
-                        Alert alert1 = new Alert(AlertType.CONFIRMATION, "Onay", "Randevu Aktif Listeye Taşınacak", appointment.getPatientNameSurname() + " isimli hastanın randevusu, " +
-                                "aktif randevular listesine taşınacak, emin misiniz ?");
-                        Boolean doubleCheck = popUpAlert(alert1);
-
-                        if (doubleCheck) {
-                            if (appointmentService.switchTables(appointment, "doneappointments", "appointments")) {
-                                Alert alert = new Alert(AlertType.APPROVED, "Başarılı !", "Randevu Aktif Listeye Taşındı", appointment.getPatientNameSurname() +
-                                        " isimli hastanın randevusu, " + "aktif randevular listesine taşındı.");
-                                popUpAlert(alert);
-
-                            }
-
-                        }
-                        initializeWithService();
-
-
-                    }
-                });
-
-                return property;
-            });
-            return cell;
-        });
 
 
         scheduledDateColumn.setCellValueFactory(cellData -> cellData.getValue().scheduledDateProperty());
@@ -201,16 +158,15 @@ public class DonePageController extends InteractiveController implements Appoint
 
 
         if (selectedAppointment == null) {
-            Alert alert = new Alert(AlertType.ERROR, "Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
+            Alert alert = Alert.Templates.selectionError("silme");
             popUpAlert(alert);
             return;
         }
 
 
-        Alert alert1 = new Alert(AlertType.CONFIRMATION, "Onay", "Randevu silinmek üzere...", selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu " +
-                "silmek istediğinize emin misiniz ?");
+        Alert alert = Alert.Templates.deleteConfirmation(selectedAppointment.getPatientNameSurname());
 
-        boolean doubleCheck = popUpAlert(alert1);
+        boolean doubleCheck = popUpAlert(alert);
 
         if (doubleCheck) {
 
@@ -219,20 +175,48 @@ public class DonePageController extends InteractiveController implements Appoint
 
             if (isDeleted) {
 
-                Alert alert = new Alert(AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
-                        " isimli hastanın randevusu başarıyla silindi.");
-                popUpAlert(alert);
+                Alert alertSucceed = Alert.Templates.processSucceed("Silme", selectedAppointment.getPatientNameSurname());
+                popUpAlert(alertSucceed);
 
                 initializeWithService();
             } else {
-                Alert alert = new Alert(AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.");
-                popUpAlert(alert);
+                Alert alertError = new Alert.Builder(AlertType.ERROR )
+                  .headline("Silme İşlemi")
+                  .header("Randevu Silinemedi")
+                  .content("Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.")
+                  .build();
+                popUpAlert(alertError);
             }
 
         }
 
 
     }
+
+    @FXML
+    private void onUpdateClick() {
+
+    Appointment selectedAppointment = doneTable.getSelectionModel().getSelectedItem();
+
+        if (selectedAppointment == null) {
+            Alert alert = Alert.Templates.selectionError("güncelleme");
+            popUpAlert(alert);
+            return;
+        }
+
+        appointmentService.setAppointment(selectedAppointment);
+        Stage currentStage = (Stage) doneTable.getScene().getWindow();
+        switchScene(currentStage,ViewFile.UPDATE_PAGE);
+    }
+
+    @FXML
+    private void onAdditionClick() {
+
+        Stage currentStage = (Stage) doneTable.getScene().getWindow();
+        switchScene(currentStage,ViewFile.ADDITION_PAGE);
+
+    }
+
 
 
     private void setupSearchBar() {
@@ -261,7 +245,7 @@ public class DonePageController extends InteractiveController implements Appoint
     @FXML
     private void handleGoBack() {
 
-        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        Stage currentStage = (Stage) doneTable.getScene().getWindow();
         switchScene(currentStage, ViewFile.HOME_PAGE);
 
     }

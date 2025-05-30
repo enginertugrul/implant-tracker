@@ -2,8 +2,6 @@ package com.avalansheee.patient_reminder_logger;
 
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXTextField;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -11,7 +9,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 import java.time.LocalDate;
@@ -44,7 +42,6 @@ public class HomePageController extends  InteractiveController implements Appoin
     @FXML private TableColumn<Appointment, Long> tcNumberColumn;
     @FXML private TableColumn<Appointment, String> doctorNameColumn;
     @FXML private TableColumn<Appointment, String> implantBrandColumn;
-    @FXML private TableColumn<Appointment, String> statusCheckColumn;
     @FXML private TableColumn<Appointment, LocalDate> scheduledDateColumn;
 
 
@@ -86,7 +83,7 @@ public class HomePageController extends  InteractiveController implements Appoin
     @FXML private MFXButton maximizeButton;
     @FXML private MFXButton closeButton;
     @FXML MFXButton toTaskBar;
-    @FXML private AnchorPane headerBar;
+    @FXML private HBox windowControls;
 
 
 
@@ -97,13 +94,12 @@ public class HomePageController extends  InteractiveController implements Appoin
     @FXML
     public void initialize() {
 
-        super.headerBar = headerBar;
+        super.windowControls = windowControls;
         super.closeButton = closeButton;
         super.minimizeButton = minimizeButton;
         super.maximizeButton = maximizeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
-
 
 
     }
@@ -130,13 +126,21 @@ public class HomePageController extends  InteractiveController implements Appoin
             for (Appointment appt : alarmedAppts) {
                 if (appt.getDaysLeft() == 0) {
 
-                    Alert alert = new Alert(AlertType.WARNING, "Alarm", "Hastayı Bilgilendirmeniz Gerekli", "Lüfen" + " " + appt.getPatientNameSurname() + " adlı hastanın randevu bilgisini bugün veriniz" + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber());
+                    Alert alert = new Alert.Builder(AlertType.WARNING)
+                       .headline("Alarm")
+                       .header("Hastayı bilgilendirmeniz gerekli")
+                       .content("Lütfen '' "+ appt.getPatientNameSurname() + " '' adlı hastanın randevusunu bugün veriniz"+ "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber())
+                       .build();
                     popUpAlert(alert);
 
 
                 } else {
-                    Alert alert2 = new Alert(AlertType.WARNING, "Alarm", "Hastayı Bilgilendirmeniz Gerekli", appt.getPatientNameSurname() + " adlı hastanın randevu bilgisi " + -(appt.getDaysLeft()) + " gün önce verilmesi gerekiyordu. " + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber());
-                    popUpAlert(alert2);
+                    Alert alert = new Alert.Builder(AlertType.WARNING)
+                      .headline("Alarm")
+                      .header("Hastayı bilgilendirmeniz gerekli")
+                      .content("'' " +appt.getPatientNameSurname() + " '' adlı hastanın randevu bilgisi " + -(appt.getDaysLeft()) + " gün önce verilmesi gerekiyordu. " + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber())
+                      .build();
+                    popUpAlert(alert);
                 }
             }
         }
@@ -240,10 +244,6 @@ public class HomePageController extends  InteractiveController implements Appoin
         doctorNameColumn.setCellValueFactory(cellData -> cellData.getValue().doctorNameProperty());
         patientBirthDateColumn.setCellValueFactory(cellData -> cellData.getValue().patientBirthDateProperty());
         implantBrandColumn.setCellValueFactory(cellData -> cellData.getValue().implantBrandProperty());
-        statusCheckColumn.setCellValueFactory(appointmentBooleanCellDataFeatures -> {
-            BooleanProperty statusCheck = appointmentBooleanCellDataFeatures.getValue().statusCheckProperty();
-            return new SimpleStringProperty(statusCheck.get() ? "Randevu Verildi" : "Randevu Verilmedi");
-        });
         scheduledDateColumn.setCellValueFactory(cellData -> cellData.getValue().scheduledDateProperty());
         scheduledDateColumn.setCellFactory(column -> new TableCell<Appointment, LocalDate>() {
             private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -309,7 +309,7 @@ public class HomePageController extends  InteractiveController implements Appoin
             Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
             if (selectedAppointment != null) {
                 apptService.setAppointment(selectedAppointment);
-                Stage currentStage = (Stage) headerBar.getScene().getWindow();
+                Stage currentStage = (Stage) apptDetailsTable.getScene().getWindow();
                 switchScene(currentStage, ViewFile.UPDATE_PAGE);
             }
         }
@@ -323,7 +323,7 @@ public class HomePageController extends  InteractiveController implements Appoin
     @FXML
     private void onAdditionClick(){
 
-        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        Stage currentStage = (Stage) apptDetailsTable.getScene().getWindow();
         switchScene(currentStage, ViewFile.ADDITION_PAGE);
 
     }
@@ -336,13 +336,13 @@ public class HomePageController extends  InteractiveController implements Appoin
         Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
 
         if (selectedAppointment == null) {
-            Alert alert = new Alert(AlertType.ERROR, "Güncelleme İşlemi", "Randevu Seçilmedi", "Lütfen güncellemek istediğiniz randevuyu seçiniz.");
+            Alert alert = Alert.Templates.selectionError("güncelleme");
             popUpAlert(alert);
             return;
         }
 
         apptService.setAppointment(selectedAppointment);
-        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        Stage currentStage = (Stage) apptDetailsTable.getScene().getWindow();
         switchScene(currentStage, ViewFile.UPDATE_PAGE);
 
     }
@@ -351,7 +351,7 @@ public class HomePageController extends  InteractiveController implements Appoin
     @FXML
     private void onDonePageClick(){
 
-        Stage currentStage = (Stage) headerBar.getScene().getWindow();
+        Stage currentStage = (Stage) apptDetailsTable.getScene().getWindow();
         switchScene(currentStage, ViewFile.DONE_PAGE);
 
     }
@@ -418,7 +418,7 @@ public class HomePageController extends  InteractiveController implements Appoin
 
 
         if (selectedAppointment == null) {
-            Alert alert = new Alert(AlertType.ERROR, "Silme İşlemi", "Randevu Seçilmedi", "Lütfen silmek istediğiniz randevuyu seçiniz.");
+            Alert alert = Alert.Templates.selectionError("silme");
             popUpAlert(alert);
             return;
         }
@@ -426,7 +426,7 @@ public class HomePageController extends  InteractiveController implements Appoin
 
 
 
-        Alert alert = new Alert(AlertType.CONFIRMATION,"Silme İşlemi","Randevu silinmek üzere",selectedAppointment.getPatientNameSurname() + " isimli hastanın randevusunu silmek istediğinize emin misiniz?");
+        Alert alert = Alert.Templates.deleteConfirmation(selectedAppointment.getPatientNameSurname());
         Boolean doubleCheck = popUpAlert(alert);
 
         if (!doubleCheck) return;
@@ -436,15 +436,18 @@ public class HomePageController extends  InteractiveController implements Appoin
 
         if (isDeleted) {
 
-            Alert alert1 = new Alert(AlertType.APPROVED, "Silme İşlemi", "Randevu Silindi", selectedAppointment.getPatientNameSurname() +
-                    " isimli hastanın randevusu başarıyla silindi.");
-            popUpAlert(alert1);
+            Alert alertSucceed = Alert.Templates.processSucceed("Silme",selectedAppointment.getPatientNameSurname());
+            popUpAlert(alertSucceed);
 
             initialize();
             initializeWithService();
         }else {
-            Alert alert1 = new Alert(AlertType.ERROR, "Silme İşlemi", "Randevu Silinemedi", "Randevu silinirken hata oluştu.");
-            popUpAlert(alert1);
+            Alert alertError = new Alert.Builder(AlertType.ERROR)
+                    .headline("Silme İşlemi")
+                    .header("Randevu Silinemedi")
+                    .content("Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.")
+                    .build();
+            popUpAlert(alertError);
         }
 
     }

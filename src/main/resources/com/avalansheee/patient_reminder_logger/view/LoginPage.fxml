@@ -3,45 +3,42 @@
 <?import io.github.palexdev.materialfx.controls.MFXButton?>
 <?import io.github.palexdev.materialfx.controls.MFXPasswordField?>
 <?import io.github.palexdev.materialfx.controls.MFXTextField?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0"
-            prefWidth="800.0" stylesheets="@../styles/LoginPage.css" xmlns="http://javafx.com/javafx/23.0.1"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.avalansheee.patient_reminder_logger.LoginPageController">
-    <SplitPane dividerPositions="0.5" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
-               minWidth="-Infinity" orientation="VERTICAL" prefHeight="800.0" prefWidth="800.0">
+<BorderPane stylesheets="@../styles/LoginPage.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.LoginPageController">
+    <top>
         <AnchorPane fx:id="headerBar" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
-                    minWidth="-Infinity" prefHeight="30.0" prefWidth="496.0">
-            <MFXButton id="toTaskBar" fx:id="toTaskBar" layoutX="401.0" layoutY="1" prefHeight="25.0" text=""
-                       prefWidth="29.0"/>
-            <MFXButton id="maximizeButton" fx:id="maximizeButton" layoutX="433.0" layoutY="1" prefHeight="25.0" text=""
-                       prefWidth="29.0"/>
-            <MFXButton id="minimizeButton" fx:id="minimizeButton" layoutX="433.0" layoutY="1" prefHeight="25.0" text=""
-                       prefWidth="29.0" visible="false"/>
-            <MFXButton id="closeButton" fx:id="closeButton" layoutX="465.0" layoutY="1" prefHeight="26.0" text=""
-                       prefWidth="29.0"/>
-            <Label layoutX="35.0" layoutY="2.0" prefHeight="25.0" prefWidth="150.0"
-                   text="İmplant Hatırlatıcı Giriş"/>
+                    minWidth="-Infinity" prefHeight="30.0" prefWidth="496.0" BorderPane.alignment="CENTER">
+            <MFXButton id="toTaskBar" fx:id="toTaskBar" layoutX="430.0" layoutY="1" prefHeight="25.0" prefWidth="29.0"
+                       text=""/>
+            <MFXButton id="closeButton" fx:id="closeButton" layoutX="465.0" layoutY="1" prefHeight="26.0"
+                       prefWidth="29.0" text=""/>
+            <Label layoutX="35.0" layoutY="2.0" prefHeight="25.0" prefWidth="150.0" text="İmplant Hatırlatıcı Giriş"/>
             <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
                 <Image url="@../images/logo.png"/>
             </ImageView>
         </AnchorPane>
+    </top>
+    <center>
 
         <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-                    prefHeight="675.0" prefWidth="496.0">
-            <ImageView fitHeight="675.0" fitWidth="496.0" layoutY="-10.0">
+                    prefHeight="650.0" prefWidth="496.0" BorderPane.alignment="CENTER">
+            <BorderPane.margin>
+                <Insets top="-5.0"/>
+            </BorderPane.margin>
+            <ImageView fitHeight="662.0" fitWidth="496.0" layoutY="3.0">
                 <Image url="@../images/login.png"/>
             </ImageView>
-            <MFXButton buttonType="RAISED" layoutX="263.0" layoutY="281.0"
-                       onAction="#handleLogin" styleClass="mfx-button" text="Giriş Yap"/>
+            <MFXButton buttonType="RAISED" layoutX="263.0" layoutY="281.0" onAction="#handleLogin"
+                       styleClass="mfx-button" text="Giriş Yap"/>
             <MFXTextField fx:id="usernameField" borderGap="2.0" floatMode="BORDER" floatingText="Kullanıcı Adı"
-                          floatingTextGap="1.0" layoutX="180.0" layoutY="162.0" prefHeight="43.0"
-                          prefWidth="150.0" styleClass="mfx-text-field"/>
+                          floatingTextGap="1.0" layoutX="180.0" layoutY="162.0" prefHeight="43.0" prefWidth="150.0"
+                          styleClass="mfx-text-field"/>
             <MFXPasswordField fx:id="passwordField" borderGap="2.0" floatMode="BORDER" floatingText="Şifre"
                               hideCharacter="•" layoutX="180.0" layoutY="215.0" onAction="#handleLogin"
                               prefHeight="43.0" prefWidth="185.0" styleClass="mfx-password-field"/>
@@ -58,5 +55,5 @@
                 <Image url="@../images/implalogo.png"/>
             </ImageView>
         </AnchorPane>
-    </SplitPane>
-</AnchorPane>
+    </center>
+</BorderPane>

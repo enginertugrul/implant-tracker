@@ -58,8 +58,7 @@ public class AdditionPageController extends InteractiveController implements App
     @FXML Label updtSchDate;
     @FXML Label shdwLabel;
 
-    @FXML private MFXButton minimizeButton;
-    @FXML private MFXButton maximizeButton;
+
     @FXML private MFXButton closeButton;
     @FXML MFXButton toTaskBar;
     @FXML private AnchorPane headerBar;
@@ -83,8 +82,6 @@ public class AdditionPageController extends InteractiveController implements App
 
         super.headerBar = headerBar;
         super.closeButton = closeButton;
-        super.minimizeButton = minimizeButton;
-        super.maximizeButton = maximizeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
 
@@ -195,7 +192,7 @@ public class AdditionPageController extends InteractiveController implements App
                 saveDoctorOptions();
                 newDoctorField.clear();
             } else {
-                Alert alert = new Alert(AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...");
+                Alert alert = Alert.Templates.invalidInput("Doktor Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
                 popUpAlert(alert);
             }
         });
@@ -239,7 +236,7 @@ public class AdditionPageController extends InteractiveController implements App
                 saveBrandOptions();
                 newBrandField.clear();
             } else {
-                Alert alert = new Alert(AlertType.ERROR, "Eklemede Hata", "Eksik Bilgi", "Lütfen boş alan bırakmayınız ...");
+                Alert alert = Alert.Templates.invalidInput("Marka Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
                 popUpAlert(alert);
 
             }
@@ -295,18 +292,18 @@ public class AdditionPageController extends InteractiveController implements App
         Appointment newAppointment = new Appointment(recordDate, patientName, apptDescription, patientBirthDate, phoneNumber, tcNumber, doctorName, implantBrand, statusCheck, scheduledDate);
 
 
-
         String errorMessage = appointmentService.addAppt(newAppointment);
 
         if (errorMessage.isEmpty()) {
-            Alert alert = new Alert(AlertType.APPROVED, "Ekleme Başarılı",
-                    "Yeni Randevu Eklendi",
-                    newAppointment.getPatientNameSurname() + " isimli hastanın randevusu başarıyla eklendi.");
+            Alert alert = Alert.Templates.processSucceed("Ekleme", newAppointment.getPatientNameSurname());
             popUpAlert(alert);
             clearFields();
         } else {
-
-            Alert alert = new Alert(AlertType.ERROR, "Hata", "İşlem tamamlanamadı", errorMessage);
+            Alert alert = new Alert.Builder(AlertType.ERROR)
+               .headline("Hata")
+               .header("İşlem Gerçekleştirilemedi")
+               .content(errorMessage)
+               .build();
             popUpAlert(alert);
         }
 
@@ -480,6 +477,15 @@ public class AdditionPageController extends InteractiveController implements App
         daysAfterField.setText("105");
         implantBrandChoiceBox.setValue(null);
         statusCheckBox.setSelected(false);
+    }
+
+
+    @FXML
+    private void onDoneClick() {
+
+        Stage currentStage = (Stage) addButton.getScene().getWindow();
+        switchScene(currentStage, ViewFile.DONE_PAGE);
+
     }
 
 

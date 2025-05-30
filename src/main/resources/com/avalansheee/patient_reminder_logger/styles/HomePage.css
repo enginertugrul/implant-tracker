@@ -2,6 +2,8 @@
     -fx-font-family: "Corbel";
 }
 
+
+
 #mainPane {
     -fx-background-image: url('../images/homeBg.jpg');
     -fx-background-size: cover;
@@ -106,22 +108,27 @@
 
 
 
-
-
 #headerBar {
     -fx-background-image: url('../images/homeBar.jpg');
     -fx-background-size: contain;
+    -fx-pref-height: 22px;
 }
+
+#headerBar:pressed {
+    -fx-opacity: 0.6;
+}
+
+
+
 #headerBar > .label {
     -fx-text-fill: black;
     -fx-font-weight: 900;
     -fx-font-size: 14px;
-    -fx-padding: 0 0 0 5;
     -fx-effect: dropshadow(three-pass-box, beige, 10, 0, 0, 0);
 }
-#headerBar:pressed {
-    -fx-opacity: 0.6;
-}
+
+
+
 
 
 

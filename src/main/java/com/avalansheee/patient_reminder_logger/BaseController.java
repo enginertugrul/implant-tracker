@@ -3,7 +3,11 @@ package com.avalansheee.patient_reminder_logger;
 import io.github.palexdev.materialfx.controls.MFXButton;
 
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 public abstract class BaseController {
@@ -13,6 +17,9 @@ public abstract class BaseController {
     protected double xOffset = 0;
     protected double yOffset = 0;
 
+    static Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+    static final double SCREEN_WIDTH = screenBounds.getWidth();
+    static final double SCREEN_HEIGHT = screenBounds.getHeight();
 
     @FXML protected AnchorPane headerBar;
     @FXML protected MFXButton closeButton;
@@ -20,9 +27,26 @@ public abstract class BaseController {
     @FXML protected MFXButton maximizeButton;
     @FXML protected MFXButton toTaskBar;
     @FXML protected MFXButton okButton;
+    @FXML protected HBox windowControls;
+
 
 
     protected void setupWindowControls() {
+
+        if (windowControls != null) {
+            windowControls.setOnMousePressed(event -> {
+                xOffset = event.getSceneX();
+                yOffset = event.getSceneY();
+            });
+
+            windowControls.setOnMouseDragged(event -> {
+                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+                stage.setX(event.getScreenX() - xOffset);
+                stage.setY(event.getScreenY() - yOffset);
+            });
+        }
+
+
 
         if (toTaskBar != null) {
             toTaskBar.setOnAction(event -> {
@@ -35,7 +59,9 @@ public abstract class BaseController {
             maximizeButton.setOnAction(event -> {
                 Stage stage = (Stage) maximizeButton.getScene().getWindow();
                 if (!stage.isMaximized()) {
-                    stage.setMaximized(true);
+                    stage.setWidth(SCREEN_WIDTH);
+                    stage.setHeight(SCREEN_HEIGHT);
+                    stage.centerOnScreen();
                     if (minimizeButton != null) minimizeButton.setVisible(true);
                     maximizeButton.setVisible(false);
                 }
@@ -45,7 +71,8 @@ public abstract class BaseController {
         if (minimizeButton != null) {
             minimizeButton.setOnAction(event -> {
                 Stage stage = (Stage) minimizeButton.getScene().getWindow();
-                stage.setMaximized(false);
+                stage.sizeToScene();
+                stage.centerOnScreen();
                 minimizeButton.setVisible(false);
                 if (maximizeButton != null) maximizeButton.setVisible(true);
             });

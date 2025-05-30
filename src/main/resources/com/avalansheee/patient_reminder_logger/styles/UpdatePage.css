@@ -135,38 +135,7 @@
 
 
 
-#maximizeButton {
-    -fx-background-color: linear-gradient(to bottom, goldenrod, lightcoral);
-    -fx-background-image : url('../images/maximizeIcon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
-}
-#maximizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, darkgoldenrod, coral);
-}
-#maximizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, darkgoldenrod, coral);
-}
 
-
-
-#minimizeButton {
-    -fx-background-color: linear-gradient(to bottom, goldenrod, lightcoral);
-    -fx-background-image : url('../images/minimizeIcon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
-
-}
-#minimizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, darkgoldenrod, coral);
-}
-#minimizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, darkgoldenrod, coral);
-}
 
 
 #closeButton {

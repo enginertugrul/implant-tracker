@@ -46,15 +46,35 @@ public class AppointmentServiceImpl implements AppointmentService{
     public String updateAppt(Appointment appointment) {
 
         String errorMessage = validateAppointment(appointment);
-        boolean success;
 
         if (!errorMessage.isEmpty()) return errorMessage;
 
-        if (appointment.getStatusCheck()) {
-            success = repo.updateAppt(appointment, "doneappointments");
-        } else {
-            success = repo.updateAppt(appointment,"appointments");
+        boolean success;
+
+        if( this.appointment.getStatusCheck() ^ appointment.getStatusCheck() ) {  // Compares if statusCheck has changed on UpdatePage with XOR.
+
+            if (appointment.getStatusCheck()) {  // If statusCheck is true after update, it is first updated,then moved to the doneappointments table.
+
+                success = (repo.updateAppt(appointment,"appointments")) && switchTables(appointment, "appointments", "doneappointments");
+
+            } else { // If statusCheck is false after update, it is first updated, then  moved to the appointments table.
+
+                success = (repo.updateAppt(appointment,"doneappointments")) && switchTables(appointment, "doneappointments", "appointments");
+            }
+        } else{ // statusCheck hasn't changed. The appointment will just be updated in its own table.
+
+            if (appointment.getStatusCheck()) {
+
+                success = repo.updateAppt(appointment, "doneappointments");
+
+            } else {
+
+                success = repo.updateAppt(appointment,"appointments");
+
+            }
         }
+
+
 
         if(!success) return "Database hatası...";
 

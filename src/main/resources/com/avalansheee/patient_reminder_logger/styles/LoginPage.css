@@ -5,18 +5,6 @@
     -fx-opacity: 1;
 }
 
-.anchor-pane {
-    -fx-background-color: transparent;
-}
-
-.split-pane {
-    -fx-background-color: transparent;
-}
-
-.split-pane > .split-pane-divider {
-    -fx-background-color: transparent;
-}
-
 
 #headerBar {
     -fx-background-color: linear-gradient(to right, orangered, mediumblue);
@@ -38,43 +26,6 @@
 
 
 
-
-#maximizeButton {
-    -fx-background-color: linear-gradient(to bottom, mediumpurple, deeppink);
-    -fx-background-image : url('../images/maximizeIcon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
-}
-#maximizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, mediumpurple, lightcoral);
-}
-
-#maximizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, #8A2BE2, #FF1493);
-}
-
-
-
-
-
-
-#minimizeButton {
-    -fx-background-color: linear-gradient(to bottom, mediumpurple, deeppink);
-    -fx-background-image : url('../images/minimizeIcon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
-}
-#minimizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, mediumpurple, lightcoral);
-}
-
-#minimizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, #8A2BE2, #FF1493);
-}
 
 #closeButton {
     -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);

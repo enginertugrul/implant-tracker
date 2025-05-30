@@ -4,10 +4,12 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+
+
 
 
 public class MainApp extends Application {
@@ -22,9 +24,8 @@ public class MainApp extends Application {
 
 
 
-
         FXMLLoader loader = new FXMLLoader(getClass().getResource(ViewFile.LOGIN_PAGE.getFileName()));
-        AnchorPane anchorPane = loader.load();
+        BorderPane loginPane = loader.load();
 
 
         InteractiveController controller = loader.getController();
@@ -34,10 +35,8 @@ public class MainApp extends Application {
         primaryStage.getIcons().add(appLogo);
 
 
-        primaryStage.setResizable(true);
-        primaryStage.setWidth(anchorPane.getPrefWidth());
-        primaryStage.setHeight(anchorPane.getPrefHeight());
-        Scene loginScene = new Scene(anchorPane);
+
+        Scene loginScene = new Scene(loginPane);
 
         primaryStage.setScene(loginScene);
 

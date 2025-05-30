@@ -2,8 +2,8 @@ package com.avalansheee.patient_reminder_logger;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Region;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.stage.Modality;
@@ -28,17 +28,27 @@ public abstract class InteractiveController extends BaseController {
         try {
 
             FXMLLoader loader = new FXMLLoader(InteractiveController.class.getResource(viewFile.getFileName()));
-            AnchorPane anchorPane = loader.load();
+            Region mainPane = loader.load(); // some views are AnchorPane, some are BorderPane, common superclass (Region) to handle both
 
 
             InteractiveController controller = loader.getController();
             controller.setServiceManager(serviceManager);
             serviceManager.injectDependencies(controller);
 
+            stage.setResizable(true);
 
-            stage.setWidth(anchorPane.getPrefWidth());
-            stage.setHeight(anchorPane.getPrefHeight());
-            Scene newScene = new Scene(anchorPane);
+            if(mainPane.getPrefWidth() == -1.0 && mainPane.getPrefHeight() == -1.0) { // if no preferred size is set on fxml, set fullscreen
+
+                stage.setWidth(SCREEN_WIDTH);
+                stage.setHeight(SCREEN_HEIGHT);
+
+            } else { // if preferred size is set on fxml , use it
+                stage.setWidth(mainPane.getPrefWidth());
+                stage.setHeight(mainPane.getPrefHeight());
+            }
+
+
+            Scene newScene = new Scene(mainPane);
             stage.setScene(newScene);
             stage.centerOnScreen();
 

@@ -63,8 +63,7 @@ public class UpdatePageController extends InteractiveController implements Appoi
     @FXML Label tcWarnLabel;
     @FXML Label phoneWarnLabel;
 
-    @FXML private MFXButton minimizeButton;
-    @FXML private MFXButton maximizeButton;
+
     @FXML private MFXButton closeButton;
     @FXML MFXButton toTaskBar;
     @FXML private AnchorPane headerBar;
@@ -97,8 +96,6 @@ public class UpdatePageController extends InteractiveController implements Appoi
 
         super.headerBar = headerBar;
         super.closeButton = closeButton;
-        super.minimizeButton = minimizeButton;
-        super.maximizeButton = maximizeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
 
@@ -232,7 +229,8 @@ public class UpdatePageController extends InteractiveController implements Appoi
         doctorChoiceBox.setText(appointment.getDoctorName());
         implantBrandChoiceBox.setText(appointment.getImplantBrand());
 
-        statusCheckBox.setSelected(appointment.getStatusCheck());
+        if(appointment.getStatusCheck()) statusCheckBox.setSelected(true);
+
 
         addTextFieldListeners(patientNameField, appointment);
         addTextFieldListeners(tcNumberField, appointment);
@@ -285,17 +283,25 @@ public class UpdatePageController extends InteractiveController implements Appoi
         String errorMessage = appointmentService.updateAppt(updatedAppointment);
 
         if (errorMessage.isEmpty()) {
-            Alert alert = new Alert(AlertType.APPROVED, "Başarılı,", "Güncelleme Başarılı", "Randevu başarıyla güncellendi.");
+            Alert alert = Alert.Templates.processSucceed("Güncelleme",updatedAppointment.getPatientNameSurname());
             popUpAlert(alert);
-            handleGoBack();
+            redirectToPage(updatedAppointment);
+
         } else {
-            Alert alert = new Alert(AlertType.ERROR,"Hata","İşlem tamamlanamadı.", errorMessage);
+            Alert alert = new Alert.Builder(AlertType.ERROR)
+                    .headline("Hata")
+                    .header("İşlem Gerçekleştirilemedi")
+                    .content(errorMessage)
+                    .build();
             popUpAlert(alert);
         }
 
+    }
 
-
-
+    @FXML
+    private void onDoneClick() {
+        Stage currentStage = (Stage) updateButton.getScene().getWindow();
+        switchScene(currentStage,ViewFile.DONE_PAGE);
     }
 
 
@@ -322,7 +328,7 @@ public class UpdatePageController extends InteractiveController implements Appoi
                 saveDoctorOptions();
                 newDoctorField.clear();
             } else {
-                Alert alert = new Alert(AlertType.ERROR, "Hata", "", "Lütfen Boş Alan Bırakmayınız...");
+                Alert alert = Alert.Templates.invalidInput("Doktor Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
                 popUpAlert(alert);
             }
         });
@@ -373,7 +379,7 @@ public class UpdatePageController extends InteractiveController implements Appoi
                 saveBrandOptions();
                 newBrandField.clear();
             } else {
-                Alert alert = new Alert(AlertType.ERROR, "Hata", "", "Lütfen Boş Alan Bırakmayınız...");
+                Alert alert = Alert.Templates.invalidInput("Marka Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
                 popUpAlert(alert);
             }
         });
@@ -610,7 +616,17 @@ public class UpdatePageController extends InteractiveController implements Appoi
     }
 
 
+    private void redirectToPage(Appointment appointment) {
 
+        Stage currentStage = (Stage) updateButton.getScene().getWindow();
+
+        if (appointment.getStatusCheck()) {  // if user marks the appointment as completed, direct the stage to DonePage
+            switchScene(currentStage, ViewFile.DONE_PAGE);
+        } else {
+            switchScene(currentStage,ViewFile.HOME_PAGE);
+        }
+
+    }
 
 
     @FXML

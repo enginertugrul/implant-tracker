@@ -44,6 +44,11 @@
 
 
 
+#doneLabel {
+    -fx-font-size: 1.5em;
+    -fx-font-weight: 700;
+}
+
 .table-view {
     -fx-background-color: transparent;
     -fx-effect: dropshadow(three-pass-box, palegoldenrod, 5, 0.5, 0, 0);
@@ -168,7 +173,7 @@
     -fx-font-size: 13px;
 }
 
-.split-pane-divider {
+.separator:horizontal {
     -fx-background-color: darkgoldenrod;
     -fx-padding: 0.5;
 }
