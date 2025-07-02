@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import io.github.palexdev.materialfx.controls.MFXPasswordField?>
+<?import io.github.palexdev.materialfx.controls.MFXTextField?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0" prefWidth="458.0" stylesheets="@../../styles/Alerts.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.alert.AuthenticationAlertController">
+    <top>
+        <AnchorPane id="headerAnch" fx:id="authHeaderBar" layoutX="213.0" layoutY="37.0" prefHeight="26.0" prefWidth="460.0">
+            <MFXButton id="closeButton" fx:id="closeButton" layoutX="430.0" layoutY="-1.0" prefHeight="29.0" prefWidth="29.0" text="" />
+            <Label fx:id="authTitleLabel" layoutX="41.0" layoutY="4.0" prefHeight="19.0" prefWidth="258.0" text="Başlık" textFill="WHITE" />
+            <ImageView fitHeight="33.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../../images/bar-logo.png" />
+            </ImageView>
+        </AnchorPane>
+    </top>
+
+    <center>
+        <AnchorPane id="authCenterAnch" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+            <Label id="headerLabel" fx:id="authHeaderLabel" alignment="CENTER" contentDisplay="CENTER" layoutX="120.0" layoutY="7.0" prefHeight="28.0" prefWidth="296.0" text="Gövde Başlığı" textAlignment="CENTER" wrapText="true" />
+            <Separator layoutX="119.0" layoutY="29.0" prefHeight="11.0" prefWidth="297.0" />
+            <Label id="bodyLabel" fx:id="authBodyLabel" alignment="TOP_LEFT" layoutX="104.0" layoutY="52.0" prefHeight="41.0" prefWidth="340.0" text="Gövde Metni" />
+         <Label layoutX="14.0" layoutY="126.0" text="Kullanıcı Adı : " textFill="WHITE" />
+         <MFXTextField fx:id="usernameField" borderGap="2.0" floatMode="DISABLED" floatingText="Kullanıcı Adı" floatingTextGap="1.0" layoutX="88.0" layoutY="118.0" prefHeight="30.0" prefWidth="132.0" styleClass="auth-textfield" />
+         <Label layoutX="49.0" layoutY="159.0" text="Şifre :" textFill="WHITE" />
+         <MFXPasswordField fx:id="passwordField" borderGap="2.0" floatMode="DISABLED" floatingText="Şifre" hideCharacter="•" layoutX="88.0" layoutY="154.0" prefHeight="23.0" prefWidth="134.0" styleClass="auth-textfield" />
+            <MFXButton layoutX="244.0" layoutY="153.0" onAction="#authClicked" styleClass="auth-button" text="Doğrula" textFill="WHITE" />
+         <MFXButton layoutX="389.0" layoutY="153.0" onAction="#cancelClicked" styleClass="auth-button" text="İptal Et" textFill="WHITE" />
+         <Label id="falseCredentialsLabel" fx:id="falseCredentialsLabel" layoutX="251.0" layoutY="118.0" prefHeight="14.0" prefWidth="126.0" text="Admin bilgileri yanlış !!!" visible="false" />
+         <ImageView fitHeight="64.0" fitWidth="64.0" layoutX="24.0" layoutY="29.0" pickOnBounds="true" preserveRatio="true">
+            <image>
+               <Image url="@../../images/authentication.png" />
+            </image>
+         </ImageView>
+        </AnchorPane>
+    </center>
+
+</BorderPane>

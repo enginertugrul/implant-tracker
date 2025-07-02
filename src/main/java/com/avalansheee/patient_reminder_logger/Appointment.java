@@ -1,57 +1,54 @@
 package com.avalansheee.patient_reminder_logger;
 
-
-import javafx.beans.property.*;
-
 import java.time.LocalDate;
 
 public class Appointment {
 
-    private IntegerProperty apptID;
-    private ObjectProperty<LocalDate> recordDate;
-    private StringProperty patientNameSurname;
-    private StringProperty apptDescription;
+    private Integer apptID;
+    private LocalDate recordDate;
+    private String patientNameSurname;
+    private String apptDescription;
 
-    private StringProperty patientBirthDate;
-    private LongProperty phoneNumber;
-    private LongProperty tcNumber;
-    private StringProperty doctorName;
-    private StringProperty implantBrand;
-    private BooleanProperty statusCheck;
-    private ObjectProperty<LocalDate> scheduledDate;
-    private IntegerProperty daysLeft;
+    private String patientBirthDate;
+    private Long phoneNumber;
+    private Long tcNumber;
+    private String doctorName;
+    private String implantBrand;
+    private Boolean statusCheck;
+    private LocalDate scheduledDate;
+    private Integer daysLeft;
 
 
     public Appointment(LocalDate recordDate, String patientNameSurname, String apptDescription , String patientBirthDate, Long phoneNumber, Long tcNumber,
                        String doctorName, String implantBrand, boolean statusCheck, LocalDate scheduledDate, Integer apptID) {
 
-        this.recordDate = new SimpleObjectProperty<>(recordDate);
-        this.patientNameSurname = new SimpleStringProperty(patientNameSurname);
-        this.apptDescription = new SimpleStringProperty(apptDescription);
-        this.patientBirthDate = new SimpleStringProperty(patientBirthDate);
-        this.phoneNumber = new SimpleLongProperty(phoneNumber);
-        this.tcNumber = new SimpleLongProperty(tcNumber);
-        this.doctorName = new SimpleStringProperty(doctorName);
-        this.implantBrand = new SimpleStringProperty(implantBrand);
-        this.statusCheck = new SimpleBooleanProperty(statusCheck);
-        this.scheduledDate = new SimpleObjectProperty<>(scheduledDate);
-        this.apptID = new SimpleIntegerProperty(apptID);
+        this.recordDate = recordDate;
+        this.patientNameSurname = patientNameSurname;
+        this.apptDescription = apptDescription;
+        this.patientBirthDate = patientBirthDate;
+        this.phoneNumber = phoneNumber;
+        this.tcNumber = tcNumber;
+        this.doctorName = doctorName;
+        this.implantBrand = implantBrand;
+        this.statusCheck = statusCheck;
+        this.scheduledDate = scheduledDate;
+        this.apptID = apptID;
     }
 
 
     public Appointment(LocalDate recordDate, String patientNameSurname, String apptDescription , String patientBirthDate, Long phoneNumber, Long tcNumber,
                        String doctorName, String implantBrand, boolean statusCheck, LocalDate scheduledDate) {
 
-        this.recordDate = new SimpleObjectProperty<>(recordDate);
-        this.patientNameSurname = new SimpleStringProperty(patientNameSurname);
-        this.apptDescription = new SimpleStringProperty(apptDescription);
-        this.patientBirthDate = new SimpleStringProperty(patientBirthDate);
-        this.phoneNumber = new SimpleLongProperty(phoneNumber);
-        this.tcNumber = new SimpleLongProperty(tcNumber);
-        this.doctorName = new SimpleStringProperty(doctorName);
-        this.implantBrand = new SimpleStringProperty(implantBrand);
-        this.statusCheck = new SimpleBooleanProperty(statusCheck);
-        this.scheduledDate = new SimpleObjectProperty<>(scheduledDate);
+        this.recordDate = recordDate;
+        this.patientNameSurname = patientNameSurname;
+        this.apptDescription = apptDescription;
+        this.patientBirthDate = patientBirthDate;
+        this.phoneNumber = phoneNumber;
+        this.tcNumber = tcNumber;
+        this.doctorName = doctorName;
+        this.implantBrand = implantBrand;
+        this.statusCheck = statusCheck;
+        this.scheduledDate = scheduledDate;
     }
 
 
@@ -59,106 +56,67 @@ public class Appointment {
 
     public Appointment(String patientNameSurname, String apptDescription, Long phoneNumber, Integer daysLeft) {
 
-        this.patientNameSurname = new SimpleStringProperty(patientNameSurname);
-        this.apptDescription = new SimpleStringProperty(apptDescription);
-        this.phoneNumber = new SimpleLongProperty(phoneNumber);
-        this.daysLeft = new SimpleIntegerProperty(daysLeft);
+        this.patientNameSurname = patientNameSurname;
+        this.apptDescription = apptDescription;
+        this.phoneNumber = phoneNumber;
+        this.daysLeft = daysLeft;
 
     }
 
     public Appointment(LocalDate recordDate, String patientNameSurname, String apptDescription, Long phoneNumber, Integer daysLeft) {
 
-        this.recordDate = new SimpleObjectProperty<>(recordDate);
-        this.patientNameSurname = new SimpleStringProperty(patientNameSurname);
-        this.apptDescription = new SimpleStringProperty(apptDescription);
-        this.phoneNumber = new SimpleLongProperty(phoneNumber);
-        this.daysLeft = new SimpleIntegerProperty(daysLeft);
+        this.recordDate = recordDate;
+        this.patientNameSurname = patientNameSurname;
+        this.apptDescription = apptDescription;
+        this.phoneNumber = phoneNumber;
+        this.daysLeft = daysLeft;
 
     }
 
 
 
-
-
-
-
-
-
-    public ObjectProperty<LocalDate> recordDateProperty() {
-        return recordDate;
-    }
-    public StringProperty patientNameSurnameProperty() {
-        return patientNameSurname;
-    }
-    public StringProperty apptDescriptionProperty() {
-        return apptDescription;
-    }
-    public StringProperty patientBirthDateProperty() {
-        return patientBirthDate;
-    }
-    public LongProperty phoneNumberProperty() {
-        return phoneNumber;
-    }
-    public LongProperty tcNumberProperty() {
-        return tcNumber;
-    }
-    public StringProperty doctorNameProperty() {
-        return doctorName;
-    }
-    public StringProperty implantBrandProperty() {
-        return implantBrand;
-    }
-    public BooleanProperty statusCheckProperty() {
-        return statusCheck;
-    }
-    public ObjectProperty<LocalDate> scheduledDateProperty() {
-        return scheduledDate;
-    }
-    public IntegerProperty daysLeftProperty() {return daysLeft; }
 
 
 
 
 
     public LocalDate getRecordDate() {
-        return recordDate.get();
+        return recordDate;
     }
     public String getPatientNameSurname() {
-        return patientNameSurname.get();
+        return patientNameSurname;
     }
     public String getApptDescription() {
-        return apptDescription.get();
+        return apptDescription;
     }
     public String getPatientBirthDate() {
-        return patientBirthDate.get();
+        return patientBirthDate;
     }
     public Long getPhoneNumber() {
-        return phoneNumber.get();
+        return phoneNumber;
     }
     public Long getTcNumber() {
-        return tcNumber.get();
+        return tcNumber;
     }
     public String getDoctorName() {
-        return doctorName.get();
+        return doctorName;
     }
     public String getImplantBrand() {
-        return implantBrand.get();
+        return implantBrand;
     }
     public boolean getStatusCheck() {
-        return statusCheck.get();
+        return statusCheck;
     }
-    public LocalDate getScheduledDate() { return scheduledDate.get();}
-    public Integer getDaysLeft() {return daysLeft.get();}
-    public Integer getApptID() {return apptID.get();}
+    public LocalDate getScheduledDate() { return scheduledDate;}
+    public Integer getDaysLeft() {return daysLeft;}
+    public Integer getApptID() {return apptID;}
 
 
 
-    public void setStatusCheck(boolean statusCheckbool) {
-        this.statusCheck.set(statusCheckbool);
-    }
+
 
     public void setScheduledDate(LocalDate scheduledDate) {
-        this.scheduledDate.set(scheduledDate);}
+        this.scheduledDate = scheduledDate;}
 
 
 

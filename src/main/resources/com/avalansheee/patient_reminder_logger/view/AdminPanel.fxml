@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import io.github.palexdev.materialfx.controls.MFXPasswordField?>
+<?import io.github.palexdev.materialfx.controls.MFXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.effect.Blend?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import org.controlsfx.control.ToggleSwitch?>
+
+<BorderPane prefHeight="680" prefWidth="700.0" stylesheets="@../styles/AdminPanel.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.AdminPanelController">
+    <top>
+        <AnchorPane fx:id="headerBar" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="700.0" BorderPane.alignment="CENTER">
+            <MFXButton id="toTaskBar" fx:id="toTaskBar" layoutX="620.0" prefHeight="25.0" prefWidth="29.0" text="" />
+            <MFXButton id="closeButton" fx:id="closeButton" layoutX="657.0" prefHeight="26.0" prefWidth="29.0" text="" />
+            <Label layoutX="35.0" layoutY="2.0" prefHeight="25.0" prefWidth="150.0" text="Admin Paneli" />
+            <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../images/bar-logo.png" />
+            </ImageView>
+        </AnchorPane>
+    </top>
+    <center>
+
+        <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="700.0" BorderPane.alignment="CENTER">
+            <BorderPane.margin>
+                <Insets top="-5.0" />
+            </BorderPane.margin>
+            <ImageView fitHeight="662.0" fitWidth="700.0" layoutY="3.0">
+                <Image url="@../images/login.png" />
+            </ImageView>
+            <MFXButton buttonType="RAISED" layoutX="311.0" layoutY="559.0" onAction="#handleSaveClicked" styleClass="mfx-button" text="Admin Ekle" />
+            <MFXTextField fx:id="usernameField" borderGap="2.0" floatMode="ABOVE" floatingText="Kullanıcı Adı" floatingTextGap="-7.0" layoutX="278.0" layoutY="450.0" prefHeight="30.0" prefWidth="157.0" styleClass="mfx-text-field" />
+            <MFXPasswordField fx:id="passwordField" borderGap="2.0" floatMode="ABOVE" floatingText="Şifre" floatingTextGap="-7.0" graphicTextGap="-30.0" hideCharacter="•" layoutX="278.0" layoutY="506.0" onAction="#handleSaveClicked" prefHeight="36.0" prefWidth="144.0" styleClass="mfx-password-field" />
+            <ImageView fitHeight="40.0" fitWidth="148.0" layoutX="275.0" layoutY="45.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../images/demo-brand-logo.png" />
+            </ImageView>
+            <MFXButton layoutX="14.0" layoutY="17.0" onAction="#handleGoBack" prefHeight="20.0" prefWidth="76.0" text="Geri Dön" />
+         <ImageView fitHeight="85.0" fitWidth="88.0" layoutX="314.0" layoutY="325.0" pickOnBounds="true" preserveRatio="true">
+            <image>
+               <Image url="@../images/add-admin.png" />
+            </image>
+         </ImageView>
+         <TableView fx:id="adminsTable" layoutX="199.0" layoutY="114.0" prefHeight="170.0" prefWidth="280.0">
+           <columns>
+             <TableColumn fx:id="usernameColumn" prefWidth="139.0" text="Kullanıcı Adı" />
+             <TableColumn fx:id="passwordColumn" prefWidth="139.0" text="Şifre" />
+           </columns>
+             <placeholder>
+                 <Label text="Admin tablosunu yüklemek için sağdaki butona basınız." />
+             </placeholder>
+         </TableView>
+         <MFXButton layoutX="512.0" layoutY="139.0" onAction="#loadAdminsTable" text="Adminleri Görüntüle" />
+         <Separator layoutX="64.0" layoutY="308.0" prefHeight="14.0" prefWidth="567.0" />
+         <ImageView fitHeight="113.0" fitWidth="103.0" layoutX="64.0" layoutY="75.0" pickOnBounds="true" preserveRatio="true">
+            <image>
+               <Image url="@../images/admin-management.png" />
+            </image>
+         </ImageView>
+         <MFXButton fx:id="deleteButton" layoutX="509.0" layoutY="240.0" onAction="#onDeleteClick" prefHeight="11.0" prefWidth="84.0" text="Admin Sil" />
+         <Label fx:id="minAdminLabel" layoutX="509.0" layoutY="276.0" prefHeight="39.0" prefWidth="126.0" text="Sistemde kayıtlı en az 1 admin olmalıdır" textFill="RED" wrapText="true">
+            <effect>
+               <Blend />
+            </effect>
+         </Label>
+         <ToggleSwitch fx:id="togglePassword" alignment="CENTER" contentDisplay="CENTER" layoutX="513.0" layoutY="178.0" nodeOrientation="RIGHT_TO_LEFT" onMouseClicked="#handleTogglePassword" prefHeight="20.0" prefWidth="114.0" selected="true" text="Şifreleri Göster" textAlignment="CENTER" wrapText="true" />
+        </AnchorPane>
+    </center>
+</BorderPane>

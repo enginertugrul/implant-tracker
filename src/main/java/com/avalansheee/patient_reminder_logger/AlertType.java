@@ -3,10 +3,11 @@ package com.avalansheee.patient_reminder_logger;
 public enum AlertType {
 
 
-        APPROVED("ApprovedAlert.fxml","approvedAlert.mp3"),
-        CONFIRMATION("ConfirmationAlert.fxml","confirmationAlert.mp3"),
-        ERROR("ErrorAlert.fxml","errorAlert.mp3"),
-        WARNING("WarnAlert.fxml","warnAlert.mp3");
+        APPROVED("ApprovedAlert.fxml", "approved-alert.mp3"),
+        CONFIRMATION("ConfirmationAlert.fxml", "confirmation-alert.mp3"),
+        ERROR("ErrorAlert.fxml", "error-alert.mp3"),
+        WARNING("WarningAlert.fxml", "warning-alert.mp3"),
+        AUTHENTICATION("AuthenticationAlert.fxml","authentication-alert.mp3");
 
         private final String fxmlFile;
         private final String soundFile;

@@ -65,11 +65,11 @@ public class Alert {
 
     public static class Templates {
 
-        public static Alert selectionError(String processName) {
+        public static Alert selectionError(String processName, String entity) {
             return new Builder(AlertType.ERROR)
                     .headline("Hata")
-                    .header("Randevu Seçilmedi")
-                    .content("Lütfen " + processName + " işlemini gerçekleştirmek istediğiniz randevuyu seçiniz.")
+                    .header(entity + " Seçilmedi")
+                    .content("Lütfen " + processName + " işlemini gerçekleştirmek istediğiniz satırı seçiniz.")
                     .build();
         }
 

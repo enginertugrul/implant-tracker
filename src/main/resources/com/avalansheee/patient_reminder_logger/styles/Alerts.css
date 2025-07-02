@@ -6,6 +6,8 @@
     -fx-cursor: hand;
 }
 
+
+
 #headerAnch {
     -fx-background-color: linear-gradient(to bottom, black, slategrey);
 }
@@ -42,6 +44,10 @@
     -fx-background-color: linear-gradient(to bottom, silver, royalblue);
 }
 
+#authCenterAnch {
+    -fx-background-color: linear-gradient(to bottom, silver, #5D3FD3);
+}
+
 
 
 
@@ -50,7 +56,7 @@
 
 #closeButton {
     -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
-    -fx-background-image : url('../images/closeIcon.png');
+    -fx-background-image : url('../images/close-icon.png');
     -fx-background-size: 16px 16px;
     -fx-background-repeat: no-repeat;
     -fx-background-position: center;
@@ -65,3 +71,41 @@
     -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
 }
 
+
+.auth-textfield{
+    -fx-text-fill: indianred;
+}
+
+.auth-textfield .text-field {
+    -fx-effect: dropshadow(three-pass-box, hotpink, 5, 0.5, 0, 0);
+    -fx-focus-color: orangered;
+    -fx-highlight-fill: mediumblue;
+}
+
+.auth-textfield .mfx-icon-wrapper .eye-icon {
+    -mfx-color: linear-gradient(to right, midnightblue, mediumvioletred);
+    -fx-cursor: hand;
+}
+
+.auth-textfield .mfx-icon-wrapper .eye-icon:hover {
+    -mfx-color: linear-gradient(to right, cornflowerblue, indianred);
+}
+
+
+
+.auth-button:hover {
+    -fx-background-color: linear-gradient(to top, silver , hotpink);
+}
+
+.auth-button{
+    -fx-background-color: linear-gradient(to top, plum, #770737)
+}
+
+#falseCredentialsLabel {
+    /*-fx-background-color: radial-gradient(radius 100%,rgba(42, 57, 155, 1) 0%, rgba(109, 87, 199, 1) 50%, rgba(237, 221, 83, 0.32) 100%);*/
+    -fx-effect: dropshadow(three-pass-box, ghostwhite, 12, 0.7, 0, 0);
+    -fx-text-fill: #D2042D;
+    -fx-font-weight: bold;
+    -fx-font-size: 10;
+    -fx-font-family: "Droid Sans";
+}

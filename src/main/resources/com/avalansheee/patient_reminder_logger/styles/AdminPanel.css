@@ -1,0 +1,202 @@
+.root {
+    -fx-font-family: "Corbel";
+    -fx-background-color: transparent;
+    -fx-opacity: 1;
+}
+
+
+
+#headerBar {
+    /*-fx-background-color: linear-gradient(to right, #004A2C, #0078BD);*/
+    -fx-background-image: url('../images/admin-bar.jpg');
+    -fx-background-size: auto;
+}
+
+#headerBar > .label {
+
+    -fx-text-fill: white;
+    -fx-font-weight: 900;
+    -fx-font-size: 14px;
+    -fx-padding: 0 0 0 5;
+}
+
+
+
+#headerBar:pressed {
+    -fx-opacity: 0.7;
+}
+
+
+
+
+#closeButton {
+    -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
+    -fx-background-image : url('../images/close-icon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
+    -fx-background-radius: 20px;
+
+}
+
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
+}
+
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
+}
+
+
+
+
+#toTaskBar {
+    -fx-background-image : url('../images/to-task-bar-icon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 20px;
+}
+
+
+
+.table-view {
+    -fx-background-color: transparent;
+}
+
+.table-view .label .text{
+    -fx-effect: dropshadow(three-pass-box, lightgreen, 4,0, 0, 0);
+}
+
+.table-view .column-header {
+    -fx-background-image: url('../images/admin-frame.jpg');
+    -fx-background-size: cover;
+}
+
+.table-view .column-header .text {
+    -fx-fill: darkblue;
+    -fx-font-size: 14;
+    -fx-effect: dropshadow(three-pass-box, white, 10, 0, 0, 0);
+}
+
+
+
+
+
+.mfx-text-field {
+    -fx-text-fill: green;
+    -fx-font-size: 13px;
+}
+
+
+.mfx-text-field .floating-text {
+    -fx-text-fill: linear-gradient(to right, #004A2C, #0078BD) ;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-translate-y: -8px;
+}
+
+.mfx-text-field .text-field {
+    -fx-effect: dropshadow(three-pass-box, mediumspringgreen, 5, 0.5, 0, 0);
+    -fx-focus-color: green;
+    -fx-font-size: 15px;
+    -fx-highlight-fill: limegreen;
+}
+
+
+.mfx-password-field .mfx-icon-wrapper .eye-icon {
+    -mfx-color: linear-gradient(to right, #004A2C, #0078BD);
+    -fx-cursor: hand;
+}
+
+.mfx-password-field .mfx-icon-wrapper .eye-icon:hover {
+    -mfx-color: linear-gradient(to right, seagreen, cornflowerblue);
+}
+
+
+
+
+
+
+
+
+
+.mfx-button {
+    -fx-background-color: linear-gradient(to right, #004A2C, #0078BD);
+    -fx-text-fill: white;
+    -fx-font-size: 10px;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
+    -fx-padding: 5px 10px;
+    -fx-effect: dropshadow(three-pass-box, mediumturquoise, 5, 0, 0, 0);
+    -fx-cursor: hand;
+}
+
+.mfx-button:hover {
+    -fx-background-color: linear-gradient(to right, seagreen, cornflowerblue);
+}
+
+
+
+
+
+
+/*.mfx-toggle-button {*/
+/*    -fx-cursor: hand;*/
+/*    -fx-background-color: transparent;*/
+/*    -fx-effect: dropshadow(three-pass-box, mediumturquoise, 10, 0, 0, 0);*/
+/*}*/
+
+/*.mfx-toggle-button .line {*/
+/*    -fx-stroke: silver;*/
+/*    -fx-background-radius: 2px;*/
+/*}*/
+/*.mfx-toggle-button .circle {*/
+/*    -fx-fill: turquoise;*/
+/*}*/
+
+/*.mfx-toggle-button .label{*/
+/*    -fx-graphic-text-gap: 2px;*/
+/*    -fx-font-size: 10px;*/
+/*}*/
+
+.toggle-switch {
+    -fx-cursor: hand;
+}
+
+.toggle-switch .label{
+    -fx-text-fill: darkslategrey;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+    -fx-max-width: Infinity;
+    -fx-label-padding: 0 8 0 0;
+}
+
+.toggle-switch:selected .label{
+    -fx-text-fill: #D2042D;
+    /*-fx-label-padding: 0 8 0 0;*/
+}
+
+.toggle-switch .thumb-area {
+    -fx-background-color: grey;
+    -fx-effect: dropshadow(three-pass-box, darkslategrey, 10, 0, 0, 0);
+}
+
+.toggle-switch .thumb {
+    -fx-background-color: black;
+}
+
+
+.toggle-switch:selected .thumb-area {
+    -fx-background-color: indianred;
+    -fx-effect: dropshadow(three-pass-box, orangered, 10, 0, 0, 0);
+}
+
+.toggle-switch:selected .thumb {
+    -fx-background-color: #D2042D;
+}
+
+
+
+

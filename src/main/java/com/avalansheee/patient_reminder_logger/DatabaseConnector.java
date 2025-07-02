@@ -5,6 +5,9 @@ import java.io.InputStream;
 import java.sql.*;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import org.flywaydb.core.Flyway;
+
+
 import java.util.Properties;
 
 
@@ -12,10 +15,9 @@ public class DatabaseConnector {
 
 
 
-
-
 private static final Properties props = new Properties();
-private static final HikariDataSource dataSource;
+public static final HikariDataSource dataSource;
+public static final Flyway flyway;
 
 static {
     HikariDataSource tempDataSource = null;
@@ -25,7 +27,7 @@ static {
         config.setJdbcUrl(props.getProperty("db.url"));
         config.setUsername(props.getProperty("db.user"));
         config.setPassword(props.getProperty("db.password"));
-        config.setMaximumPoolSize(7);
+        config.setMaximumPoolSize(10);
         config.setMinimumIdle(2);
         config.setIdleTimeout(30000);
         config.setConnectionTimeout(30000);
@@ -34,28 +36,13 @@ static {
         ex.printStackTrace();
     }
     dataSource = tempDataSource;
+    flyway = Flyway.configure().dataSource(dataSource).locations("classpath:migration").load();
 }
 
 public static Connection connect() throws SQLException {
     return dataSource.getConnection();
 }
 
-
-
-
-    public boolean isValidLogin(String username, String password) {
-        String query = "SELECT * FROM users WHERE username = ? AND password = ?";
-        try (Connection conn = connect();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, username);
-            stmt.setString(2, password);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
 
 
 
