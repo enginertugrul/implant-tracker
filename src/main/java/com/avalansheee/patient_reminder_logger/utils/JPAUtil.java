@@ -1,7 +1,9 @@
 package com.avalansheee.patient_reminder_logger.utils;
 
+import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.persistence.CustomPersistenceUnitInfo;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.jpa.HibernatePersistenceProvider;
 
@@ -18,6 +20,9 @@ public class JPAUtil {
 
         settings.put(AvailableSettings.HBM2DDL_AUTO, "none");
         settings.put(AvailableSettings.SHOW_SQL, "true");
+        settings.put(AvailableSettings.FORMAT_SQL, "true");
+        settings.put(AvailableSettings.GENERATE_STATISTICS, "true");
+
 
 
         return new HibernatePersistenceProvider()
@@ -26,6 +31,18 @@ public class JPAUtil {
 
     public static EntityManagerFactory getEntityManagerFactory() {
         return emf;
+    }
+
+
+    public static void rollBackTransaction(EntityTransaction tx) {
+        if (tx != null && tx.isActive()) {
+            try {
+                tx.rollback();
+            } catch (Exception e) {
+                // There will be a logger to log this exception
+                throw new ServiceException("İşlemi geri sararken");
+            }
+        }
     }
 
     public static void shutdown() {

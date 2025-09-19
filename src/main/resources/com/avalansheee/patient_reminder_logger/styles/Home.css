@@ -43,7 +43,7 @@
 }
 
 #calendarTable .column-header {
-    -fx-background-image: url('../images/column-background.jpg');
+    -fx-background-image: url('../images/home-table-column-background.jpg');
     -fx-background-size: cover;
     -fx-padding: 1 1 1 1;
 }
@@ -57,54 +57,61 @@
 
 
 
-#apptDetailsTable .column-header,
-#reminderTable .column-header {
-    -fx-background-image: url('../images/column-header.jpg');
+
+.default-home-table .column-header {
+    -fx-background-image: url('../images/home-table-column-header.jpg');
     -fx-background-size: cover;
 
 }
 
-#apptDetailsTable .column-header .label,
-#reminderTable .column-header .label {
+.default-home-table .column-header {
     -fx-text-fill: black;
     -fx-font-weight: 900;
-    -fx-font-size: 14px;
+    -fx-font-size: 12px;
 
 }
 
-#apptDetailsTable, #reminderTable {
+.default-home-table {
     -fx-background-color: transparent;
-    -fx-font-size: 12px;
+    -fx-font-size: 10px;
     -fx-font-weight: 500;
     -fx-effect: dropshadow(three-pass-box, lightskyblue, 10, 0, 0, 0);
 }
 
-#apptDetailsTable .table-row-cell, #reminderTable .table-row-cell {
+.default-home-table .table-row-cell {
     -fx-background-color: transparent;
     -fx-effect: dropshadow(three-pass-box, transparent, 10, 0, 0, 0);
     -fx-cursor: hand;
+    -fx-pref-height: 27px;
 }
 
-#apptDetailsTable .table-column , #reminderTable .table-column{
+.default-home-table .table-column {
     -fx-alignment: CENTER;
 }
 
-#apptDetailsTable .table-row-cell:selected,
-#reminderTable .table-row-cell:selected {
+.default-home-table .table-row-cell:selected{
     -fx-background-color: skyblue;
     -fx-font-weight: 900;
-    -fx-font-size: 13px;
+    -fx-font-size: 12px;
 }
-#apptDetailsTable .table-row-cell:selected .text,
-#reminderTable .table-row-cell:selected .text {
+.default-home-table .table-row-cell:selected .text{
     -fx-fill: black;
 }
-#apptDetailsTable .table-row-cell:hover, #reminderTable .table-row-cell:hover {
+.default-home-table .table-row-cell:hover {
     -fx-background-color: rgba(255, 255, 255, 0.5);
     -fx-text-fill: black;
     -fx-font-weight: 900;
-    -fx-font-size: 13px;
+    -fx-font-size: 12px;
 }
+
+
+.appointment-table-loaded-by-column {
+    -fx-background-color: radial-gradient(focus-distance 0%, center 50% 50%, radius 73%, lightseagreen, transparent);
+    -fx-text-fill: white;
+}
+
+
+
 
 
 
@@ -128,7 +135,37 @@
 }
 
 
+.delete-patient-button {
+    -fx-background-color: linear-gradient(to bottom, lightcoral, crimson);
+    -fx-background-radius: 10px;
+    -fx-padding: 3 13 3 13;
+    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
+    -fx-font-weight: 900;
+    -fx-font-size: 11px;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
 
+.delete-patient-button:hover {
+    -fx-background-color: linear-gradient(to top, lightcoral, orangered);
+}
+
+.update-alarmed-button {
+    -fx-background-color: linear-gradient(to bottom, coral, greenyellow);
+    -fx-background-radius: 10px;
+    -fx-padding: 3 13 3 13;
+    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
+    -fx-font-weight: 900;
+    -fx-font-size: 11px;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+.update-alarmed-button:hover {
+    -fx-background-color: linear-gradient(to bottom, rosybrown, springgreen);
+    -fx-effect: dropshadow(three-pass-box, palegreen, 10, 0, 0, 0);
+    -fx-text-fill: black;
+}
 
 
 
@@ -217,18 +254,41 @@
     -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
 }
 
-
-
-#selectedDate , #totalCount {
+.totalCounts {
     -fx-font-weight: 900;
     -fx-font-size: 13px;
     -fx-text-fill: black;
 }
+
 #displayedMonth {
     -fx-font-weight: 900;
     -fx-font-size: 15px;
     -fx-text-fill: black;
 }
+
+.highlight-indicator-label {
+    -fx-font-weight: 900;
+    -fx-text-fill: #FF0000;
+    -fx-font-size: 13px;
+}
+
+.normalize-indicator-label {
+    -fx-font-weight: 100;
+    -fx-text-fill: black;
+    -fx-font-size: 12px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

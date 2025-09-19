@@ -9,14 +9,14 @@ import javafx.scene.layout.AnchorPane;
 public class WarningAlertController extends AlertController{
 
 
-    @FXML AnchorPane warnHeaderBar;
+    @FXML private AnchorPane warnHeaderBar;
 
     @FXML private MFXButton closeButton;
     @FXML private MFXButton okButton;
 
-    @FXML Label warnTitleLabel;
-    @FXML Label warnHeaderLabel;
-    @FXML Label warnBodyLabel;
+    @FXML private Label warnTitleLabel;
+    @FXML private Label warnHeaderLabel;
+    @FXML private Label warnBodyLabel;
 
 
 
@@ -29,6 +29,7 @@ public class WarningAlertController extends AlertController{
         super.okButton = okButton;
 
         setupWindowControls();
+        setOkButtonClick();
         warnBodyLabel.setWrapText(true);
 
     }

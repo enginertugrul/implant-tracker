@@ -1,15 +1,11 @@
 package com.avalansheee.patient_reminder_logger.persistence;
-
-import com.avalansheee.patient_reminder_logger.DatabaseConnector;
-import com.zaxxer.hikari.HikariDataSource;
+import com.avalansheee.patient_reminder_logger.DatabaseConfig;
 import jakarta.persistence.SharedCacheMode;
 import jakarta.persistence.ValidationMode;
 import jakarta.persistence.spi.ClassTransformer;
 import jakarta.persistence.spi.PersistenceUnitInfo;
-
-
 import jakarta.persistence.spi.PersistenceUnitTransactionType;
-import org.hibernate.dialect.Database;
+
 
 
 import javax.sql.DataSource;
@@ -21,9 +17,8 @@ import java.util.Properties;
 public class CustomPersistenceUnitInfo implements PersistenceUnitInfo {
 
 
-    private static final Properties props = new Properties();
 
-    private String persistenceUnitName;
+    private final String persistenceUnitName;
 
     public CustomPersistenceUnitInfo(String persistenceUnitName) {
         this.persistenceUnitName = persistenceUnitName;
@@ -52,11 +47,7 @@ public class CustomPersistenceUnitInfo implements PersistenceUnitInfo {
     @Override
     public DataSource getNonJtaDataSource() {
 
-//        HikariDataSource dataSource = new HikariDataSource();
-//        dataSource.setJdbcUrl(props.getProperty("db.url"));
-//        dataSource.setUsername(props.getProperty("db.user"));
-//        dataSource.setPassword(props.getProperty("db.password"));
-        return DatabaseConnector.dataSource;
+        return DatabaseConfig.getDataSource();
     }
 
     @Override
@@ -77,9 +68,9 @@ public class CustomPersistenceUnitInfo implements PersistenceUnitInfo {
     @Override
     public List<String> getManagedClassNames() {
         return List.of(
-//                "com.avalansheee.patient_reminder_logger.model.Appointment",
-//                "com.avalansheee.patient_reminder_logger.model.Patient",
-                "com.avalansheee.patient_reminder_logger.model.Admin");
+                "com.avalansheee.patient_reminder_logger.model.entity.Appointment",
+                "com.avalansheee.patient_reminder_logger.model.entity.Patient",
+                "com.avalansheee.patient_reminder_logger.model.entity.Admin");
 
     }
 

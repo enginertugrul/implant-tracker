@@ -10,6 +10,10 @@ target/
 .idea/compiler.xml
 .idea/libraries/
 .idea/dataSources
+.idea/copilot.data.migration.agent.xml
+.idea/copilot.data.migration.ask.xml
+.idea/copilot.data.migration.ask2agent.xml
+.idea/material_theme_project_new.xml
 *.iws
 *.iml
 *.ipr

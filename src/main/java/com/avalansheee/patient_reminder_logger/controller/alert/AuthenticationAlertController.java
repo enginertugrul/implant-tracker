@@ -2,7 +2,11 @@ package com.avalansheee.patient_reminder_logger.controller.alert;
 
 import com.avalansheee.patient_reminder_logger.Alert;
 import com.avalansheee.patient_reminder_logger.di.aware.AdminServiceAware;
-import com.avalansheee.patient_reminder_logger.service.AdminService;
+import com.avalansheee.patient_reminder_logger.exceptions.AuthenticationException;
+import com.avalansheee.patient_reminder_logger.exceptions.DuplicateAdminException;
+import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
+import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
+import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
@@ -16,21 +20,21 @@ import javafx.util.Duration;
 
 public class AuthenticationAlertController extends AlertController implements AdminServiceAware {
 
-    private AdminService adminService;
+    private IAdminService adminService;
 
 
-    @FXML AnchorPane authHeaderBar;
+    @FXML private AnchorPane authHeaderBar;
     @FXML private MFXButton closeButton;
 
 
-    @FXML Label authTitleLabel;
-    @FXML Label authHeaderLabel;
-    @FXML Label authBodyLabel;
+    @FXML private Label authTitleLabel;
+    @FXML private Label authHeaderLabel;
+    @FXML private Label authBodyLabel;
 
-    @FXML Label falseCredentialsLabel;
+    @FXML private Label authFailureLabel;
 
-    @FXML MFXTextField usernameField;
-    @FXML MFXPasswordField passwordField;
+    @FXML private MFXTextField usernameField;
+    @FXML private MFXPasswordField passwordField;
 
     protected Alert alert;
 
@@ -44,8 +48,9 @@ public class AuthenticationAlertController extends AlertController implements Ad
         super.closeButton = closeButton;
         setupWindowControls();
 
-        usernameField.textProperty().addListener((obs, oldText, newText) -> falseCredentialsLabel.setVisible(false));
-        passwordField.textProperty().addListener((obs, oldText, newText) -> falseCredentialsLabel.setVisible(false));
+
+        usernameField.textProperty().addListener((obs, oldText, newText) -> authFailureLabel.setVisible(false));
+        passwordField.textProperty().addListener((obs, oldText, newText) -> authFailureLabel.setVisible(false));
 
         authBodyLabel.setWrapText(true);
 
@@ -68,27 +73,39 @@ public class AuthenticationAlertController extends AlertController implements Ad
 
     @FXML
     private void authClicked() {
-        String username = usernameField.getText();
-        String password = passwordField.getText();
 
-        if (adminService.validateAdmin(username, password)) {
-            setAuthSuccess(true);
-            Stage stage = (Stage) closeButton.getScene().getWindow();
-            stage.close();
-        } else{
-            setAuthSuccess(false);
-            Timeline blinkTimeline = new Timeline();
-            int blinks = 4;
-            for (int i = 0; i < blinks * 2; i++) {
-                boolean visible = i % 2 == 0;
-                blinkTimeline.getKeyFrames().add(
-                        new KeyFrame(Duration.millis(i * 150), e -> falseCredentialsLabel.setVisible(visible))
-                );
+        AdminFormDTO adminFormDTO = new AdminFormDTO(usernameField.getText(), passwordField.getText());
+
+
+        try {
+            if (adminService.login(adminFormDTO)) {
+                setAuthSuccess(true);
+                Stage stage = (Stage) authFailureLabel.getScene().getWindow();
+                stage.close();
+            }else{
+                setAuthSuccess(false);
+                showAuthFailure("Giriş bilgileri yanlış!");
             }
-            blinkTimeline.setOnFinished(e -> falseCredentialsLabel.setVisible(true));
-            blinkTimeline.play();
-
+        }catch (ServiceException | IllegalArgumentException | DuplicateAdminException | AuthenticationException e){
+            setAuthSuccess(false);
+            showAuthFailure(e.getMessage());
         }
+    }
+
+    private void showAuthFailure(String message) {
+        authFailureLabel.setText(message);
+        Timeline blinkTimeline = new Timeline();
+        int blinks = 4;
+        for (int i = 0; i < blinks * 2; i++) {
+            boolean visible = i % 2 == 0;
+            blinkTimeline.getKeyFrames().add(
+                    new KeyFrame(Duration.millis(i * 150), actionEvent -> authFailureLabel.setVisible(visible))
+            );
+        }
+        blinkTimeline.setOnFinished(actionEvent -> authFailureLabel.setVisible(true));
+        blinkTimeline.play();
+
+        passwordField.clear();
     }
 
 
@@ -113,7 +130,7 @@ public class AuthenticationAlertController extends AlertController implements Ad
     }
 
     @Override
-    public void setAdminService(AdminService adminService) {
+    public void setAdminService(IAdminService adminService) {
         this.adminService = adminService;
     }
 }

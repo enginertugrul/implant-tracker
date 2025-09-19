@@ -1,9 +1,9 @@
 package com.avalansheee.patient_reminder_logger.di.aware;
 
-import com.avalansheee.patient_reminder_logger.service.AdminService;
+import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
 
 public interface AdminServiceAware {
 
-    void setAdminService(AdminService adminService);
+    void setAdminService(IAdminService adminService);
 
 }

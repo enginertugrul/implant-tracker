@@ -1,65 +1,50 @@
 package com.avalansheee.patient_reminder_logger;
 
+import lombok.Getter;
+
+@Getter
 public class Alert {
 
     private final AlertType alertType;
-    private final String alertHeadline;
-    private final String alertHeader;
-    private final String alertContent;
+    private final String title;
+    private final String header;
+    private final String content;
 
 
-    Alert(AlertType alertType, String alertHeadline, String alertHeader, String alertContent) {
+    Alert(AlertType alertType, String title, String header, String content) {
         this.alertType = alertType;
-        this.alertHeadline = alertHeadline;
-        this.alertHeader = alertHeader;
-        this.alertContent = alertContent;
+        this.title = title;
+        this.header = header;
+        this.content = content;
     }
 
-
-
-    public String getAlertHeadline() {
-        return alertHeadline;
-    }
-
-    public String getAlertHeader() {
-        return alertHeader;
-    }
-
-    public String getAlertContent() {
-        return alertContent;
-    }
-
-    public AlertType getAlertType() {
-        return alertType;
-    }
-
-    public static class Builder {
+        public static class Builder {
         private final AlertType alertType;
-        private String alertHeadline;
-        private String alertHeader;
-        private String alertContent;
+        private String title;
+        private String header;
+        private String content;
 
         public Builder(AlertType alertType) {
             this.alertType = alertType;
         }
 
-        public Builder headline(String headline) {
-            this.alertHeadline = headline;
+        public Builder title(String title) {
+            this.title = title;
             return this;
         }
 
         public Builder header(String header) {
-            this.alertHeader = header;
+            this.header = header;
             return this;
         }
 
         public Builder content(String content) {
-            this.alertContent = content;
+            this.content = content;
             return this;
         }
 
         public Alert build() {
-            return new Alert(alertType, alertHeadline, alertHeader, alertContent);
+            return new Alert(alertType, title, header, content);
         }
     }
 
@@ -67,33 +52,33 @@ public class Alert {
 
         public static Alert selectionError(String processName, String entity) {
             return new Builder(AlertType.ERROR)
-                    .headline("Hata")
+                    .title("Hata")
                     .header(entity + " Seçilmedi")
-                    .content("Lütfen " + processName + " işlemini gerçekleştirmek istediğiniz satırı seçiniz.")
+                    .content("Lütfen " + processName + " işlemini gerçekleştirmek istediğiniz satırı tablodan seçiniz.")
                     .build();
         }
 
-        public static Alert invalidInput(String processName, String errorMessage) {
+        public static Alert processFailed(String processName, String errorMessage) {
             return new Builder(AlertType.ERROR)
-                    .headline("Eksik Bilgi")
+                    .title("Hata")
                     .header(processName + " İşlemi Başarısız")
                     .content(errorMessage)
                     .build();
         }
 
-        public static Alert deleteConfirmation(String patientName) {
+        public static Alert deleteConfirmation(String entity, String contentMessage) {
             return new Builder(AlertType.CONFIRMATION)
-                    .headline("Silme İşlemi")
-                    .header("Randevu Silinmek Üzere !!!")
-                    .content("'' " + patientName + " '' isimli hastanın seçtiğiniz randevusu tamamen silinecek, emin misiniz?")
+                    .title("Silme İşlemi")
+                    .header(entity +" Silinmek Üzere !")
+                    .content(contentMessage)
                     .build();
         }
 
-        public static Alert processSucceed(String processName,String patientName) {
+        public static Alert processSucceed(String processName,String processContent) {
             return new Builder(AlertType.APPROVED)
-                    .headline("Başarılı")
+                    .title("Başarılı")
                     .header(processName + " İşlemi Gerçekleşti")
-                    .content("'' "+ patientName + " '' isimli hastanın " + processName + " işlemi başarıyla gerçekleşti.")
+                    .content(processContent)
                     .build();
         }
 

@@ -77,22 +77,27 @@
 .mfx-text-field {
     -fx-text-fill: orangered;
     -fx-font-size: 13px;
+    -fx-border-color: linear-gradient(to right, mediumblue, orangered);
 }
 
 
 .mfx-text-field .floating-text {
     -fx-text-fill: linear-gradient(to right, mediumblue, orangered) ;
-    -fx-font-size: 14px;
+    -fx-font-size: 12px !important;
     -fx-font-weight: bold;
-    -fx-translate-y: -3px;
-    -fx-translate-x: -2px;
+    -fx-background-color: linear-gradient(to bottom, #F5F5F5, white);
 }
 
+
 .mfx-text-field .text-field {
-    -fx-effect: dropshadow(three-pass-box, mediumblue, 5, 0.5, 0, 0);
-    -fx-focus-color: orangered;
+    -fx-effect: dropshadow(three-pass-box, coral, 9, 0, 0, 0);
+    -fx-focus-color: transparent;
     -fx-font-size: 15px;
     -fx-highlight-fill: mediumblue;
+}
+
+.mfx-password-field {
+    -fx-font-size: 15px;
 }
 
 
@@ -106,7 +111,7 @@
 }
 
 .mfx-password-field .mfx-icon-wrapper {
-    -fx-translate-x: -8px;
+    -fx-translate-x: -3px;
 }
 
 

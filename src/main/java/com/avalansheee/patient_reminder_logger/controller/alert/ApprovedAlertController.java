@@ -11,14 +11,14 @@ public class ApprovedAlertController extends AlertController{
 
 
 
-    @FXML AnchorPane approvedHeaderBar;
+    @FXML private AnchorPane approvedHeaderBar;
 
     @FXML private MFXButton closeButton;
     @FXML private MFXButton okButton;
 
-    @FXML Label apprTitleLabel;
-    @FXML Label apprHeaderLabel;
-    @FXML Label apprBodyLabel;
+    @FXML private Label apprTitleLabel;
+    @FXML private Label apprHeaderLabel;
+    @FXML private Label apprBodyLabel;
 
 
 
@@ -35,6 +35,7 @@ public class ApprovedAlertController extends AlertController{
         super.okButton = okButton;
 
         setupWindowControls();
+        setOkButtonClick();
 
     }
 

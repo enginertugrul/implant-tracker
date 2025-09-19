@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import io.github.palexdev.materialfx.controls.MFXComboBox?>
+<?import io.github.palexdev.materialfx.controls.MFXListView?>
+<?import io.github.palexdev.materialfx.controls.MFXRadioButton?>
+<?import io.github.palexdev.materialfx.controls.MFXTextField?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="900.0" stylesheets="@../styles/Insertion.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.InsertionController">
+    <SplitPane dividerPositions="0.5" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" orientation="VERTICAL" prefHeight="700.0" prefWidth="900.0">
+        <AnchorPane fx:id="headerBar" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="900.0">
+            <MFXButton id="toTaskBar" fx:id="toTaskBar" buttonType="RAISED" layoutX="836.0" prefHeight="25.0" prefWidth="27.0" text="" />
+            <MFXButton id="closeButton" fx:id="closeButton" buttonType="RAISED" layoutX="870.0" prefHeight="25.0" prefWidth="27.0" text="" />
+            <Label layoutX="40.0" prefHeight="25.0" prefWidth="82.0" text="Randevu Ekle" />
+            <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../images/app-bar-logo.png" />
+            </ImageView>
+        </AnchorPane>
+        
+        <AnchorPane id="additionPane" prefHeight="673.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
+
+
+        <AnchorPane fx:id="patientPaneContainer" layoutX="14.0" layoutY="388.0">
+            <AnchorPane fx:id="patientPane" layoutX="0" layoutY="0">
+                <Label layoutX="60.0" layoutY="18.0" text="Hasta Adı Soyadı :"/>
+                <TextField fx:id="patientNameField" layoutX="177.0" layoutY="14.0" prefHeight="30.0" prefWidth="155.0"
+                           styleClass="custom-text-field"/>
+                <Label layoutX="48.0" layoutY="62.0" text="Hasta TC Kimlik No :"/>
+                <Label fx:id="citizenNumberDigitWarningLabel" layoutX="182.0" layoutY="87.0" prefHeight="17.0"
+                       prefWidth="114.0" text="TC No'yu 11 haneli giriniz." textFill="GREY">
+                    <font>
+                        <Font name="Corbel" size="10.0"/>
+                    </font>
+                </Label>
+                <TextField fx:id="citizenNumberField" layoutX="177.0" layoutY="58.0" prefHeight="30.0" prefWidth="156.0"
+                           styleClass="custom-text-field"/>
+                <Label layoutX="30.0" layoutY="131.0" text="Hasta Telefon Numarası :"/>
+                <Label fx:id="phoneNumberDigitWarningLabel" layoutX="148.0" layoutY="157.0" prefHeight="17.0"
+                       prefWidth="190.0" text="Telefon No'yu 10 haneli giriniz (5008887766)" textFill="GREY">
+                    <font>
+                        <Font name="Corbel" size="10.0"/>
+                    </font>
+                </Label>
+                <TextField fx:id="phoneNumberField" layoutX="177.0" layoutY="127.0" prefHeight="30.0" prefWidth="155.0"
+                           styleClass="custom-text-field"/>
+                <MFXButton buttonType="RAISED" layoutX="276.0" layoutY="189.0" onAction="#handleAddPatient"
+                           text="Yeni Hasta Ekle"/>
+            </AnchorPane>
+        </AnchorPane>
+
+            <AnchorPane fx:id="appointmentPaneContainer" layoutX="412.0" layoutY="136.0" prefHeight="496.0" prefWidth="471.0">
+                <AnchorPane fx:id="appointmentPane" layoutX="17.0">
+                    <Label layoutY="13.0" text="Randevu Eklenme Tarihi :"/>
+                    <DatePicker fx:id="recordDatePicker" layoutX="150.0" layoutY="9.0" prefHeight="25.0"
+                                prefWidth="137.0"/>
+                    <Label layoutX="31.0" layoutY="73.0" text="Randevu Açıklama :"/>
+                    <TextArea id="descriptionField" fx:id="descriptionField" layoutX="150.0" layoutY="62.0"
+                              prefHeight="66.0" prefWidth="230.0" styleClass="custom-text-field" wrapText="true"/>
+                    <Label layoutX="84.0" layoutY="160.0" text="Doktoru :"/>
+                    <MFXComboBox fx:id="doctorChoiceBox" alignment="CENTER" editable="false" floatMode="DISABLED"
+                                 layoutX="150.0" layoutY="152.0" prefHeight="34.0" prefWidth="161.0">
+                        <font>
+                            <Font name="Corbel" size="12.0"/>
+                        </font>
+                    </MFXComboBox>
+                    <MFXButton buttonType="RAISED" layoutX="333.0" layoutY="157.0"
+                               mnemonicParsing="false" onAction="#handleConfigureDoctors" text="Ekle - Çıkar"/>
+                    <Label layoutX="51.0" layoutY="208.0" text="İmplant Markası :"/>
+                    <MFXComboBox fx:id="implantBrandChoiceBox" alignment="CENTER" editable="false" floatMode="DISABLED"
+                                 layoutX="150.0" layoutY="201.0" prefHeight="34.0" prefWidth="163.0">
+                        <font>
+                            <Font name="Corbel" size="12.0"/>
+                        </font>
+                    </MFXComboBox>
+                    <MFXButton buttonType="RAISED" layoutX="333.0" layoutY="205.0"
+                               mnemonicParsing="false" onAction="#handleConfigureBrands" text="Ekle - Çıkar"/>
+                    <Label layoutX="140.0" layoutY="263.0" text="Alarm Süresi(Gün) :"/>
+                    <TextField fx:id="daysAfterField" layoutX="256.0" layoutY="260.0" prefHeight="24.0" prefWidth="55.0"
+                               styleClass="custom-text-field">
+                        <font>
+                            <Font name="Corbel" size="12.0"/>
+                        </font>
+                    </TextField>
+                    <Label layoutX="117.0" layoutY="303.0" prefHeight="17.0" prefWidth="136.0"
+                           text="Planlanan Alarm Tarihi :"/>
+                    <Label fx:id="calculatedScheduledDateLabel" layoutX="255.0" layoutY="299.0" prefHeight="25.0"
+                           prefWidth="112.0" textFill="RED">
+                        <font>
+                            <Font name="Corbel" size="15.0"/>
+                        </font>
+                    </Label>
+                    <Label layoutX="150.0" layoutY="387.0" text="Randevu Bilgisi :"/>
+                    <CheckBox fx:id="statusCheckBox" layoutX="251.0" layoutY="386.0" mnemonicParsing="false"
+                              text="Yapılmadı."/>
+                    <Label layoutX="122.0" layoutY="407.0" prefHeight="17.0" prefWidth="270.0"
+                           text="İşaretlemeniz halinde randevu, biten tablosuna geçer." textFill="RED">
+                        <font>
+                            <Font size="10.0"/>
+                        </font>
+                    </Label>
+                    <HBox alignment="CENTER" layoutX="262.0" layoutY="439.0" prefHeight="47.0" prefWidth="181.0"
+                          spacing="7.0">
+                        <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                            <Image url="@../images/add-appt-icon.png"/>
+                        </ImageView>
+                        <MFXButton buttonType="RAISED" mnemonicParsing="false"
+                                   onAction="#handleAddAppointment" prefHeight="24.0" prefWidth="125.0"
+                                   text="Yeni Randevu Ekle"/>
+                    </HBox>
+                </AnchorPane>
+        </AnchorPane>
+            <ImageView fitHeight="75.0" fitWidth="227.0" layoutX="312.0" layoutY="16.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../images/demo-brand-logo.png" />
+            </ImageView>
+            <HBox alignment="CENTER" layoutX="39.0" layoutY="20.0" prefHeight="54.0" prefWidth="164.0" spacing="7.0">
+                <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../images/home-icon.png" />
+                </ImageView>
+
+                <MFXButton buttonType="RAISED" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleGoToHome" prefHeight="24.0" prefWidth="104.0" text="Ana Sayfaya Dön" />
+            </HBox>
+            <HBox alignment="CENTER" layoutX="673.0" layoutY="24.0" prefHeight="47.0" prefWidth="190.0" spacing="7.0">
+                <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../images/history-icon.png" />
+                </ImageView>
+                <MFXButton onAction="#handleGoToHistory" prefHeight="19.0" prefWidth="138.0" text="Biten Randevular'a Git" />
+            </HBox>
+        <AnchorPane fx:id="searchPaneContainer" layoutX="13.0" layoutY="136.0" prefHeight="153.0" prefWidth="253.0">
+            <AnchorPane fx:id="searchPane" layoutX="0" layoutY="0" prefHeight="162.0" prefWidth="253.0">
+                <MFXTextField fx:id="searchField" floatMode="BORDER" floatingText="Hasta Ara" layoutX="21.0"
+                              layoutY="9.0" prefHeight="39.0" prefWidth="156.0"/>
+                <MFXListView id="patientListView" fx:id="patientListView" layoutX="15.0" layoutY="62.0"
+                             prefHeight="100.0" prefWidth="236.0"/>
+            </AnchorPane>
+        </AnchorPane>
+         <MFXButton fx:id="resetPatientChoiceButton" disable="true" layoutX="288.0" layoutY="96.0" onAction="#handleResetPatientChoice" text="Hasta Seçimini Sıfırla" />
+         <MFXRadioButton fx:id="patientToggle" layoutX="39.0" layoutY="341.0" text="Hasta sistemde kayıtlı mı ?">
+            <font>
+               <Font size="10.0" />
+            </font>
+         </MFXRadioButton>
+         <MFXButton fx:id="clearAppointmentFieldsButton" layoutX="727.0" layoutY="96.0" onAction="#clearAppointmentFields" text="Randevu Alanlarını Temizle" />
+
+
+        </AnchorPane>
+    </SplitPane>
+</AnchorPane>

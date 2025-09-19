@@ -12,13 +12,13 @@ import javafx.stage.Stage;
 public class ConfirmationAlertController extends AlertController {
 
 
-    @FXML AnchorPane conHeaderBar;
+    @FXML private AnchorPane conHeaderBar;
     @FXML private MFXButton closeButton;
     @FXML private MFXButton sureButton;
 
-    @FXML Label conTitleLabel;
-    @FXML Label conHeaderLabel;
-    @FXML Label conBodyLabel;
+    @FXML private Label conTitleLabel;
+    @FXML private Label conHeaderLabel;
+    @FXML private Label conBodyLabel;
 
 
     protected Alert alert;

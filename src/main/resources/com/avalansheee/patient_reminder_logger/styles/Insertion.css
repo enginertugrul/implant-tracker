@@ -1,0 +1,284 @@
+.root {
+    -fx-font-family: "Corbel";
+    -fx-font-size: 13px;
+}
+
+#additionPane {
+    -fx-background-image: url('../images/insertion-background.jpg');
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-font-family: "Corbel";
+}
+
+.mfx-button {
+    -fx-font-size: 11px;
+    -fx-font-weight: 900;
+    -fx-background-image: url('../images/insertion-buttons.jpg');
+    -fx-background-size: cover;
+    -fx-cursor: hand;
+}
+
+
+.mfx-button:hover {
+    -fx-opacity: 0.5;
+}
+
+
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell {
+    -fx-background-image: url('../images/addition-combo-box.jpg');
+    -fx-background-size: cover;
+    -fx-font-size: 11px;
+    -fx-alignment: center;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell .label {
+    -fx-text-fill: black;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover {
+    -fx-opacity: 0.5;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover .label {
+    -fx-text-fill: black;
+    -fx-font-weight: 900;
+    -fx-font-size: 12px;
+}
+.mfx-combo-box .caret .mfx-ripple-generator:hover , .mfx-combo-box .caret:hover{
+    -fx-background-color: darkgrey;
+    -fx-effect: dropshadow(three-pass-box, lightslategrey, 10, 0, 0, 0);
+    -fx-cursor: hand;
+}
+
+
+
+.date-picker {
+    -fx-background-color: darkseagreen;
+}
+.date-picker .text-field {
+    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
+}
+
+
+.custom-text-field {
+    -fx-focus-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, red, 14, 0, 0, 0);
+    -fx-pref-height: 26px;
+}
+
+#descriptionField {
+    -fx-pref-height: 62px;
+}
+
+
+
+
+
+
+.check-box {
+    -fx-focus-color: transparent;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, white, 10, 0, 0, 0);
+}
+
+
+.check-box:selected .box {
+    -fx-effect: dropshadow(three-pass-box, darkgoldenrod, 10, 0, 0, 0);
+}
+
+
+
+
+
+
+
+#headerBar {
+    -fx-background-image: url('../images/insertion-bar.jpg');
+    -fx-background-size: cover;
+}
+#headerBar:pressed {
+    -fx-opacity: 0.7;
+}
+#headerBar .label {
+    -fx-text-fill: darkblue;
+    -fx-font-weight: 900;
+    -fx-font-size: 13px;
+}
+
+.split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-padding: 1px;
+}
+
+
+
+
+
+#closeButton {
+    -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
+    -fx-background-image : url('../images/close-icon.png');
+    -fx-background-size: 15px 15px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
+    -fx-background-radius: 20px;
+}
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
+}
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
+}
+
+
+
+
+#toTaskBar {
+    -fx-background-color: linear-gradient(to bottom, darkgreen, springgreen);
+    -fx-background-image : url('../images/to-task-bar-icon.png');
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 24px;
+}
+#toTaskBar:hover {
+    -fx-background-color: linear-gradient(to bottom, lawngreen, seaGreen);
+}
+#toTaskBar:pressed {
+    -fx-background-color: linear-gradient(to bottom, lawngreen, seaGreen);
+}
+
+
+
+
+
+
+
+
+#patientListView {
+    -fx-background-color:radial-gradient(focus-distance 0%, center 10% 50%, radius 93%, lightseagreen, transparent);
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+
+
+#patientListView .virtual-flow {
+    -fx-background-color: transparent;
+}
+
+
+#patientListView .virtual-flow .mfx-list-cell {
+    -fx-font-size: 11px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 2px 5px;
+}
+
+#patientListView .virtual-flow .mfx-list-cell .name-label {
+    -fx-text-fill: black;
+    -fx-padding: 5 0 5 3;
+    -fx-font-weight: bold;
+    -fx-font-size: 10px;
+
+}#patientListView .virtual-flow .mfx-list-cell .citizen-number-label {
+     -fx-text-fill: black;
+     -fx-padding: 5 -5 5 5;
+    -fx-font-size: 8;
+    -fx-font-weight: normal;
+ }
+
+
+#patientListView .virtual-flow .mfx-list-cell:hover,
+#patientListView .virtual-flow .mfx-list-cell:selected {
+    -fx-background-color: rgba(255, 255, 255, 0.3);
+}
+
+#patientListView .virtual-flow .mfx-list-cell .mfx-ripple-generator {
+    -mfx-auto-clip: true;
+}
+
+#patientListView .virtual-flow .mfx-list-cell:selected .mfx-ripple-generator {
+    -mfx-paused: true;
+}
+
+#patientListView .virtual-flow .scroll-bar:vertical .thumb {
+    -fx-background-color: darkolivegreen;
+    -fx-effect: dropshadow(three-pass-box, darkslategrey, 10, 0, 0, 0);
+}
+
+#patientListView .virtual-flow .scroll-bar:vertical {
+    -fx-pref-width:8px;
+    -fx-max-width: 8px;
+    -fx-min-width: 8px;
+}
+
+
+#deneme {
+    -fx-background-color: rgba(255,255,255,0.1);
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(three-pass-box, springgreen, 10, 0, 0, 0);
+}
+
+.action-list-button {
+    -fx-background-color: linear-gradient(to bottom, lightseagreen, seaGreen) !important;
+    -fx-text-fill: white;
+    -fx-background-image: none !important;
+    -fx-min-width: 40px;
+    -fx-padding: 2px 5px;
+}
+
+
+
+
+
+
+.mfx-text-field {
+    -fx-focus-color: transparent;
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
+    -fx-font-size: 11px;
+}
+
+.mfx-text-field .floating-text {
+    -fx-text-fill: black;
+    -fx-translate-y: 2px;
+    -fx-font-size: 12px;
+    -fx-background-color:  transparent;
+    -fx-effect: dropshadow(three-pass-box, 	#E0FFE0, 10, 0.9, 0, 0);
+}
+
+.section-container {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-width: 2;
+    -fx-padding: 8;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+
+.section-container-active {
+    -fx-border-color: limegreen;
+    -fx-border-width: 2;
+    -fx-background-insets: 0, 2, 4;
+    -fx-border-insets: 0, 2, 4;
+    -fx-border-color:
+            rgba(50, 205, 50, 0.8),    /* Outer glow - limegreen with transparency */
+            rgba(50, 205, 50, 0.4),    /* Middle glow */
+            limegreen;                  /* Inner solid border */
+    -fx-border-width: 2, 1, 0;
+    -fx-border-radius: 18, 10, 8;
+}
+
+.section-container-inactive {
+    -fx-border-color: grey;
+    -fx-border-width: 1;
+    -fx-background-insets: 0, 2;
+    -fx-border-insets: 0, 2;
+    -fx-border-color: rgba(128, 128, 128, 0.6), /* Outer glow - grey with transparency */ grey; /* Inner solid border */
+    -fx-border-width: 1, 1, 0;
+    -fx-border-radius: 18, 10;
+}
+

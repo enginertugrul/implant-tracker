@@ -1,9 +1,10 @@
 package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.Alert;
-import com.avalansheee.patient_reminder_logger.AlertType;
 import com.avalansheee.patient_reminder_logger.ViewFile;
 import com.avalansheee.patient_reminder_logger.controller.alert.AlertController;
+import com.avalansheee.patient_reminder_logger.controller.alert.AuthenticationAlertController;
+import com.avalansheee.patient_reminder_logger.controller.alert.ConfirmationAlertController;
 import com.avalansheee.patient_reminder_logger.di.DependencyInjector;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -17,22 +18,22 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 
-
 public abstract class InteractiveController extends BaseController {
 
-//    protected ServiceManager serviceManager;
 
 
-
-
-    protected void switchScene(Stage stage, ViewFile viewFile) {
+    protected void switchScene(Stage stage, ViewFile viewFile, Object needsToBePassedToController) {
         try {
+
 
             FXMLLoader loader = new FXMLLoader(InteractiveController.class.getResource(viewFile.getFileName()));
             Region mainPane = loader.load(); // some views are AnchorPane, some are BorderPane, common superclass (Region) to handle both
 
 
             InteractiveController controller = loader.getController();
+//            if (controller instanceof AppointmentEditController) {
+//                ((AppointmentEditController) controller).
+//            }
             DependencyInjector.injectDependencies(controller);
 
             stage.setResizable(true);
@@ -47,17 +48,22 @@ public abstract class InteractiveController extends BaseController {
             }
 
 
+
+
             Scene newScene = new Scene(mainPane);
             newScene.setFill(Color.TRANSPARENT);
             stage.setScene(newScene);
             stage.centerOnScreen();
 
 
-            stage.show();
-
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+
+    protected void switchScene(Stage currentStage, ViewFile viewFile) {
+        switchScene(currentStage, viewFile, null);
     }
 
 
@@ -66,44 +72,41 @@ public abstract class InteractiveController extends BaseController {
     protected Boolean popUpAlert(Alert alert) {
 
 
+
         try {
 
             String fileName = alert.getAlertType().getFxmlFile();
             FXMLLoader loader = new FXMLLoader(InteractiveController.class.getResource("/com/avalansheee/patient_reminder_logger/view/alert/" + fileName));
             BorderPane root = loader.load();
-            Stage alertStage = new Stage();
-
 
             AlertController alertController = loader.getController();
             alertController.setAlert(alert);
 
-            if (alert.getAlertType() == AlertType.AUTHENTICATION) {
+            if (alertController instanceof AuthenticationAlertController) {
                 DependencyInjector.injectDependencies(alertController); // Auth alert requires AdminService.
             }
 
-
-            Boolean returnedValue;
-
-
             playSound(alert.getAlertType().getSoundFile());
 
+            Stage alertStage = new Stage();
             alertStage.setScene(new Scene(root));
-
+            alertStage.getScene().setFill(Color.TRANSPARENT);
             alertStage.initModality(Modality.APPLICATION_MODAL);
             alertStage.initStyle(StageStyle.TRANSPARENT);
-            alertStage.showAndWait();
-
-            returnedValue = alertController.getResult();
 
 
+            if (alertController instanceof AuthenticationAlertController || alertController instanceof ConfirmationAlertController) {
+                alertStage.showAndWait(); // primaryStage has to wait for returned value from these popUp stage alerts.
+            } else {
+                alertStage.show();
+            }
 
-            return returnedValue;
 
+            return alertController.getResult();
 
         } catch (Exception e) {
             e.printStackTrace();
         }
-
 
         return false;
 

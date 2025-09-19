@@ -1,0 +1,120 @@
+package com.avalansheee.patient_reminder_logger.model.entity;
+
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Entity
+@Table(name = "appointments")
+public class Appointment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false)
+    private String description;
+
+    @Column(name ="record_date",nullable = false)
+    private LocalDate recordDate;
+
+    @Column(name = "doctor_name", nullable = false)
+    private String doctorName;
+
+    @Column(name = "implant_brand",nullable = false)
+    private String implantBrand;
+
+    @Column(nullable = false)
+    private Boolean status;
+
+    @Column(name = "scheduled_date",nullable = false)
+    private LocalDate scheduledDate;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "patient_id", nullable = false)
+    private Patient patient;
+
+    public Appointment(String description, LocalDate recordDate, String doctorName, String implantBrand, Boolean status, String daysAfter, Patient patient) {
+        this.description = validateDescription(description);
+        this.recordDate = validateRecordDate(recordDate);
+        this.doctorName = validateDoctorName(doctorName);
+        this.implantBrand = validateImplantBrand(implantBrand);
+        this.status = status;
+        this.scheduledDate = calculateScheduledDate(daysAfter);
+        this.patient = patient;
+    }
+
+    private String validateDescription(String description) {
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException("Açıklama boş bırakılamaz.");
+        }
+        if(description.length() > 255) {
+            throw new IllegalArgumentException("Açıklama 255 karakterden fazla olmamaz.");
+        }
+        return description;
+    }
+
+    private LocalDate validateRecordDate(LocalDate recordDate) {
+        if (recordDate == null) {
+            throw new IllegalArgumentException("Randevu tarihi seçilmedi.");
+        }
+        if(this.status == Boolean.TRUE && recordDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Tamamlanmış randevular için randevu tarihi bugünden sonraki bir tarih olamaz.");
+        }
+        return recordDate;
+    }
+
+    private String validateDoctorName(String doctorName) {
+        if (doctorName == null || doctorName.isBlank()) {
+            throw new IllegalArgumentException("Doktor adı seçilmedi.");
+        }
+        if(doctorName.length() > 50) {
+            throw new IllegalArgumentException("Doktor adı 50 karakterden fazla olamaz.");
+        }
+        return doctorName;
+    }
+
+    private String validateImplantBrand(String implantBrand) {
+        if (implantBrand == null || implantBrand.isBlank()) {
+            throw new IllegalArgumentException("İmplant markası seçilmedi.");
+        }
+        if(implantBrand.length() > 50) {
+            throw new IllegalArgumentException("İmplant markası 50 karakterden fazla olamaz.");
+        }
+        return implantBrand;
+    }
+
+
+    private LocalDate calculateScheduledDate(String daysAfter) {
+        int daysAfterInt;
+        try {
+            daysAfterInt = Integer.parseInt(daysAfter);
+        }catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Alarm süresi için girilen gün, yanlış formatta.");
+        }
+        return this.recordDate.plusDays(daysAfterInt);
+    }
+
+    public void modifyScheduledDate(int days) {
+        if(this.status == Boolean.TRUE) {
+            throw new IllegalStateException("Tamamlanmış randevuların alarm süresi değiştirilemez.");
+        }
+        this.scheduledDate = this.scheduledDate.plusDays(days);
+    }
+
+    public Long calculateRemainingForScheduleDate() {
+        return ChronoUnit.DAYS.between(LocalDate.now(), this.scheduledDate);
+    }
+
+
+
+
+
+}
+

@@ -1,34 +1,38 @@
 package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.Alert;
-import com.avalansheee.patient_reminder_logger.AlertType;
 import com.avalansheee.patient_reminder_logger.ViewFile;
 import com.avalansheee.patient_reminder_logger.di.aware.AdminServiceAware;
-import com.avalansheee.patient_reminder_logger.model.Admin;
-import com.avalansheee.patient_reminder_logger.service.AdminService;
+import com.avalansheee.patient_reminder_logger.exceptions.DuplicateAdminException;
+import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
+import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
+import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminViewDTO;
+import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
+import com.avalansheee.patient_reminder_logger.utils.DateUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
-import org.controlsfx.control.ToggleSwitch;
 
 
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 
 public class AdminPanelController extends InteractiveController implements AdminServiceAware {
 
-    private AdminService adminService;
+    private IAdminService adminService;
 
-    private boolean showPasswords = false;
 
 
 
@@ -36,18 +40,20 @@ public class AdminPanelController extends InteractiveController implements Admin
 
     @FXML private MFXTextField usernameField;
 
-    @FXML private ToggleSwitch togglePassword;
 
     @FXML private MFXButton closeButton;
     @FXML private MFXButton toTaskBar;
     @FXML private HBox windowControls;
 
-    @FXML private TableView<Admin> adminsTable;
-    @FXML private TableColumn<Admin,String> usernameColumn;
-    @FXML private TableColumn<Admin,String> passwordColumn;
+    @FXML private MFXButton goToLoginButton;
+
+    @FXML private TableView<AdminViewDTO> adminsTable;
+    @FXML private TableColumn<AdminViewDTO,String> usernameColumn;
+    @FXML private TableColumn<AdminViewDTO, LocalDate> createdAtColumn;
+    @FXML private TableColumn<AdminViewDTO, LocalDateTime> lastLoginColumn;
 
     @FXML private MFXButton deleteButton;
-    @FXML private Label minAdminLabel;
+
 
 
     @FXML
@@ -57,133 +63,145 @@ public class AdminPanelController extends InteractiveController implements Admin
         super.closeButton = closeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
-        togglePassword.setDisable(true);
-        minAdminLabel.setVisible(false);
+        setupAdminsTable();
 
     }
 
 
 
-    @FXML
+
+
     private void loadAdminsTable() {
-        List<Admin> admins = adminService.getAdmin();
-        ObservableList<Admin> allAdminData = FXCollections.observableArrayList(admins);
-        adminsTable.setItems(allAdminData);
-        deleteButton.setDisable(allAdminData.size() <= 1);
-        minAdminLabel.setVisible(allAdminData.size() <= 1);
-        togglePassword.setDisable(false);
+
+        List<AdminViewDTO> admins;
+        try {
+            admins = adminService.getAdmins();
+            ObservableList<AdminViewDTO> allAdminData = FXCollections.observableArrayList(admins);
+            adminsTable.setItems(allAdminData);
+            deleteButton.setDisable(allAdminData.isEmpty());
+            goToLoginButton.setDisable(allAdminData.isEmpty());
+        } catch (ServiceException se) {
+            Alert.Templates.processFailed("Admin Okuma", se.getMessage());
+        }
+
+
     }
 
     private void setupAdminsTable() {
         usernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
-        passwordColumn.setCellValueFactory(new PropertyValueFactory<>("password"));
-        setPasswordColumnCellFactory();
+        createdAtColumn.setCellValueFactory(new PropertyValueFactory<>("createdAt"));
+        lastLoginColumn.setCellValueFactory(new PropertyValueFactory<>("lastLogin"));
+
+        createdAtColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : DateUtil.formatDate(item));
+            }
+        });
+
+        lastLoginColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(LocalDateTime item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setText(null);
+                } else if (item == null) {
+                    setText("Henüz Giriş Yapılmadı");
+                } else {
+                    setText(DateUtil.formatDateTime(item));
+                }
+            }
+        });
+
+
     }
 
 
     @FXML
-    private void handleSaveClicked() {
+    private void handleSave() {
 
     String username = usernameField.getText();
     String password =  passwordField.getText();
 
     if(username.isEmpty() || password.isEmpty()) {
-        Alert alert = Alert.Templates.invalidInput("Admin Ekleme","Lütfen boş alan bırakmayınız.");
-        popUpAlert(alert);
+        Alert errorAlert = Alert.Templates.processFailed("Admin Ekleme","Lütfen boş alan bırakmayınız.");
+        popUpAlert(errorAlert);
         return;
     }
 
-    Admin admin = new Admin();
-    admin.setUsername(username);
-    admin.setPassword(password);
+    AdminFormDTO adminFormDTO = new AdminFormDTO(username,password);
 
-    adminService.addAdmin(admin);
+        try {
+            adminService.register(adminFormDTO);
+            Alert succeedAlert = Alert.Templates.processSucceed("Admin Ekleme", "Yeni admin: `" + username + "`  başarıyla eklendi.");
+            popUpAlert(succeedAlert);
+        } catch (IllegalArgumentException | DuplicateAdminException | ServiceException e) {
+            Alert errorAlert = Alert.Templates.processFailed("Admin Ekleme", e.getMessage());
+            popUpAlert(errorAlert);
+            return;
+        }finally {
+            usernameField.clear();
+            passwordField.clear();
+        }
 
-    Alert alert = new Alert.Builder(AlertType.APPROVED)
-            .headline("Admin Ekleme")
-            .header("Başarılı")
-            .content("Yeni admin başarıyla eklendi!")
-            .build();
-
-    popUpAlert(alert);
     loadAdminsTable();
-    usernameField.clear();
-    passwordField.clear();
 
     }
 
 
-    private void setPasswordColumnCellFactory() {
-        passwordColumn.setCellFactory(column -> new javafx.scene.control.TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    setText(showPasswords ? item : "******");
-                }
-            }
-        });
-    }
-
-    @FXML
-    private void handleTogglePassword() {
-        showPasswords = !showPasswords;
-        adminsTable.refresh();
-        togglePassword.setText(showPasswords ? "Şifreleri Gizle" : "Şifreleri Göster");
-
-    }
 
 
     @FXML
-    private void onDeleteClick() {
+    private void handleDelete() {
 
-        Admin admin = adminsTable.getSelectionModel().getSelectedItem();
+        AdminViewDTO adminViewDTO = adminsTable.getSelectionModel().getSelectedItem();
 
-        if(admin == null) {
-            Alert alert = Alert.Templates.selectionError("silme","Admin");
-            popUpAlert(alert);
+        if(adminViewDTO == null) {
+            Alert errorAlert = Alert.Templates.selectionError("silme","Admin");
+            popUpAlert(errorAlert);
             return;
         }
 
-        Alert confirmationAlert = new Alert.Builder(AlertType.CONFIRMATION)
-                .headline("Silme İşlemi")
-                        .header("Admin Silinmek Üzere !")
-                                .content("Seçtiğiniz"+ admin.getUsername() +" kullanıcı adlı admin silinecek, onaylıyor musunuz ?")
-                                        .build();
+        Alert confirmationAlert = Alert.Templates.deleteConfirmation("Admin",
+                        "Seçtiğiniz ``"+ adminViewDTO.getUsername() +"`` kullanıcı adlı admin silinecek, onaylıyor musunuz ?");
 
-        Boolean isSure = popUpAlert(confirmationAlert);
+        if (popUpAlert(confirmationAlert)) {
+            try {
+                adminService.deleteAdmin(adminViewDTO.getId());
+                Alert approvedAlert = Alert.Templates.processSucceed("Admin Silme", "Seçmiş olduğunuz admin: `" + adminViewDTO.getUsername() + "` başarıyla silindi.");
+                popUpAlert(approvedAlert);
+            }catch (ServiceException se){
+                Alert errorAlert = Alert.Templates.processFailed("Admin Silme", se.getMessage());
+                popUpAlert(errorAlert);
+            }
+            loadAdminsTable();
+        }
 
-        if(!isSure) return;
-
-
-        adminService.deleteAdmin(admin);
-        Alert approvedAlert = new Alert.Builder(AlertType.APPROVED)
-                .headline("Başarılı")
-                .header("Admin Silindi")
-                .content("Seçmiş olduğunuz admin başarıyla silindi.")
-                .build();
-        popUpAlert(approvedAlert);
-        loadAdminsTable();
     }
 
 
     @FXML
-    private void handleGoBack() {
+    private void handleLogout() {
         Stage currentStage = (Stage) closeButton.getScene().getWindow();
         switchScene(currentStage, ViewFile.LOGIN_PAGE);
     }
 
-
-    @Override
-    public void setAdminService(AdminService adminService) {
-        this.adminService = adminService;
-        initializeWithService();
+    @FXML
+    private void handleGoToHomePage() {
+            Stage currentStage = (Stage) closeButton.getScene().getWindow();
+            switchScene(currentStage, ViewFile.HOME_PAGE);
     }
 
-    private void initializeWithService() {
-        setupAdminsTable();
+
+    @Override
+    public void setAdminService(IAdminService adminService) {
+        this.adminService = adminService;
+        initializeWithAdminService();
+    }
+
+    private void initializeWithAdminService() {
+        loadAdminsTable();
     }
 
 

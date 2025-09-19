@@ -1,5 +1,8 @@
 package com.avalansheee.patient_reminder_logger;
 
+import lombok.Getter;
+
+@Getter
 public enum AlertType {
 
 
@@ -16,13 +19,6 @@ public enum AlertType {
         AlertType(String fxmlFile, String soundFile) {
             this.fxmlFile = fxmlFile;
             this.soundFile = soundFile;
-        }
-
-
-        public String getFxmlFile() {
-            return fxmlFile; }
-        public String getSoundFile() {
-            return soundFile;
         }
 
     }

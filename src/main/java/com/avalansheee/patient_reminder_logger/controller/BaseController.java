@@ -1,6 +1,5 @@
 package com.avalansheee.patient_reminder_logger.controller;
 
-import com.avalansheee.patient_reminder_logger.utils.JPAUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
 
 
@@ -14,8 +13,6 @@ import javafx.stage.Stage;
 
 public abstract class BaseController {
 
-
-
     protected double xOffset = 0;
     protected double yOffset = 0;
 
@@ -28,7 +25,6 @@ public abstract class BaseController {
     @FXML protected MFXButton minimizeButton;
     @FXML protected MFXButton maximizeButton;
     @FXML protected MFXButton toTaskBar;
-    @FXML protected MFXButton okButton;
     @FXML protected HBox windowControls;
 
 
@@ -47,7 +43,6 @@ public abstract class BaseController {
                 stage.setY(event.getScreenY() - yOffset);
             });
         }
-
 
 
         if (toTaskBar != null) {
@@ -87,12 +82,7 @@ public abstract class BaseController {
             });
         }
 
-        if (okButton != null) {
-            okButton.setOnAction(event -> {
-                Stage stage = (Stage) okButton.getScene().getWindow();
-                stage.close();
-            });
-        }
+
 
         if (headerBar != null) {
             headerBar.setOnMousePressed(event -> {

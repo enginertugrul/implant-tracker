@@ -11,15 +11,15 @@ import javafx.scene.layout.AnchorPane;
 public class ErrorAlertController extends AlertController{
 
 
-    @FXML AnchorPane errorHeaderBar;
+    @FXML private AnchorPane errorHeaderBar;
     @FXML private MFXButton closeButton;
 
-    @FXML Label errorTitleLabel;
-    @FXML Label errorHeaderLabel;
-    @FXML Label errorBodyLabel;
+    @FXML private Label errorTitleLabel;
+    @FXML private Label errorHeaderLabel;
+    @FXML private Label errorBodyLabel;
 
 
-    @FXML MFXButton okButton;
+    @FXML private MFXButton okButton;
 
     protected Alert alert;
 
@@ -33,6 +33,7 @@ public class ErrorAlertController extends AlertController{
         super.okButton = okButton;
 
         setupWindowControls();
+        setOkButtonClick();
         errorBodyLabel.setWrapText(true);
 
     }

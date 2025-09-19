@@ -18,7 +18,7 @@
             <MFXButton id="closeButton" fx:id="closeButton" layoutX="465.0" layoutY="1" prefHeight="26.0" prefWidth="29.0" text="" />
             <Label layoutX="35.0" layoutY="2.0" prefHeight="25.0" prefWidth="150.0" text="İmplant Hatırlatıcı Giriş" />
             <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
-                <Image url="@../images/bar-logo.png" />
+                <Image url="@../images/app-bar-logo.png" />
             </ImageView>
         </AnchorPane>
     </top>
@@ -32,8 +32,8 @@
                 <Image url="@../images/login.png" />
             </ImageView>
             <MFXButton buttonType="RAISED" layoutX="214.0" layoutY="307.0" onAction="#handleLogin" styleClass="mfx-button" text="Giriş Yap" />
-            <MFXTextField fx:id="usernameField" borderGap="2.0" floatMode="BORDER" floatingText="Kullanıcı Adı" floatingTextGap="1.0" layoutX="176.0" layoutY="189.0" prefHeight="43.0" prefWidth="150.0" styleClass="mfx-text-field" />
-            <MFXPasswordField fx:id="passwordField" borderGap="2.0" floatMode="BORDER" floatingText="Şifre" hideCharacter="•" layoutX="176.0" layoutY="248.0" onAction="#handleLogin" prefHeight="43.0" prefWidth="185.0" styleClass="mfx-password-field" />
+            <MFXTextField fx:id="usernameField" floatMode="BORDER" floatingText="Kullanıcı Adı" layoutX="176.0" layoutY="189.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="35.0" prefWidth="161.0" styleClass="mfx-text-field" />
+            <MFXPasswordField fx:id="passwordField" floatMode="BORDER" floatingText="Şifre" hideCharacter="•" layoutX="176.0" layoutY="248.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onAction="#handleLogin" prefHeight="35.0" prefWidth="165.0" styleClass="mfx-password-field" />
             <ImageView fitHeight="32.0" fitWidth="32.0" layoutX="136.0" layoutY="194.0" pickOnBounds="true" preserveRatio="true">
                 <Image url="@../images/user-icon.png" />
             </ImageView>
@@ -43,13 +43,12 @@
             <ImageView fitHeight="115.0" fitWidth="199.0" layoutX="149.0" layoutY="55.0" pickOnBounds="true" preserveRatio="true">
                 <Image url="@../images/demo-brand-logo.png" />
             </ImageView>
-         <MFXButton layoutX="355.0" layoutY="609.0" onAction="#registerButtonClicked" text="Admin Paneline Git" />
+         <MFXButton layoutX="355.0" layoutY="609.0" onAction="#handleGoToAdminPanel" text="Admin Paneline Git" />
          <MediaImageCell />
-         <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="324.0" layoutY="611.0" pickOnBounds="true" preserveRatio="true">
-            <image>
-               <Image url="@../images/admins-panel.png" />
-            </image>
-         </ImageView>
+            <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="324.0" layoutY="611.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../images/admins-panel.png"/>
+            </ImageView>
         </AnchorPane>
     </center>
 </BorderPane>

@@ -1,98 +1,114 @@
 package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.*;
+import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.Alert;
+import com.avalansheee.patient_reminder_logger.di.aware.PatientServiceAware;
+import com.avalansheee.patient_reminder_logger.model.dto.appointment.AlarmedAppointmentDTO;
+import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
+import com.avalansheee.patient_reminder_logger.model.dto.appointment.DailyCheckedAppointmentDTO;
+import com.avalansheee.patient_reminder_logger.model.dto.appointment.UpcomingAppointmentDTO;
+import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
+import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
+import com.avalansheee.patient_reminder_logger.di.aware.AppointmentServiceAware;
+import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
+import com.avalansheee.patient_reminder_logger.utils.DateUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXTextField;
+import io.github.palexdev.materialfx.effects.DepthLevel;
+import io.github.palexdev.mfxresources.fonts.MFXFontIcon;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseButton;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-
-public class HomeController extends  InteractiveController implements AppointmentServiceAware {
-
-    private AppointmentService apptService;
+import java.util.*;
 
 
+public class HomeController extends InteractiveController implements AppointmentServiceAware, PatientServiceAware {
 
+    private IAppointmentService appointmentService;
+    private IPatientService patientService;
 
 
     @Override
-    public void setApptService(AppointmentService appointmentService) {
-        this.apptService = appointmentService;
-        initializeWithService();
+    public void setAppointmentService(IAppointmentService appointmentService) {
+        this.appointmentService = appointmentService;
+        initializeWithAppointmentService();
     }
 
-    @FXML private TableView<Appointment> apptDetailsTable;
-    @FXML private TableColumn<Appointment, String> patientNameColumn;
-    @FXML private TableColumn<Appointment, String> apptDescriptionColumn;
-    @FXML private TableColumn<Appointment, LocalDate> recordDateColumn;
-    @FXML private TableColumn<Appointment, String> patientBirthDateColumn;
-    @FXML private TableColumn<Appointment, Long> phoneNumberColumn;
-    @FXML private TableColumn<Appointment, Long> tcNumberColumn;
-    @FXML private TableColumn<Appointment, String> doctorNameColumn;
-    @FXML private TableColumn<Appointment, String> implantBrandColumn;
-    @FXML private TableColumn<Appointment, LocalDate> scheduledDateColumn;
+    @Override
+    public void setPatientService(IPatientService patientService) {
+        this.patientService = patientService;
+        initializeWithPatientService();
+    }
 
-
-
+    @FXML private TableView<AppointmentViewDTO> appointmentTable;
+    @FXML private TableColumn<AppointmentViewDTO, LocalDate> recordDateColumn;
+    @FXML private TableColumn<AppointmentViewDTO, String> descriptionColumn;
+    @FXML private TableColumn<AppointmentViewDTO, String> fullNameColumn;
+    @FXML private TableColumn<AppointmentViewDTO, Long> phoneNumberColumn;
+    @FXML private TableColumn<AppointmentViewDTO, Long> citizenNumberColumn;
+    @FXML private TableColumn<AppointmentViewDTO, String> doctorNameColumn;
+    @FXML private TableColumn<AppointmentViewDTO, String> implantBrandColumn;
+    @FXML private TableColumn<AppointmentViewDTO, LocalDate> scheduledDateColumn;
 
     @FXML private Label selectedDateLabel;
+    @FXML private Label selectedPatientLabel;
 
-    private LocalDate selectedDay;
 
-    @FXML private TableView<List<DayCell>> calendarTable;
-    @FXML private TableColumn<List<DayCell>, String> sundayColumn;
-    @FXML private TableColumn<List<DayCell>, String> mondayColumn;
-    @FXML private TableColumn<List<DayCell>, String> tuesdayColumn;
-    @FXML private TableColumn<List<DayCell>, String> wednesdayColumn;
-    @FXML private TableColumn<List<DayCell>, String> thursdayColumn;
-    @FXML private TableColumn<List<DayCell>, String> fridayColumn;
-    @FXML private TableColumn<List<DayCell>, String> saturdayColumn;
+    @FXML private TableView<List<String>> calendarTable;
+    @FXML private TableColumn<List<String>,String> sundayColumn;
+    @FXML private TableColumn<List<String>,String> mondayColumn;
+    @FXML private TableColumn<List<String>, String> tuesdayColumn;
+    @FXML private TableColumn<List<String>, String> wednesdayColumn;
+    @FXML private TableColumn<List<String>, String> thursdayColumn;
+    @FXML private TableColumn<List<String>, String> fridayColumn;
+    @FXML private TableColumn<List<String>, String> saturdayColumn;
     @FXML private Label monthLabel;
-
 
     @FXML private MFXTextField searchField;
 
-    private LocalDate currentMonth = LocalDate.now();
-    private TableCell<List<DayCell>, String> previouslySelectedTableCell = null;
-    private boolean previouslySelectedWasEventDay = false;
+    private LocalDate selectedDate = LocalDate.now();
+    private YearMonth displayedMonth = YearMonth.from(selectedDate);
+    private boolean highlightRecordDateColumn = true;
 
 
-    @FXML private TableView<Appointment> reminderTable;
-    @FXML private TableColumn<Appointment, Integer> daysLeftColumn;
-    @FXML private TableColumn<Appointment, String> rPatientNameColumn;
-    @FXML private TableColumn<Appointment, String> rApptDescriptionColumn;
-    @FXML private TableColumn<Appointment, Long> rPhoneNumberColumn;
-    @FXML private TableColumn<Appointment, LocalDate> rRecordDateColumn;
+    protected HashMap<YearMonth,HashSet<Integer>> registeredDaysCache = new HashMap<>();
 
+    @FXML private TableView<UpcomingAppointmentDTO> upcomingAppointmentsTable;
+    @FXML private TableColumn<UpcomingAppointmentDTO, Integer> upcomingDaysLeftColumn;
+    @FXML private TableColumn<UpcomingAppointmentDTO, String> upcomingPatientNameColumn;
+    @FXML private TableColumn<UpcomingAppointmentDTO, LocalDate> upcomingRecordDateColumn;
 
-    @FXML private Label apptCount;
+    @FXML private TableView<PatientViewDTO> patientTable;
+    @FXML private TableColumn<PatientViewDTO,String> patientNameColumn;
+    @FXML private TableColumn<PatientViewDTO,Long> patientCitizenNumberColumn;
+    @FXML private TableColumn<PatientViewDTO,Void> patientDeleteColumn;
+
+    @FXML private TableView<AlarmedAppointmentDTO> alarmedTable;
+    @FXML private TableColumn<AlarmedAppointmentDTO,String> alarmedNameColumn;
+    @FXML private TableColumn<AlarmedAppointmentDTO,String> alarmedDescriptionColumn;
+    @FXML private TableColumn<AlarmedAppointmentDTO,Long> alarmedPhoneNumberColumn;
+    @FXML private TableColumn<AlarmedAppointmentDTO,Long> alarmedDaysLeftColumn;
+    @FXML private TableColumn<AlarmedAppointmentDTO,Void> alarmedUpdateColumn;
+
+    @FXML private Label appointmentCountLabel;
+    @FXML private Label patientCountLabel;
 
     @FXML private MFXButton minimizeButton;
     @FXML private MFXButton maximizeButton;
     @FXML private MFXButton closeButton;
-    @FXML MFXButton toTaskBar;
+    @FXML private MFXButton toTaskBar;
     @FXML private HBox windowControls;
-
-
-
-
-
-
 
     @FXML
     public void initialize() {
@@ -104,408 +120,726 @@ public class HomeController extends  InteractiveController implements Appointmen
         super.toTaskBar = toTaskBar;
         setupWindowControls();
 
-
     }
 
-    private void initializeWithService() {
-        updateCalendar(currentMonth);
-        setupApptDetailsTable();
-        loadApptDetailsTable(LocalDate.now());
-        updateSelectedDateLabel(LocalDate.now());
+
+    private void initializeWithAppointmentService() {
+
+        setupCalendarColumns();
+        setupCalendarCellFactory();
+
+        handleDayCellClick(selectedDate);
+        setupAppointmentTable();
         setupSearchBar();
-        apptDetailsTable.setOnMouseClicked(this::handleApptTableDoubleClick);
-        setupReminderTable();
-        loadReminderTable();
-        loadApptCount();
-        alarmChecker();
+        setupUpcomingTable();
+
+        setupPatientTable();
+        setAppointmentCount();
+
+        setupAlarmedTable();
+
+        loadDailyTables();
+
     }
 
-    private void alarmChecker() {
+    private void loadDailyTables() {
 
-        List<Appointment> alarmedAppts = apptService.getAlarmedAppts();
-
-        if (!alarmedAppts.isEmpty()) {
-
-            for (Appointment appt : alarmedAppts) {
-                if (appt.getDaysLeft() == 0) {
-
-                    Alert alert = new Alert.Builder(AlertType.WARNING)
-                       .headline("Alarm")
-                       .header("Hastayı bilgilendirmeniz gerekli")
-                       .content("Lütfen '' "+ appt.getPatientNameSurname() + " '' adlı hastanın randevusunu bugün veriniz"+ "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber())
-                       .build();
-                    popUpAlert(alert);
-
-
-                } else {
-                    Alert alert = new Alert.Builder(AlertType.WARNING)
-                      .headline("Alarm")
-                      .header("Hastayı bilgilendirmeniz gerekli")
-                      .content("'' " +appt.getPatientNameSurname() + " '' adlı hastanın randevu bilgisi " + -(appt.getDaysLeft()) + " gün önce verilmesi gerekiyordu. " + "\n\n" + "Randevu Açıklaması: " + appt.getApptDescription() + "\n" + "Telefon Numarası: " + appt.getPhoneNumber())
-                      .build();
-                    popUpAlert(alert);
-                }
-            }
+        try {
+            DailyCheckedAppointmentDTO dailyDTO = appointmentService.getDailyAppointments();
+            loadUpcomingTable(dailyDTO.getUpcomingAppointmentDTOList());
+            loadAlarmedTable(dailyDTO.getAlarmedAppointmentDTOList());
+        }catch (ServiceException se){
+            Alert errorAlert = Alert.Templates.processFailed("Ana sayfa yükleme", se.getMessage());
+            popUpAlert(errorAlert);
         }
+
+
+    }
+
+
+    private void initializeWithPatientService() {
+        setPatientCount();
     }
 
 
 
-    private void updateCalendar(LocalDate date) {
 
-        TableColumn<List<DayCell>, String>[] columns = new TableColumn[]{
-                mondayColumn, tuesdayColumn, wednesdayColumn,
-                thursdayColumn, fridayColumn, saturdayColumn, sundayColumn
-        };
+    private List<List<String>> generateCalendarData(YearMonth selectedMonth) {
 
-        for (int i = 0; i < columns.length; i++) {
-            final int dayIndex = i;
-            TableColumn<List<DayCell>, String> column = columns[i];
-            column.setCellValueFactory(cellData -> cellData.getValue().get(dayIndex).dayTextProperty());
-            column.setCellFactory(col -> new TableCell<>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null || item.isEmpty()) {
-                        setText(null);
-                        setStyle("");
-                    } else {
-                        setText(item);
-                        DayCell dayCell = getTableView().getItems().get(getIndex()).get(dayIndex);
-                        if (dayCell != null && !dayCell.getDayText().isEmpty()) {
-                            LocalDate dayDate = date.withDayOfMonth(Integer.parseInt(dayCell.getDayText()));
-                            boolean hasAppts = apptService.hasApptsOnDate(dayDate);
-                            setStyle(hasAppts ? "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, deeppink, transparent); -fx-text-fill: white;"
-                                    : "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, #D0C9FF, transparent); -fx-text-fill: black;");
-                            setOnMouseClicked(event -> handleDayCellClick(dayDate, hasAppts, this));
-                        } else {
-                            setStyle("");
-                        }
-                    }
-                }
-            });
-        }
+        int daysInMonth = selectedMonth.lengthOfMonth();
+        int firstDayOfWeek = selectedMonth.atDay(1).getDayOfWeek().getValue();
 
-
-
-        ObservableList<List<DayCell>> data = FXCollections.observableArrayList();
-        YearMonth yearMonth = YearMonth.from(date);
-        int daysInMonth = yearMonth.lengthOfMonth();
-        int firstDayOfWeek = date.withDayOfMonth(1).getDayOfWeek().getValue();
-
-
-        List<DayCell> week = new ArrayList<>();
+        List<List<String>> data = new ArrayList<>();
+        List<String> week = new ArrayList<>();
         int day = 1;
 
         for (int i = 1; i <= 42; i++) {
             if (i >= firstDayOfWeek && day <= daysInMonth) {
-                week.add(new DayCell(String.valueOf(day)));
+                week.add(String.valueOf(day));
                 day++;
             } else {
-                week.add(new DayCell(""));
+                week.add("");
             }
-
             if (i % 7 == 0) {
                 data.add(new ArrayList<>(week));
                 week.clear();
             }
         }
+        return data;
+    }
 
+
+
+
+    private void setupCalendarColumns() {
+        TableColumn<List<String>, String>[] columns = new TableColumn[]{
+                mondayColumn, tuesdayColumn, wednesdayColumn,
+                thursdayColumn, fridayColumn, saturdayColumn, sundayColumn
+        };
+        for (int i = 0; i < columns.length; i++) {
+            final int dayIndex = i;
+            columns[i].setCellValueFactory(cellData ->
+                    new SimpleStringProperty(cellData.getValue().get(dayIndex))
+            );
+        }
+    }
+
+
+
+    private void setupCalendarCellFactory() {
+        TableColumn<List<String>, String>[] columns = new TableColumn[]{
+                mondayColumn, tuesdayColumn, wednesdayColumn,
+                thursdayColumn, fridayColumn, saturdayColumn, sundayColumn
+        };
+        for (TableColumn<List<String>, String> column : columns) {
+
+            column.setCellFactory(col -> new TableCell<>() {
+
+                @Override
+                protected void updateItem(String item, boolean empty) {
+
+                    super.updateItem(item, empty);
+                    if (empty || item == null || item.isEmpty()) {
+                        setText(null);
+                        setStyle("");
+                        setOnMouseClicked(null);
+                    } else {
+                        setText(item);
+                        int dayNum;
+                        try {
+                            dayNum = Integer.parseInt(item);
+                        } catch (NumberFormatException nfe) {
+                            setStyle("");
+                            return;
+                        }
+
+                        LocalDate cellDate;
+                        try {
+                            cellDate = displayedMonth.atDay(dayNum);
+                        } catch (Exception e) {
+                            setStyle("");
+                            return;
+                        }
+
+                        boolean isRegistered = registeredDaysCache.get(YearMonth.from(cellDate)).contains(dayNum);
+
+                        boolean isSelected = selectedDate != null && selectedDate.equals(cellDate);
+
+                        setStyle(getCellStyle(isRegistered, isSelected));
+
+                        setOnMouseClicked(event -> {
+                            patientTable.getSelectionModel().clearSelection();
+                            alarmedTable.getSelectionModel().clearSelection();
+                            upcomingAppointmentsTable.getSelectionModel().clearSelection();
+                            handleDayCellClick(cellDate);
+                        });
+                    }
+                }
+            });
+        }
+    }
+
+    private String getCellStyle(boolean isRegistered, boolean isSelected) {
+        if (isSelected) {
+            return "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, midnightblue, transparent ); -fx-text-fill: white; -fx-font-weight: 900; -fx-font-size: 13px;";
+        }
+        if (isRegistered) {
+            return "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, deeppink, transparent); -fx-text-fill: white;";
+        }
+        return "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, #D0C9FF, transparent); -fx-text-fill: black;";
+    }
+
+
+    private void updateCalendar(YearMonth displayedMonth) {
+
+        List<List<String>> calendarData = generateCalendarData(displayedMonth);
+        if(!registeredDaysCache.containsKey(displayedMonth)) {
+            try {
+                HashSet<Integer> registeredDays = appointmentService.getRegisteredDaysOfTheMonthAsInteger(displayedMonth);
+                registeredDaysCache.put(displayedMonth, registeredDays);
+            } catch (ServiceException se) {
+                Alert errorAlert = Alert.Templates.processFailed("Takvim Güncelleme", se.getMessage());
+                popUpAlert(errorAlert);
+            }
+        }
+
+        this.displayedMonth = displayedMonth;
+
+        ObservableList<List<String>> data = FXCollections.observableArrayList(calendarData);
         calendarTable.setItems(data);
 
+        monthLabel.setText(DateUtil.formatMonthYearForTurkish(displayedMonth));
 
-        updateMonthLabel(date);
+        calendarTable.refresh();
 
 
-        currentMonth = date;
+    }
+
+    private void handleDayCellClick(LocalDate navigateToDate) {
+
+        selectedDate = navigateToDate;
+
+        if (navigateToDate == null) {
+            calendarTable.refresh();
+            return;
+        }
+
+        loadAppointmentsTableByDate(navigateToDate);
+        calendarTable.refresh(); // forces updateItem to apply CSS styles
     }
 
 
 
 
 
-    private void setupApptDetailsTable() {
-        patientNameColumn.setCellValueFactory(new PropertyValueFactory<>("patientNameSurname"));
-        apptDescriptionColumn.setCellValueFactory(new PropertyValueFactory<>("apptDescription"));
-        recordDateColumn.setCellValueFactory(new PropertyValueFactory<>("recordDate"));
-        recordDateColumn.setCellFactory(column -> new TableCell<Appointment, LocalDate>() {
-            private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            @Override
-            protected void updateItem(LocalDate item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.format(formatter));
-            }
-        });
-        tcNumberColumn.setCellValueFactory(new PropertyValueFactory<>("tcNumber"));
+
+
+
+
+    private void setupAppointmentTable() {
+
+        fullNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
+        citizenNumberColumn.setCellValueFactory(new PropertyValueFactory<>("citizenNumber"));
         phoneNumberColumn.setCellValueFactory(new PropertyValueFactory<>("phoneNumber"));
+
+        descriptionColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
+        recordDateColumn.setCellValueFactory(new PropertyValueFactory<>("recordDate"));
         doctorNameColumn.setCellValueFactory(new PropertyValueFactory<>("doctorName"));
-        patientBirthDateColumn.setCellValueFactory(new PropertyValueFactory<>("patientBirthDate"));
         implantBrandColumn.setCellValueFactory(new PropertyValueFactory<>("implantBrand"));
         scheduledDateColumn.setCellValueFactory(new PropertyValueFactory<>("scheduledDate"));
-        scheduledDateColumn.setCellFactory(column -> new TableCell<Appointment, LocalDate>() {
-            private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+
+        recordDateColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.format(formatter));
-            }
-        });
-    }
+                if (empty || item == null) {
+                    setText(null);
+                    getStyleClass().remove("appointment-table-loaded-by-column");
 
-
-
-    private void setupReminderTable() {
-
-        rRecordDateColumn.setCellValueFactory(new PropertyValueFactory<>("recordDate"));
-        rRecordDateColumn.setVisible(false);
-        rPatientNameColumn.setCellValueFactory(new PropertyValueFactory<>("patientNameSurname"));
-        rApptDescriptionColumn.setCellValueFactory(new PropertyValueFactory<>("apptDescription"));
-        rPhoneNumberColumn.setCellValueFactory(new PropertyValueFactory<>("phoneNumber"));
-        daysLeftColumn.setCellValueFactory(new PropertyValueFactory<>("daysLeft"));
-
-        reminderTable.setOnMouseClicked(event -> {
-            Appointment selectedAppointment = reminderTable.getSelectionModel().getSelectedItem();
-            if (selectedAppointment != null) {
-                updateCalendar(selectedAppointment.getRecordDate());
-                loadApptDetailsTable(selectedAppointment.getRecordDate());
-                updateSelectedDateLabel(selectedAppointment.getRecordDate());
+                } else {
+                    if (HomeController.this.highlightRecordDateColumn) {
+                        getStyleClass().add("appointment-table-loaded-by-column");
+                    }
+                    setText(DateUtil.formatDate(item));
+                }
             }
         });
 
+        citizenNumberColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Long item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    getStyleClass().remove("appointment-table-loaded-by-column");
+                } else {
+                    if (!HomeController.this.highlightRecordDateColumn) {
+                        getStyleClass().add("appointment-table-loaded-by-column");
+                    }
+                    setText(item.toString());
+                }
+            }
+        });
+
+        fullNameColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.isEmpty()) {
+                    setText(null);
+                    getStyleClass().remove("appointment-table-loaded-by-column");
+                } else {
+                    if (!HomeController.this.highlightRecordDateColumn) {
+                        getStyleClass().add("appointment-table-loaded-by-column");
+                    }
+                    setText(item);
+                }
+            }
+        });
+
+        phoneNumberColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Long item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    getStyleClass().remove("appointment-table-loaded-by-column");
+                } else {
+                    if (!HomeController.this.highlightRecordDateColumn) {
+                        getStyleClass().add("appointment-table-loaded-by-column");
+                    }
+                    setText(item.toString());
+                }
+            }
+        });
+
+
+
+        scheduledDateColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : DateUtil.formatDate(item));
+            }
+        });
+
     }
 
 
+    private void setupUpcomingTable() {
+
+        Tooltip tooltip = new Tooltip();
+        tooltip.setText("Randevu detaylarını görüntülemek için randevuya tıklayın.");
+        tooltip.setShowDelay(Duration.seconds(0.7));
+        tooltip.setShowDuration(Duration.seconds(4));
+        upcomingAppointmentsTable.setTooltip(tooltip);
+
+        upcomingPatientNameColumn.setCellValueFactory(new PropertyValueFactory<>("patientName"));
+        upcomingDaysLeftColumn.setCellValueFactory(new PropertyValueFactory<>("daysLeft"));
+
+        upcomingAppointmentsTable.setOnMouseClicked(event -> {
+            try {
+                UpcomingAppointmentDTO dto = upcomingAppointmentsTable.getSelectionModel().getSelectedItem();
+                LocalDate navigateToThatDay = dto.getRecordDate();
+                handleDayCellClick(navigateToThatDay);
+            } catch (Exception e) {
+                return;
+            }
+
+            patientTable.getSelectionModel().clearSelection();
+            alarmedTable.getSelectionModel().clearSelection();
+        });
+
+    }
+
+    private void loadUpcomingTable(List<UpcomingAppointmentDTO> upcomingAppointmentDTOS) {
+        upcomingAppointmentsTable.setItems(FXCollections.observableArrayList(upcomingAppointmentDTOS));
+    }
+
+    private void setupPatientTable() {
+
+        Tooltip tooltip = new Tooltip();
+        tooltip.setText("Hastaya ait randevuları görüntülemek için hastaya tıklayınız.");
+        tooltip.setShowDelay(Duration.seconds(0.7));
+        tooltip.setShowDuration(Duration.seconds(4));
+        patientTable.setTooltip(tooltip);
+
+        patientNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
+        patientNameColumn.setCellFactory(col -> new TableCell<>() {
+            private final MFXFontIcon userIcon =
+                    new MFXFontIcon("fas-user", 13.0);
+            private final Label nameLabel = new Label();
+            private final HBox hbox = new HBox(5, userIcon, nameLabel);
+
+            {
+                userIcon.getStyleClass().add("user-icon");
+                nameLabel.getStyleClass().add("data-label");
+                hbox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            }
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    nameLabel.setText(item);
+                    setGraphic(hbox);
+                }
+            }
+        });
+
+
+        patientCitizenNumberColumn.setCellValueFactory(new PropertyValueFactory<>("citizenNumber"));
+
+        patientDeleteColumn.setCellFactory(col -> new TableCell<>() {
+            private final MFXButton deletePatientButton = new MFXButton("Sil");
+
+            {
+                deletePatientButton.getStyleClass().clear();
+                deletePatientButton.getStyleClass().add("delete-patient-button");
+                deletePatientButton.setDepthLevel(DepthLevel.LEVEL3);
+
+                deletePatientButton.setOnAction(e -> {
+
+                    PatientViewDTO patient = getTableView().getItems().get(getIndex());
+                    Alert confirmationAlert = Alert.Templates.deleteConfirmation("Hasta",
+                            patient.getFullName() + " adlı hastayı ve bu hastaya ait tüm randevular silinecek, emin misiniz?");
+
+                    if(popUpAlert(confirmationAlert)) {
+                        try {
+                            patientService.deletePatient(patient.getId());
+                            Alert succeedAlert = Alert.Templates.processSucceed("Hasta Silme",
+                                    patient.getFullName() + " adlı hasta başarıyla silindi.");
+                            popUpAlert(succeedAlert);
+
+                            registeredDaysCache.clear();
+                            searchField.clear();
+                            initializeWithPatientService();
+                            initializeWithAppointmentService();
+                        } catch (ServiceException se) {
+                            Alert errorAlert = Alert.Templates.processFailed("Hasta Silme", se.getMessage());
+                            popUpAlert(errorAlert);
+                        }
+                    }
+
+
+
+
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(deletePatientButton);
+                }
+            }
+        });
+
+        patientTable.setOnMouseClicked(event -> {
+            PatientViewDTO selectedPatientDto = patientTable.getSelectionModel().getSelectedItem();
+            if(selectedPatientDto != null) {
+                upcomingAppointmentsTable.getSelectionModel().clearSelection();
+                alarmedTable.getSelectionModel().clearSelection();
+                handleDayCellClick(null);
+                loadAppointmentsTableByPatient(selectedPatientDto);
+            }
+
+
+        });
+    }
+
+    private void loadPatientTable(List<PatientViewDTO> matchedPatients) {
+
+        if(matchedPatients == null || matchedPatients.isEmpty()) {
+            patientTable.setItems(null);
+        }
+        try {
+            patientTable.setItems(FXCollections.observableArrayList(matchedPatients));
+        } catch (NullPointerException npe) {
+            // Do nothing, just to avoid error when no results data is null
+        }
+
+
+    }
+
+    private void setupAlarmedTable() {
+
+        alarmedNameColumn.setCellValueFactory(new PropertyValueFactory<>("patientName"));
+        alarmedDescriptionColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
+        alarmedPhoneNumberColumn.setCellValueFactory(new PropertyValueFactory<>("patientPhoneNumber"));
+        alarmedDaysLeftColumn.setCellValueFactory(new PropertyValueFactory<>("daysLeft"));
+
+        alarmedDaysLeftColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Long item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.toString().isEmpty()) {
+                    setOnMouseClicked(null);
+                } else {
+                    if (item == 0L) {
+                        setText("Bugün");
+                        setStyle("-fx-background-color: radial-gradient(focus-distance 0%, center 50% 50%, radius 78%, red, transparent); -fx-text-fill: white;");
+                    } else if (item == -1L) {
+                        setText("Dün");
+                        setStyle("-fx-background-color: radial-gradient(focus-distance 0%, center 50% 50%, radius 78%, hotpink, transparent); -fx-text-fill: white;");
+                    } else {
+                        setText(-item + " gün önce!");
+                        setStyle("-fx-background-color: radial-gradient(focus-distance 0%, center 50% 50%, radius 78%, purple, transparent); -fx-text-fill: white;");
+                    }
+                }
+            }
+        });
+
+        alarmedUpdateColumn.setCellFactory(col -> new TableCell<>() {
+            private final MFXButton updateButton = new MFXButton("Güncelle");
+
+            {
+                updateButton.getStyleClass().clear();
+                updateButton.getStyleClass().add("update-alarmed-button");
+                updateButton.setDepthLevel(DepthLevel.LEVEL3);
+
+                updateButton.setOnAction(e -> {
+
+                    try {
+                        AlarmedAppointmentDTO alarmedAppointmentDTO = getTableView().getItems().get(getIndex());
+                        // will be added on next commit
+                    } catch (ServiceException se) {
+                        Alert errorAlert = Alert.Templates.processFailed("Hasta Güncelleme", se.getMessage());
+                        popUpAlert(errorAlert);
+                    }
+
+
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(updateButton);
+                }
+            }
+        });
+
+        alarmedTable.setOnMouseClicked(event -> {
+
+            AlarmedAppointmentDTO selectedDTO = alarmedTable.getSelectionModel().getSelectedItem();
+            if(selectedDTO != null) {
+                handleDayCellClick(selectedDTO.getRecordDate());
+                patientTable.getSelectionModel().clearSelection();
+                upcomingAppointmentsTable.getSelectionModel().clearSelection();
+            }
+
+
+        });
+
+    }
+
+    private void loadAlarmedTable(List<AlarmedAppointmentDTO> alarmedAppointmentDTOS) {
+        alarmedTable.setItems(FXCollections.observableArrayList(alarmedAppointmentDTOS));
+
+        if(!alarmedAppointmentDTOS.isEmpty()) {
+            StringBuilder contentMsg   = new StringBuilder();
+            contentMsg.append("Aşağıdaki hastaların;").append("\n");
+            HashMap<String,Integer> distinctPatients = new HashMap<>();
+            int appointmentCount = 0;
+
+            for(AlarmedAppointmentDTO alarmed :  alarmedAppointmentDTOS) {
+
+                if (!distinctPatients.containsKey(alarmed.getPatientName())) {
+                    appointmentCount = 1;
+
+                } else {
+                    appointmentCount++;
+                }
+                distinctPatients.put(alarmed.getPatientName(),appointmentCount);
+
+            }
+
+            for(String patientName : distinctPatients.keySet()) {
+                contentMsg.append(patientName).append(": ").append(distinctPatients.get(patientName)).append(" randevusu").append("\n");
+            }
+
+            contentMsg.append("bulunmaktadır.").append("\n").append("\n").append("Lütfen en kısa süre içinde bu hastalara haber veriniz.");
+
+
+
+                Alert warnAlert = new Alert.Builder(AlertType.WARNING)
+                        .title("Alarm")
+                        .header("Bilgilendirmeniz gereken hastalar var.")
+                        .content(contentMsg.toString())
+                        .build();
+            popUpAlert(warnAlert);
+        }
+    }
 
 
     private void setupSearchBar() {
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue.isEmpty()) {
-                loadApptDetailsTable(selectedDay);
+
+            try {
+                List<PatientViewDTO> matchedPatients = patientService.searchPatients(newValue);
+                loadPatientTable(matchedPatients);
+
+
+            } catch (ServiceException se) {
+                Alert errorAlert = Alert.Templates.processFailed("Arama", se.getMessage());
+                popUpAlert(errorAlert);
+            }
+
+
+        });
+    }
+
+
+
+
+    @FXML
+    private void handleGoToInsertion(){
+
+        Stage currentStage = (Stage) appointmentTable.getScene().getWindow();
+        switchScene(currentStage, ViewFile.INSERTION_PAGE);
+
+    }
+
+
+    @FXML
+    private void handleGoToHistory(){
+
+        Stage currentStage = (Stage) appointmentTable.getScene().getWindow();
+        switchScene(currentStage, ViewFile.HISTORY_PAGE);
+
+    }
+
+    @FXML
+    private void handleDeleteAppointment() {
+        AppointmentViewDTO selectedAppointment = appointmentTable.getSelectionModel().getSelectedItem();
+
+        if (selectedAppointment == null) {
+            Alert selectionErrorAlert = Alert.Templates.selectionError("silme","Randevu");
+            popUpAlert(selectionErrorAlert);
+            return;
+        }
+
+        Alert confirmationAlert = Alert.Templates.deleteConfirmation("Randevu",
+                selectedAppointment.getFullName() + " adlı hastanın randevusunu silmek istediğinize emin misiniz?");
+
+        if (popUpAlert(confirmationAlert)) {
+            try {
+                appointmentService.deleteAppointment(selectedAppointment.getId());
+                Alert succeedAlert = Alert.Templates.processSucceed("Silme",
+                        selectedAppointment.getFullName() + " adlı hastanın randevusu başarıyla silindi.");
+                if (registeredDaysCache.containsKey(YearMonth.from(selectedAppointment.getRecordDate()))) {
+                    registeredDaysCache.get(YearMonth.from(selectedAppointment.getRecordDate())).clear(); // will sync cache data to current, in case of associated date has 1 appointment that date
+                }
+                popUpAlert(succeedAlert);
+            } catch (ServiceException se) {
+                Alert errorAlert = Alert.Templates.processFailed("Silme İşlemi", se.getMessage());
+                popUpAlert(errorAlert);
                 return;
             }
-            searchForAppts(newValue);
-        });
-
-
-    }
-
-
-
-
-
-    private void handleApptTableDoubleClick(MouseEvent event) {
-
-        if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
-            Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
-            if (selectedAppointment != null) {
-                apptService.setAppointment(selectedAppointment);
-                Stage currentStage = (Stage) apptDetailsTable.getScene().getWindow();
-                switchScene(currentStage, ViewFile.UPDATE_PAGE);
-            }
-        }
-    }
-
-
-
-
-
-
-    @FXML
-    private void onAdditionClick(){
-
-        Stage currentStage = (Stage) apptDetailsTable.getScene().getWindow();
-        switchScene(currentStage, ViewFile.ADDITION_PAGE);
-
-    }
-
-
-
-    @FXML
-    private void onUpdateClick() {
-
-        Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
-
-        if (selectedAppointment == null) {
-            Alert alert = Alert.Templates.selectionError("güncelleme","Randevu");
-            popUpAlert(alert);
-            return;
-        }
-
-        apptService.setAppointment(selectedAppointment);
-        Stage currentStage = (Stage) apptDetailsTable.getScene().getWindow();
-        switchScene(currentStage, ViewFile.UPDATE_PAGE);
-
-    }
-
-
-    @FXML
-    private void onDonePageClick(){
-
-        Stage currentStage = (Stage) apptDetailsTable.getScene().getWindow();
-        switchScene(currentStage, ViewFile.DONE_PAGE);
-
-    }
-
-
-
-
-
-
-
-
-    private void searchForAppts(String query) {
-        List<Appointment> matchingAppointments = apptService.searchAppointments(query,"appointments");
-        ObservableList<Appointment> results = FXCollections.observableArrayList(matchingAppointments);
-        apptDetailsTable.setItems(results);
-
-    }
-
-
-
-
-
-
-
-    private void handleDayCellClick(LocalDate dayDate, boolean hasEvents, TableCell<List<DayCell>, String> clickedCell) {
-        selectedDay = dayDate;
-        updateSelectedDateLabel(dayDate);
-
-
-
-        if (previouslySelectedTableCell != null) {
-            previouslySelectedTableCell.setStyle(
-                    previouslySelectedWasEventDay
-                            ? "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, deeppink, transparent); -fx-text-fill: white;"
-                            : "-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, #D0C9FF, rgba(255, 105, 180, 0.0)); -fx-text-fill: black;"
-            );
-        }
-
-
-        clickedCell.setStyle("-fx-background-color: radial-gradient(focus-distance 0%, center 10% 50%, radius 73%, midnightblue, transparent ); -fx-text-fill: white; -fx-font-weight: 900; -fx-font-size: 13px;");
-        previouslySelectedTableCell = clickedCell;
-        previouslySelectedWasEventDay = hasEvents;
-
-
-        loadApptDetailsTable(dayDate);
-
-
-    }
-
-
-
-
-
-    private void updateSelectedDateLabel(LocalDate date) {
-        String formattedDate = date.format(DateTimeFormatter.ofPattern("d MMMM yyyy EEEE"));
-        selectedDateLabel.setText("Seçili Gün : " + formattedDate);
-    }
-
-
-
-    @FXML
-    private void onDeleteClick() {
-        Appointment selectedAppointment = apptDetailsTable.getSelectionModel().getSelectedItem();
-
-
-        if (selectedAppointment == null) {
-            Alert alert = Alert.Templates.selectionError("silme","Randevu");
-            popUpAlert(alert);
-            return;
-        }
-
-
-
-
-        Alert alert = Alert.Templates.deleteConfirmation(selectedAppointment.getPatientNameSurname());
-        Boolean doubleCheck = popUpAlert(alert);
-
-        if (!doubleCheck) return;
-
-
-        boolean isDeleted = apptService.deleteAppt(selectedAppointment,"appointments");
-
-        if (isDeleted) {
-
-            Alert alertSucceed = Alert.Templates.processSucceed("Silme",selectedAppointment.getPatientNameSurname());
-            popUpAlert(alertSucceed);
 
             initialize();
-            initializeWithService();
-        }else {
-            Alert alertError = new Alert.Builder(AlertType.ERROR)
-                    .headline("Silme İşlemi")
-                    .header("Randevu Silinemedi")
-                    .content("Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.")
-                    .build();
-            popUpAlert(alertError);
+            initializeWithAppointmentService();
+            initializeWithPatientService();
+
+        }
+
+
+
+    }
+
+
+    private void loadAppointmentsTableByDate(LocalDate navigateToDate) {
+        if (navigateToDate == null) {
+            appointmentTable.setItems(null);
+            return;
+        }
+
+        selectedDateLabel.setText("Seçili Gün:  " + DateUtil.formatDateWithText(navigateToDate));
+        selectedDateLabel.getStyleClass().clear();
+        selectedDateLabel.getStyleClass().add("highlight-indicator-label");
+
+        selectedPatientLabel.setText("Seçili Hasta: ---");
+        selectedPatientLabel.getStyleClass().clear();
+        selectedPatientLabel.getStyleClass().add("normalize-indicator-label");
+
+        try {
+            List<AppointmentViewDTO> appointmentsForDay = appointmentService.getAppointmentsForChosenDate(navigateToDate);
+            appointmentTable.setItems(FXCollections.observableArrayList(appointmentsForDay));
+
+            this.highlightRecordDateColumn = true;
+            appointmentTable.refresh();
+
+            YearMonth displayedMonth = YearMonth.from(navigateToDate);
+            updateCalendar(displayedMonth);
+        }catch(ServiceException se){
+            Alert errorAlert = Alert.Templates.processFailed("Randevuların Yüklenmesi", se.getMessage());
+            popUpAlert(errorAlert);
         }
 
     }
 
 
+    private void loadAppointmentsTableByPatient(PatientViewDTO patientViewDTO) {
 
 
+        selectedDateLabel.setText("Seçili Gün: --- ");
+        selectedDateLabel.getStyleClass().clear();
+        selectedDateLabel.getStyleClass().add("normalize-indicator-label");
+
+        selectedPatientLabel.setText("Seçili Hasta: " + patientViewDTO.getFullName());
+        selectedPatientLabel.getStyleClass().clear();
+        selectedPatientLabel.getStyleClass().add("highlight-indicator-label");
 
 
+        try {
+            List<AppointmentViewDTO> appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getId());
+            appointmentTable.setItems(FXCollections.observableArrayList(appointmentsForPatient));
+            this.highlightRecordDateColumn = false;
 
+            appointmentTable.refresh();
 
+        }catch (ServiceException se){
+            Alert errorAlert = Alert.Templates.processFailed("Randevuların Yüklenmesi", se.getMessage());
+            popUpAlert(errorAlert);
 
-
-
-
-
-
-    private void loadApptDetailsTable(LocalDate date) {
-        if (date == null) return;
-
-
-        List<Appointment> appointmentsForDay = apptService.getApptsForDate(date);
-
-        ObservableList<Appointment> appointmentData = FXCollections.observableArrayList(appointmentsForDay);
-
-        apptDetailsTable.setItems(appointmentData);
-    }
-
-
-    private void loadReminderTable() {
-
-        List<Appointment> closestAppts = apptService.getClosestFiveAppts();
-        ObservableList<Appointment> reminderData = FXCollections.observableArrayList(closestAppts);
-        reminderTable.setItems(reminderData);
+        }
 
     }
 
+    private void setAppointmentCount() {
+        try {
+            appointmentCountLabel.setText("Toplam Randevu Sayısı : " + appointmentService.getNumberOfAppointments(false));
+        }catch (ServiceException se){
+            Alert errorAlert = Alert.Templates.processFailed("Randevu Sayısı Alma", se.getMessage());
+            popUpAlert(errorAlert);
+        }
 
-    private void loadApptCount() {
-        int count = apptService.countTotalAppts("appointments");
-        apptCount.setText("Toplam Randevu Sayısı : " + count);
     }
 
-
-
-    private void updateMonthLabel(LocalDate month) {
-
-        DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("tr"));
-        String monthText = month.getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("tr")) + " " + month.getYear();
-        monthLabel.setText(monthText);
+    private void setPatientCount() {
+        try {
+            patientCountLabel.setText("Toplam Hasta Sayısı : " + patientService.getNumberOfPatients());
+        }catch (ServiceException se){
+            Alert errorAlert = Alert.Templates.processFailed("Hasta Sayısı Alma", se.getMessage());
+            popUpAlert(errorAlert);
+        }
     }
-
-
 
 
 
     @FXML
-    public void onNextMonth(ActionEvent event) {
-        currentMonth = currentMonth.plusMonths(1);
-        updateCalendar(currentMonth);
+    private void handleNavigateNextMonth(ActionEvent event) {
+        updateCalendar(displayedMonth.plusMonths(1));
     }
-
 
     @FXML
-    public void onPreviousMonth(ActionEvent event) {
-        currentMonth = currentMonth.minusMonths(1);
-        updateCalendar(currentMonth);
+    private void handleNavigatePreviousMonth(ActionEvent event) {
+        updateCalendar(displayedMonth.minusMonths(1));
     }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        Stage currentStage = (Stage) appointmentTable.getScene().getWindow();
+        switchScene(currentStage,ViewFile.LOGIN_PAGE);
+    }
+
+    @FXML
+    private void handleGoToAdminPanel(ActionEvent event) {
+        Stage currentStage = (Stage) appointmentTable.getScene().getWindow();
+        switchScene(currentStage,ViewFile.ADMIN_PANEL_PAGE);
+    }
+
+
 
 
 }

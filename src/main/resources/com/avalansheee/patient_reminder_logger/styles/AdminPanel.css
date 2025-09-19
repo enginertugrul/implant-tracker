@@ -7,13 +7,11 @@
 
 
 #headerBar {
-    /*-fx-background-color: linear-gradient(to right, #004A2C, #0078BD);*/
     -fx-background-image: url('../images/admin-bar.jpg');
     -fx-background-size: auto;
 }
 
 #headerBar > .label {
-
     -fx-text-fill: white;
     -fx-font-weight: 900;
     -fx-font-size: 14px;
@@ -65,6 +63,10 @@
     -fx-background-color: transparent;
 }
 
+.table-view .table-column {
+    -fx-alignment: CENTER;
+}
+
 .table-view .label .text{
     -fx-effect: dropshadow(three-pass-box, lightgreen, 4,0, 0, 0);
 }
@@ -76,7 +78,7 @@
 
 .table-view .column-header .text {
     -fx-fill: darkblue;
-    -fx-font-size: 14;
+    -fx-font-size: 12px;
     -fx-effect: dropshadow(three-pass-box, white, 10, 0, 0, 0);
 }
 
@@ -137,30 +139,6 @@
     -fx-background-color: linear-gradient(to right, seagreen, cornflowerblue);
 }
 
-
-
-
-
-
-/*.mfx-toggle-button {*/
-/*    -fx-cursor: hand;*/
-/*    -fx-background-color: transparent;*/
-/*    -fx-effect: dropshadow(three-pass-box, mediumturquoise, 10, 0, 0, 0);*/
-/*}*/
-
-/*.mfx-toggle-button .line {*/
-/*    -fx-stroke: silver;*/
-/*    -fx-background-radius: 2px;*/
-/*}*/
-/*.mfx-toggle-button .circle {*/
-/*    -fx-fill: turquoise;*/
-/*}*/
-
-/*.mfx-toggle-button .label{*/
-/*    -fx-graphic-text-gap: 2px;*/
-/*    -fx-font-size: 10px;*/
-/*}*/
-
 .toggle-switch {
     -fx-cursor: hand;
 }
@@ -175,7 +153,6 @@
 
 .toggle-switch:selected .label{
     -fx-text-fill: #D2042D;
-    /*-fx-label-padding: 0 8 0 0;*/
 }
 
 .toggle-switch .thumb-area {

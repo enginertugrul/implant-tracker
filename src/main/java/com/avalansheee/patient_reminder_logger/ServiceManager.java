@@ -1,7 +1,7 @@
 package com.avalansheee.patient_reminder_logger;
 
 import com.avalansheee.patient_reminder_logger.controller.InteractiveController;
-import com.avalansheee.patient_reminder_logger.controller.AppointmentEditController;
+import com.avalansheee.patient_reminder_logger.controller.AlterationController;
 
 public class ServiceManager {
 
@@ -25,9 +25,9 @@ public class ServiceManager {
         }
 
 
-        if (controller instanceof AppointmentEditController) {
+        if (controller instanceof AlterationController) {
             Appointment appointment = appointmentService.getAppointment();
-            ((AppointmentEditController) controller).passApptToUpdate(appointment);
+            ((AlterationController) controller).passApptToUpdate(appointment);
         }
 
     }
