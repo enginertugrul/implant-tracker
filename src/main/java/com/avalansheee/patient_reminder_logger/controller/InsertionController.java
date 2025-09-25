@@ -51,6 +51,8 @@ public class InsertionController extends InteractiveController implements Appoin
     private IAppointmentService appointmentService;
     private IPatientService patientService;
     private Patient selectedPatient;
+    private boolean searchMode = true;
+    private final int patientListEntriesPerPage = 4;
 
     @Override
     public void setAppointmentService(IAppointmentService appointmentService) {
@@ -97,12 +99,15 @@ public class InsertionController extends InteractiveController implements Appoin
     private final ObservableList<String> brandOptions = FXCollections.observableArrayList("Brand1");
     private final String brandsFilePath = "src/main/resources/implant-brands.txt";
 
-    @FXML private MFXTextField searchField;
+    @FXML private TextField searchField;
     @FXML private MFXListView<PatientViewDTO> patientListView;
     @FXML private MFXRadioButton patientToggle;
     @FXML private MFXButton resetPatientChoiceButton;
     @FXML private MFXButton clearAppointmentFieldsButton;
 
+    @FXML private Pagination patientPagination;
+    @FXML private MFXRectangleToggleNode searchModeToggle;
+    @FXML private MFXButton searchButton;
 
 
     @FXML
@@ -114,8 +119,9 @@ public class InsertionController extends InteractiveController implements Appoin
         super.toTaskBar = toTaskBar;
         setupWindowControls();
 
-
-
+        patientPagination.setMaxPageIndicatorCount(patientListEntriesPerPage);
+        patientPagination.currentPageIndexProperty().addListener((observable, oldValue, newValue) ->
+                updatePatientList(newValue.intValue() + 1, searchField.getText()));
 
         addTextFieldListeners(patientNameField);
         addTextFieldListeners(descriptionField);
@@ -124,7 +130,6 @@ public class InsertionController extends InteractiveController implements Appoin
         addCBoxListeners(doctorChoiceBox);
         addCBoxListeners(implantBrandChoiceBox);
         addTextFieldListeners(recordDatePicker.getEditor());
-        addTextFieldListeners(searchField);
 
 
         updateCheckBoxStyle();
@@ -281,6 +286,86 @@ public class InsertionController extends InteractiveController implements Appoin
     }
 
 
+    private void setupPatientPagination(String search) {
+        long searchResultCount = 0L;
+
+        try {
+            searchResultCount = patientService.getSearchResultCountForPagination(search, searchMode);
+        }catch (ServiceException se){
+            Alert errorAlert = Alert.Templates.processFailed("Aranan Hasta Sayımı",se.getMessage());
+            popUpAlert(errorAlert);
+        }
+
+        int pageIndex = 0;
+        if (searchResultCount > 0) {
+            patientPagination.setPageCount((int) Math.ceil((double) searchResultCount / patientListEntriesPerPage));
+            patientPagination.setCurrentPageIndex(pageIndex);
+            updatePatientList(1, search);
+        } else {
+            updatePatientList(-1,search);
+        }
+
+    }
+
+    private void updatePatientList(int pageIndex, String search) {
+        if (pageIndex > 0) {
+            try {
+                List<PatientViewDTO> patientViewDTOS = patientService.search(pageIndex, patientListEntriesPerPage, search, searchMode);
+                patientListView.setItems(FXCollections.observableList(patientViewDTOS));
+                patientPagination.setDisable(false);
+            } catch (ServiceException se) {
+                Alert errorAlert = Alert.Templates.processFailed("Hasta Arama",se.getMessage());
+                popUpAlert(errorAlert);
+            }
+        } else {
+            patientListView.setItems(FXCollections.observableArrayList());
+            patientPagination.setDisable(true);
+        }
+    }
+
+    @FXML
+    private void handleSearch() {
+        String search = searchField.getText();
+        if(search.length() >= 3) {
+            setupPatientPagination(search);
+        }
+    }
+
+
+
+    private void setupSearchBar() {
+        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+            searchButton.setDisable(newValue.length() < 3);
+            patientPagination.setDisable(true);
+            patientListView.setItems(FXCollections.observableArrayList()); // clear the patientsList
+        });
+    }
+
+    @FXML
+    private void handleSearchModeToggle() {
+        this.searchMode = !searchMode;
+        String styleString = searchMode ? "-fx-background-color: #00A36C;" :  "-fx-background-color: #5F8575;";
+        searchModeToggle.setStyle(styleString);
+        if (searchMode) {
+            searchModeToggle.setText("İsim");
+            searchField.setPromptText("İsme göre ara ...");
+            searchField.setTextFormatter(null);
+
+        } else {
+            searchModeToggle.setText("TCKN");
+            searchField.setPromptText("TC numarasına göre ara ...");
+            searchField.setTextFormatter(new TextFormatter<String>(change -> {
+                String newText = change.getControlNewText();
+                if (newText.matches("\\d*")) {
+                    return change;
+                }
+                return null;
+            }));
+        }
+        searchField.clear();
+    }
+
+
 
     private void handlePatientSelection(PatientViewDTO selectedPatientDTO) {
         if (selectedPatientDTO != null) {
@@ -288,7 +373,12 @@ public class InsertionController extends InteractiveController implements Appoin
             citizenNumberField.setText(selectedPatientDTO.getCitizenNumber().toString());
             phoneNumberField.setText(selectedPatientDTO.getPhoneNumber().toString());
             setAdditionPhaseThree();
-            this.selectedPatient = patientService.getPatientById(selectedPatientDTO.getId());
+            try {
+                this.selectedPatient = patientService.getPatientById(selectedPatientDTO.getId());
+            }catch (ServiceException se){
+                Alert errorAlert = Alert.Templates.processFailed("Hasta Seçim",se.getMessage());
+                popUpAlert(errorAlert);
+            }
 
         }
     }
@@ -301,113 +391,11 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
 
-    private void setupSearchBar() {
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue.isEmpty()) {
-                patientListView.setItems(FXCollections.observableArrayList()); // clear the patientsList
-                return;
-            }
-            try {
-                List<PatientViewDTO> matchedPatients = patientService.searchPatients(newValue);
-                patientListView.setItems(FXCollections.observableArrayList(matchedPatients));
-            } catch (NullPointerException npe) {
-                // Do nothing, just to avoid error when no results data is null
-            }
-
-        });
-    }
 
 
 
 
-    @FXML
-    public void handleConfigureDoctors(ActionEvent event) {
-        Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Doktor Yapılandır");
 
-        VBox dialogContent = new VBox(10);
-        dialogContent.setPrefWidth(300);
-
-        TextField newDoctorField = new TextField();
-        newDoctorField.setPromptText("Doktor Adı Giriniz ...");
-
-        ListView<String> doctorListView = new ListView<>(doctorOptions);
-        doctorListView.setPrefHeight(150);
-
-        Button addDoctorButton = new Button("Doktor Ekle");
-        addDoctorButton.setOnAction(e -> {
-            String newDoctor = newDoctorField.getText().trim();
-            if (!newDoctor.isEmpty() && !doctorOptions.contains(newDoctor)) {
-                doctorOptions.add(newDoctor);
-                saveDoctorOptions();
-                newDoctorField.clear();
-            } else {
-                Alert alert = Alert.Templates.processFailed("Doktor Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
-                popUpAlert(alert);
-            }
-        });
-
-        Button removeDoctorButton = new Button("Seçili Doktoru Kaldır");
-        removeDoctorButton.setOnAction(e -> {
-            String selectedDoctor = doctorListView.getSelectionModel().getSelectedItem();
-            if (selectedDoctor != null) {
-                doctorOptions.remove(selectedDoctor);
-                saveDoctorOptions();
-            }
-        });
-
-        dialogContent.getChildren().addAll(newDoctorField, addDoctorButton, doctorListView, removeDoctorButton);
-
-        dialog.getDialogPane().setContent(dialogContent);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-
-        dialog.showAndWait();
-    }
-
-    @FXML
-    public void handleConfigureBrands(ActionEvent event) {
-        Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Markaları Yapılandır");
-
-        VBox dialogContent = new VBox(10);
-        dialogContent.setPrefWidth(300);
-
-        TextField newBrandField = new TextField();
-        newBrandField.setPromptText("Marka adı giriniz ...");
-
-        ListView<String> brandListView = new ListView<>(brandOptions);
-        brandListView.setPrefHeight(150);
-
-        Button addBrandButton = new Button("Marka Ekle");
-        addBrandButton.setOnAction(e -> {
-            String newBrand = newBrandField.getText().trim();
-            if (!newBrand.isEmpty() && !brandOptions.contains(newBrand)) {
-                brandOptions.add(newBrand);
-                saveBrandOptions();
-                newBrandField.clear();
-            } else {
-                Alert alert = Alert.Templates.processFailed("Marka Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
-                popUpAlert(alert);
-
-            }
-        });
-
-        Button removeBrandButton = new Button("Seçili Markayı Kaldır");
-        removeBrandButton.setOnAction(e -> {
-            String selectedBrand = brandListView.getSelectionModel().getSelectedItem();
-            if (selectedBrand != null) {
-                brandOptions.remove(selectedBrand);
-                saveBrandOptions();
-            }
-        });
-
-        dialogContent.getChildren().addAll(newBrandField, addBrandButton, brandListView, removeBrandButton);
-
-        dialog.getDialogPane().setContent(dialogContent);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-
-        dialog.showAndWait();
-    }
 
     @FXML
     public void handleAddPatient() {
@@ -491,75 +479,7 @@ public class InsertionController extends InteractiveController implements Appoin
     }
 
 
-    private void manageDoctorOptions(boolean save) {
-        try {
-            String filePath = getExternalFilePath(doctorsFilePath);
-            Files.createDirectories(Paths.get(filePath).getParent());
 
-            if (save) {
-                Files.write(Paths.get(filePath), doctorOptions);
-            } else {
-                List<String> lines;
-                if (Files.exists(Paths.get(filePath))) {
-                    lines = Files.readAllLines(Paths.get(filePath));
-                } else {
-                    try (InputStream inputStream = getClass().getResourceAsStream("/doctors.txt");
-                         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
-                        lines = reader.lines().collect(Collectors.toList());
-                    }
-                }
-                doctorOptions.setAll(lines);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void saveDoctorOptions() {
-        manageDoctorOptions(true);
-    }
-
-    private void loadDoctorOptions() {
-        manageDoctorOptions(false);
-    }
-
-
-    private void manageBrandOptions(boolean save) {
-        try {
-            String filePath = getExternalFilePath(brandsFilePath);
-            Files.createDirectories(Paths.get(filePath).getParent());
-
-            if (save) {
-                Files.write(Paths.get(filePath), brandOptions);
-            } else {
-                List<String> lines;
-                if (Files.exists(Paths.get(filePath))) {
-                    lines = Files.readAllLines(Paths.get(filePath));
-                } else {
-                    try (InputStream inputStream = getClass().getResourceAsStream("/implant-brands.txt");
-                         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
-                        lines = reader.lines().collect(Collectors.toList());
-                    }
-                }
-                brandOptions.setAll(lines);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void saveBrandOptions() {
-        manageBrandOptions(true);
-    }
-
-    private void loadBrandOptions() {
-        manageBrandOptions(false);
-    }
-
-
-    private String getExternalFilePath(String relativePath) {
-        return Paths.get(System.getProperty("user.home"), "prl_app", relativePath).toString();
-    }
 
 
     private void updateCheckBoxStyle() {
@@ -747,6 +667,169 @@ public class InsertionController extends InteractiveController implements Appoin
         Stage currentStage = (Stage) headerBar.getScene().getWindow();
         switchScene(currentStage,ViewFile.HOME_PAGE);
 
+    }
+
+
+
+
+
+
+    @FXML
+    public void handleConfigureDoctors(ActionEvent event) {
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Doktor Yapılandır");
+
+        VBox dialogContent = new VBox(10);
+        dialogContent.setPrefWidth(300);
+
+        TextField newDoctorField = new TextField();
+        newDoctorField.setPromptText("Doktor Adı Giriniz ...");
+
+        ListView<String> doctorListView = new ListView<>(doctorOptions);
+        doctorListView.setPrefHeight(150);
+
+        Button addDoctorButton = new Button("Doktor Ekle");
+        addDoctorButton.setOnAction(e -> {
+            String newDoctor = newDoctorField.getText().trim();
+            if (!newDoctor.isEmpty() && !doctorOptions.contains(newDoctor)) {
+                doctorOptions.add(newDoctor);
+                saveDoctorOptions();
+                newDoctorField.clear();
+            } else {
+                Alert alert = Alert.Templates.processFailed("Doktor Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
+                popUpAlert(alert);
+            }
+        });
+
+        Button removeDoctorButton = new Button("Seçili Doktoru Kaldır");
+        removeDoctorButton.setOnAction(e -> {
+            String selectedDoctor = doctorListView.getSelectionModel().getSelectedItem();
+            if (selectedDoctor != null) {
+                doctorOptions.remove(selectedDoctor);
+                saveDoctorOptions();
+            }
+        });
+
+        dialogContent.getChildren().addAll(newDoctorField, addDoctorButton, doctorListView, removeDoctorButton);
+
+        dialog.getDialogPane().setContent(dialogContent);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+
+        dialog.showAndWait();
+    }
+
+    @FXML
+    public void handleConfigureBrands(ActionEvent event) {
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Markaları Yapılandır");
+
+        VBox dialogContent = new VBox(10);
+        dialogContent.setPrefWidth(300);
+
+        TextField newBrandField = new TextField();
+        newBrandField.setPromptText("Marka adı giriniz ...");
+
+        ListView<String> brandListView = new ListView<>(brandOptions);
+        brandListView.setPrefHeight(150);
+
+        Button addBrandButton = new Button("Marka Ekle");
+        addBrandButton.setOnAction(e -> {
+            String newBrand = newBrandField.getText().trim();
+            if (!newBrand.isEmpty() && !brandOptions.contains(newBrand)) {
+                brandOptions.add(newBrand);
+                saveBrandOptions();
+                newBrandField.clear();
+            } else {
+                Alert alert = Alert.Templates.processFailed("Marka Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
+                popUpAlert(alert);
+
+            }
+        });
+
+        Button removeBrandButton = new Button("Seçili Markayı Kaldır");
+        removeBrandButton.setOnAction(e -> {
+            String selectedBrand = brandListView.getSelectionModel().getSelectedItem();
+            if (selectedBrand != null) {
+                brandOptions.remove(selectedBrand);
+                saveBrandOptions();
+            }
+        });
+
+        dialogContent.getChildren().addAll(newBrandField, addBrandButton, brandListView, removeBrandButton);
+
+        dialog.getDialogPane().setContent(dialogContent);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+
+        dialog.showAndWait();
+    }
+    private void manageDoctorOptions(boolean save) {
+        try {
+            String filePath = getExternalFilePath(doctorsFilePath);
+            Files.createDirectories(Paths.get(filePath).getParent());
+
+            if (save) {
+                Files.write(Paths.get(filePath), doctorOptions);
+            } else {
+                List<String> lines;
+                if (Files.exists(Paths.get(filePath))) {
+                    lines = Files.readAllLines(Paths.get(filePath));
+                } else {
+                    try (InputStream inputStream = getClass().getResourceAsStream("/doctors.txt");
+                         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+                        lines = reader.lines().collect(Collectors.toList());
+                    }
+                }
+                doctorOptions.setAll(lines);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void saveDoctorOptions() {
+        manageDoctorOptions(true);
+    }
+
+    private void loadDoctorOptions() {
+        manageDoctorOptions(false);
+    }
+
+
+    private void manageBrandOptions(boolean save) {
+        try {
+            String filePath = getExternalFilePath(brandsFilePath);
+            Files.createDirectories(Paths.get(filePath).getParent());
+
+            if (save) {
+                Files.write(Paths.get(filePath), brandOptions);
+            } else {
+                List<String> lines;
+                if (Files.exists(Paths.get(filePath))) {
+                    lines = Files.readAllLines(Paths.get(filePath));
+                } else {
+                    try (InputStream inputStream = getClass().getResourceAsStream("/implant-brands.txt");
+                         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+                        lines = reader.lines().collect(Collectors.toList());
+                    }
+                }
+                brandOptions.setAll(lines);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void saveBrandOptions() {
+        manageBrandOptions(true);
+    }
+
+    private void loadBrandOptions() {
+        manageBrandOptions(false);
+    }
+
+
+    private String getExternalFilePath(String relativePath) {
+        return Paths.get(System.getProperty("user.home"), "prl_app", relativePath).toString();
     }
 
 

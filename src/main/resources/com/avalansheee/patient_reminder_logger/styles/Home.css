@@ -15,7 +15,7 @@
     -fx-opacity: 0.5;
 }
 
-.mfx-text-field {
+.text-field {
     -fx-text-fill: midnightblue;
     -fx-effect: dropshadow(three-pass-box, lightskyblue, 10, 0, 0, 0);
     -fx-focus-color: transparent;
@@ -278,6 +278,31 @@
     -fx-font-size: 12px;
 }
 
+#searchModeToggle{
+    -fx-background-color: #6495ED;
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-effect: dropshadow(three-pass-box, #89CFF0, 10, 0.1, 0, 0);
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+#searchModeToggle .text-field {
+    -fx-text-fill: #ced4da;
+    -fx-pref-width: 20px;
+}
+
+
+#searchModeToggle:hover .text-field {
+    -fx-text-fill: white;
+}
+
+
+#searchModeToggle:hover .mfx-text-field {
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-opacity: 0.3;
+}
 
 
 

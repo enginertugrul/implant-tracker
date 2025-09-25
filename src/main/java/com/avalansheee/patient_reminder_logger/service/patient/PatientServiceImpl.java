@@ -71,7 +71,7 @@ public class PatientServiceImpl implements IPatientService {
             tx.commit();
         }catch(Exception e){
             JPAUtil.rollBackTransaction(tx);
-            throw new ServiceException("Hasta  silinirken");
+            throw new ServiceException("Hasta silinirken");
         }
 
     }
@@ -108,26 +108,39 @@ public class PatientServiceImpl implements IPatientService {
         try(EntityManager em = emf.createEntityManager()) {
             return patientRepository.count(em);
         }catch (Exception e){
-            throw new ServiceException("Hasta sayısı alınırken");
+            throw new ServiceException("Hasta sayısı yüklenirken");
         }
     }
 
 
     @Override
-    public List<PatientViewDTO> searchPatients(String search) {
-        if (search.length() < 3) { // Prevent searches with less than 3 characters to avoid performance overload
-            return null;
-        }
-        try (EntityManager em = emf.createEntityManager()) {
-            List<Patient> patients = patientRepository.findBySearch(search, em);
-            return patients.stream().map(patient ->
+    public List<PatientViewDTO> search(int pageIndex, int pageSize, String search, boolean searchMode) {
+        String searchedField = searchMode ? "fullName" : "citizenNumber";
+        try(EntityManager em = emf.createEntityManager()) {
+            return patientRepository.findByFieldPaginated(pageIndex,pageSize,search,searchedField,em).stream().map(patient ->
                     new PatientViewDTO(patient.getId(),
                             patient.getFullName(),
                             patient.getCitizenNumber(),
                             patient.getPhoneNumber())).toList();
-        } catch (Exception e) {
-            throw new ServiceException("Hasta arama işlemi sırasında");
+        }catch(Exception e){
+            throw new ServiceException("Hasta arama sonuçları yüklenirken");
         }
+
+    }
+
+    @Override
+    public long getSearchResultCountForPagination(String search, boolean searchMode) {
+
+        if(search.length() < 3) {
+            return 0;
+        }
+        try (EntityManager em = emf.createEntityManager()) {
+            String searchedField = searchMode ? "fullName" : "citizenNumber";
+            return patientRepository.countSearchResults(search, searchedField, em);
+        } catch (Exception e) {
+            throw new ServiceException("Hasta arama sonuçları sayılırken");
+        }
+
     }
 
     @Override
@@ -135,7 +148,7 @@ public class PatientServiceImpl implements IPatientService {
         try (EntityManager em = emf.createEntityManager()) {
             return patientRepository.findById(id, em);
         } catch (Exception e) {
-            throw new ServiceException("Hasta bilgisi alınırken");
+            throw new ServiceException("Hasta bilgisi yüklenirken");
         }
     }
 

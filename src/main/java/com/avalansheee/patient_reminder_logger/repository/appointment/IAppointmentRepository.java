@@ -16,9 +16,9 @@ public interface IAppointmentRepository {
     Long count(Boolean status , EntityManager em);
     void update(Appointment updatedAppointment, EntityManager em);
     List<Appointment> getAppointmentsForDate(LocalDate date , EntityManager em);
-    List<Appointment> getAppointmentsForPatient(int patientId, EntityManager em);
+    List<Appointment> getAppointmentsForPatient(int patientId, boolean status, EntityManager em);
     List<LocalDate> getRegisteredDaysOfTheMonth(LocalDate firstDay,LocalDate lastDay, EntityManager em);
-    List<Appointment> getNotifiedAppointments(EntityManager em);
+    List<Appointment> getNotifiedAppointments(int pageIndex, int pageSize, EntityManager em);
     List<Appointment> getDailyAppointments(LocalDate targetDate, EntityManager em);
     Long isOverlapped(LocalDate scheduledDate, String doctorName, EntityManager em);
 

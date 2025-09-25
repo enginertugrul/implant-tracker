@@ -12,6 +12,7 @@ public interface IPatientService {
     void deletePatient(int id);
     void updatePatient(PatientFormDTO updatedPatient);
     Long getNumberOfPatients();
-    List<PatientViewDTO> searchPatients(String search);
     Patient getPatientById(int id);
+    long getSearchResultCountForPagination(String search, boolean searchMode);
+    List<PatientViewDTO> search(int pageIndex, int pageSize, String search, boolean searchMode);
 }

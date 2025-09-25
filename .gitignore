@@ -14,6 +14,7 @@ target/
 .idea/copilot.data.migration.ask.xml
 .idea/copilot.data.migration.ask2agent.xml
 .idea/material_theme_project_new.xml
+.idea/copilot.data.migration.edit.xml
 *.iws
 *.iml
 *.ipr
@@ -43,3 +44,8 @@ build/
 ### Mac OS ###
 .DS_Store
 /src/main/resources/config.properties
+
+
+/src/main/resources/com/avalansheee/patient_reminder_logger/view/Demo.fxml
+/src/main/java/com/avalansheee/patient_reminder_logger/controller/DemoController.java
+/src/main/java/com/avalansheee/patient_reminder_logger/model/dto/admin/DemoDTO.java

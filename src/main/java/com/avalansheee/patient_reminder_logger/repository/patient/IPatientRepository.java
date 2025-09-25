@@ -11,9 +11,11 @@ public interface IPatientRepository {
     void delete(int id, EntityManager em);
     void update(Patient updatedPatient, EntityManager em);
     Long count(EntityManager em);
-    List<Patient> findBySearch(String search, EntityManager em);
     Patient findByCitizenNumber(Long citizenNumber, EntityManager em);
     Patient findById(int id, EntityManager em);
+    long countSearchResults(String search,String searchedField ,EntityManager em);
+
+    List<Patient> findByFieldPaginated(int pageIndex, int pageSize, String search, String searchedField, EntityManager em);
 
 
 }

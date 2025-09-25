@@ -17,10 +17,10 @@ public interface IAppointmentService {
     void updateAppointment(Appointment updatedAppointment);
     Long getNumberOfAppointments(Boolean status);
     List<AppointmentViewDTO> getAppointmentsForChosenDate(LocalDate chosenDate);
-    List<AppointmentViewDTO> getAppointmentsForPatient(int id);
+    List<AppointmentViewDTO> getAppointmentsForPatient(int id,boolean status);
     HashSet<Integer> getRegisteredDaysOfTheMonthAsInteger(YearMonth yearMonth);
 
-    List<Appointment> getNotifiedAppointments();
+    List<AppointmentViewDTO> getNotifiedAppointments(int pageIndex, int pageSize);
 
     DailyCheckedAppointmentDTO getDailyAppointments();
 

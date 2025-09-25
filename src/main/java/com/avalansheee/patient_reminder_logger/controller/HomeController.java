@@ -14,7 +14,7 @@ import com.avalansheee.patient_reminder_logger.di.aware.AppointmentServiceAware;
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.utils.DateUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
-import io.github.palexdev.materialfx.controls.MFXTextField;
+import io.github.palexdev.materialfx.controls.MFXRectangleToggleNode;
 import io.github.palexdev.materialfx.effects.DepthLevel;
 import io.github.palexdev.mfxresources.fonts.MFXFontIcon;
 import javafx.beans.property.SimpleStringProperty;
@@ -75,7 +75,7 @@ public class HomeController extends InteractiveController implements Appointment
     @FXML private TableColumn<List<String>, String> saturdayColumn;
     @FXML private Label monthLabel;
 
-    @FXML private MFXTextField searchField;
+    @FXML private TextField searchField;
 
     private LocalDate selectedDate = LocalDate.now();
     private YearMonth displayedMonth = YearMonth.from(selectedDate);
@@ -104,6 +104,13 @@ public class HomeController extends InteractiveController implements Appointment
     @FXML private Label appointmentCountLabel;
     @FXML private Label patientCountLabel;
 
+    private boolean searchMode = true;
+    @FXML private MFXButton searchButton;
+    @FXML private MFXRectangleToggleNode searchModeToggle;
+    @FXML private Pagination patientPagination;
+    private final int patientTableEntriesPerPage = 4;
+
+
     @FXML private MFXButton minimizeButton;
     @FXML private MFXButton maximizeButton;
     @FXML private MFXButton closeButton;
@@ -119,6 +126,10 @@ public class HomeController extends InteractiveController implements Appointment
         super.maximizeButton = maximizeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
+        patientPagination.setMaxPageIndicatorCount(patientTableEntriesPerPage);
+
+        patientPagination.currentPageIndexProperty().addListener((observable, oldValue, newValue) ->
+                updatePatientTable(newValue.intValue() + 1, searchField.getText()));
 
     }
 
@@ -248,7 +259,7 @@ public class HomeController extends InteractiveController implements Appointment
                         setStyle(getCellStyle(isRegistered, isSelected));
 
                         setOnMouseClicked(event -> {
-                            patientTable.getSelectionModel().clearSelection();
+                            searchField.clear();
                             alarmedTable.getSelectionModel().clearSelection();
                             upcomingAppointmentsTable.getSelectionModel().clearSelection();
                             handleDayCellClick(cellDate);
@@ -311,11 +322,6 @@ public class HomeController extends InteractiveController implements Appointment
 
 
 
-
-
-
-
-
     private void setupAppointmentTable() {
 
         fullNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
@@ -354,7 +360,7 @@ public class HomeController extends InteractiveController implements Appointment
                     setText(null);
                     getStyleClass().remove("appointment-table-loaded-by-column");
                 } else {
-                    if (!HomeController.this.highlightRecordDateColumn) {
+                    if (!HomeController.this.highlightRecordDateColumn) {  // if not highlight by recordDate, highlight by patient related columns
                         getStyleClass().add("appointment-table-loaded-by-column");
                     }
                     setText(item.toString());
@@ -427,7 +433,7 @@ public class HomeController extends InteractiveController implements Appointment
                 return;
             }
 
-            patientTable.getSelectionModel().clearSelection();
+            searchField.clear();
             alarmedTable.getSelectionModel().clearSelection();
         });
 
@@ -534,19 +540,86 @@ public class HomeController extends InteractiveController implements Appointment
         });
     }
 
-    private void loadPatientTable(List<PatientViewDTO> matchedPatients) {
 
-        if(matchedPatients == null || matchedPatients.isEmpty()) {
-            patientTable.setItems(null);
+
+    @FXML
+    private void handleSearchModeToggle() {
+        this.searchMode = !searchMode;
+        String styleString = searchMode ? "-fx-background-color: #6495ED;" :  "-fx-background-color: #5D3FD3;";
+        searchModeToggle.setStyle(styleString);
+        if (searchMode) {
+            searchModeToggle.setText("İsim");
+            searchField.setPromptText("Hasta ismine göre ara ...");
+            searchField.setTextFormatter(null);
+        } else {
+            searchModeToggle.setText("TCKN");
+            searchField.setPromptText("Hasta TC numarasına göre ara ...");
+            searchField.setTextFormatter(new TextFormatter<String>(change -> {
+                String newText = change.getControlNewText();
+                if (newText.matches("\\d*")) {
+                    return change;
+                }
+                return null;
+            }));
         }
+        searchField.clear();
+    }
+
+    @FXML
+    private void handleSearch() {
+        String search = searchField.getText();
+        if(search.length() >= 3) {
+            setupPatientPagination(search);
+        }
+    }
+
+    private void setupPatientPagination(String search) {
+
+        long searchResultCount = 0L;
         try {
-            patientTable.setItems(FXCollections.observableArrayList(matchedPatients));
-        } catch (NullPointerException npe) {
-            // Do nothing, just to avoid error when no results data is null
+            searchResultCount = patientService.getSearchResultCountForPagination(search, searchMode);
+        } catch (ServiceException se) {
+            Alert errorAlert = Alert.Templates.processFailed("Aranan Hasta Sayımı",se.getMessage());
+            popUpAlert(errorAlert);
         }
-
+        int pageIndex = 0;
+        if (searchResultCount > 0) {
+            patientPagination.setPageCount((int) Math.ceil((double) searchResultCount / patientTableEntriesPerPage));
+            patientPagination.setCurrentPageIndex(pageIndex);
+            updatePatientTable(pageIndex+1, search);
+        } else {
+            updatePatientTable(-1,search);
+        }
 
     }
+
+
+    private void updatePatientTable(int pageIndex,String search) {
+        if (pageIndex > 0) {
+            try {
+                List<PatientViewDTO> patientViewDTOS = patientService.search(pageIndex, patientTableEntriesPerPage, search, searchMode);
+                patientTable.setItems(FXCollections.observableList(patientViewDTOS));
+                patientPagination.setDisable(false);
+            } catch (ServiceException se) {
+                Alert errorAlert = Alert.Templates.processFailed("Hasta Arama",se.getMessage());
+                popUpAlert(errorAlert);
+            }
+
+        } else {
+            patientTable.setItems(FXCollections.observableArrayList());
+            patientPagination.setDisable(true);
+        }
+    }
+
+    private void setupSearchBar() {
+        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+            searchButton.setDisable(newValue.length() < 3);
+            patientPagination.setDisable(true);
+            patientTable.setItems(FXCollections.observableArrayList()); // clearing the patient table
+        });
+    }
+
+
 
     private void setupAlarmedTable() {
 
@@ -614,7 +687,7 @@ public class HomeController extends InteractiveController implements Appointment
             AlarmedAppointmentDTO selectedDTO = alarmedTable.getSelectionModel().getSelectedItem();
             if(selectedDTO != null) {
                 handleDayCellClick(selectedDTO.getRecordDate());
-                patientTable.getSelectionModel().clearSelection();
+                searchField.clear();
                 upcomingAppointmentsTable.getSelectionModel().clearSelection();
             }
 
@@ -660,25 +733,6 @@ public class HomeController extends InteractiveController implements Appointment
             popUpAlert(warnAlert);
         }
     }
-
-
-    private void setupSearchBar() {
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-
-            try {
-                List<PatientViewDTO> matchedPatients = patientService.searchPatients(newValue);
-                loadPatientTable(matchedPatients);
-
-
-            } catch (ServiceException se) {
-                Alert errorAlert = Alert.Templates.processFailed("Arama", se.getMessage());
-                popUpAlert(errorAlert);
-            }
-
-
-        });
-    }
-
 
 
 
@@ -782,7 +836,7 @@ public class HomeController extends InteractiveController implements Appointment
 
 
         try {
-            List<AppointmentViewDTO> appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getId());
+            List<AppointmentViewDTO> appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getId(),false);
             appointmentTable.setItems(FXCollections.observableArrayList(appointmentsForPatient));
             this.highlightRecordDateColumn = false;
 

@@ -46,7 +46,7 @@ public class Appointment {
         this.doctorName = validateDoctorName(doctorName);
         this.implantBrand = validateImplantBrand(implantBrand);
         this.status = status;
-        this.scheduledDate = calculateScheduledDate(daysAfter);
+        this.scheduledDate = validateScheduledDate(daysAfter);
         this.patient = patient;
     }
 
@@ -91,14 +91,19 @@ public class Appointment {
     }
 
 
-    private LocalDate calculateScheduledDate(String daysAfter) {
+    private LocalDate validateScheduledDate(String daysAfter) {
         int daysAfterInt;
         try {
             daysAfterInt = Integer.parseInt(daysAfter);
         }catch (NumberFormatException e) {
             throw new IllegalArgumentException("Alarm süresi için girilen gün, yanlış formatta.");
         }
-        return this.recordDate.plusDays(daysAfterInt);
+        LocalDate scheduledDate = this.recordDate.plusDays(daysAfterInt);
+        if(scheduledDate.isAfter(LocalDate.now()) && this.status == true) {
+            throw new IllegalArgumentException("Planlanan tarihi henüz gelmeyen randevu için 'Randevu Bilgisi Verildi' işaretlenemez! ");
+        }
+
+        return scheduledDate;
     }
 
     public void modifyScheduledDate(int days) {

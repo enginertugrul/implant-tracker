@@ -45,19 +45,36 @@ public class PatientRepositoryImpl implements IPatientRepository {
 
 
     @Override
-    public List<Patient> findBySearch(String search , EntityManager em) {
-
+    public List<Patient> findByFieldPaginated(int pageIndex, int pageSize , String search, String searchedField, EntityManager em) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Patient> criteriaQuery = cb.createQuery(Patient.class);
         Root<Patient> patientRoot = criteriaQuery.from(Patient.class);
 
-        Predicate namePredicate = cb.like(patientRoot.get("fullName"), search+"%");
-        Predicate citizenNumberPredicate = cb.like(cb.toString(patientRoot.get("citizenNumber")), search + "%");
-        Predicate finalPredicate = cb.or(namePredicate, citizenNumberPredicate);
+        Predicate predicate = cb.like(cb.toString(patientRoot.get(searchedField)),search + "%");
+        criteriaQuery.select(patientRoot).where(predicate).orderBy(cb.asc(patientRoot.get("id")));
+        TypedQuery<Patient> typedQuery = em.createQuery(criteriaQuery);
+        typedQuery.setFirstResult((pageIndex-1) * pageSize);
+        typedQuery.setMaxResults(pageSize);
+        return typedQuery.getResultList();
+    }
 
-        criteriaQuery.select(patientRoot).where(finalPredicate);
 
-        return em.createQuery(criteriaQuery).getResultList();
+
+
+
+
+    @Override
+    public long countSearchResults(String search,String searchedField, EntityManager em) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<Long> criteriaQuery = cb.createQuery(Long.class);
+        Root<Patient> patientRoot = criteriaQuery.from(Patient.class);
+
+        Predicate predicate = cb.like(cb.toString(patientRoot.get(searchedField)), search+"%");
+
+        criteriaQuery.select(cb.count(patientRoot)).where(predicate);
+
+        return em.createQuery(criteriaQuery).getSingleResult();
+
     }
 
     @Override

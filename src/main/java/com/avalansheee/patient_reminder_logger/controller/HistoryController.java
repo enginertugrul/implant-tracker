@@ -3,64 +3,79 @@ package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.*;
 import com.avalansheee.patient_reminder_logger.Alert;
+import com.avalansheee.patient_reminder_logger.di.aware.AppointmentServiceAware;
+import com.avalansheee.patient_reminder_logger.di.aware.PatientServiceAware;
+import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
+import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
+import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
+import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
+import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
+import com.avalansheee.patient_reminder_logger.utils.DateUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
+import io.github.palexdev.materialfx.controls.MFXRectangleToggleNode;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class HistoryController extends InteractiveController implements AppointmentServiceAware {
+public class HistoryController extends InteractiveController implements AppointmentServiceAware, PatientServiceAware {
 
-    private AppointmentService appointmentService;
+    private IAppointmentService appointmentService;
+    private IPatientService patientService;
+    private long notifiedAppointmentCount;
+    private final int historyTableEntriesPerPage = 10;
 
+    private final int patientTableEntriesPerPage = 4;
+    private boolean searchMode = true;
+
+    private boolean highlightPatientColumns = false;
 
     @Override
-    public void setApptService(AppointmentService appointmentService) {
+    public void setAppointmentService(IAppointmentService appointmentService) {
         this.appointmentService = appointmentService;
-        initializeWithService();
+        initializeWithAppointmentService();
     }
 
-    @FXML
-    private TableView<Appointment> doneTable;
-    @FXML
-    private TableColumn<Appointment, String> patientNameColumn;
-    @FXML
-    private TableColumn<Appointment, String> apptDescriptionColumn;
-    @FXML
-    private TableColumn<Appointment, LocalDate> recordDateColumn;
-    @FXML
-    private TableColumn<Appointment, String> patientBirthDateColumn;
-    @FXML
-    private TableColumn<Appointment, Long> phoneNumberColumn;
-    @FXML
-    private TableColumn<Appointment, Long> tcNumberColumn;
-    @FXML
-    private TableColumn<Appointment, String> doctorNameColumn;
-    @FXML
-    private TableColumn<Appointment, String> implantBrandColumn;
-    @FXML
-    private TableColumn<Appointment, LocalDate> scheduledDateColumn;
+    @Override
+    public void setPatientService(IPatientService patientService) {
+        this.patientService = patientService;
+    }
+
+    @FXML private TableView<AppointmentViewDTO> historyTable;
+    @FXML private TableColumn<AppointmentViewDTO, String> fullNameColumn;
+    @FXML private TableColumn<AppointmentViewDTO, String> descriptionColumn;
+    @FXML private TableColumn<AppointmentViewDTO, LocalDate> recordDateColumn;
+    @FXML private TableColumn<AppointmentViewDTO, Long> phoneNumberColumn;
+    @FXML private TableColumn<AppointmentViewDTO, Long> citizenNumberColumn;
+    @FXML private TableColumn<AppointmentViewDTO, String> doctorNameColumn;
+    @FXML private TableColumn<AppointmentViewDTO, String> implantBrandColumn;
+    @FXML private TableColumn<AppointmentViewDTO, LocalDate> scheduledDateColumn;
 
 
-    @FXML
-    TextField searchField;
-    @FXML
-    MFXButton goBackButton;
-    @FXML
-    Label doneCount;
+    @FXML private TextField searchField;
+    @FXML private MFXButton searchButton;
+    @FXML private Label notifiedAppointmentsCountLabel;
 
 
     @FXML private MFXButton minimizeButton;
     @FXML private MFXButton maximizeButton;
     @FXML private MFXButton closeButton;
-    @FXML MFXButton toTaskBar;
+    @FXML private MFXButton toTaskBar;
     @FXML private HBox windowControls;
+
+    @FXML private TableView<PatientViewDTO> patientTable;
+    @FXML private TableColumn<PatientViewDTO, String> patientNameColumn;
+    @FXML private TableColumn<PatientViewDTO,Long> patientCitizenNumberColumn;
+
+    @FXML private Pagination patientPagination;
+    @FXML private Pagination historyPagination;
+
+    @FXML private MFXRectangleToggleNode searchModeToggle;
+    @FXML private MFXButton resetPatientSelection;
 
 
 
@@ -68,139 +83,75 @@ public class HistoryController extends InteractiveController implements Appointm
     @FXML
     public void initialize() {
 
-
-
         super.windowControls = windowControls;
         super.closeButton = closeButton;
         super.minimizeButton = minimizeButton;
         super.maximizeButton = maximizeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
+        setupPatientTable();
+        historyPagination.setMaxPageIndicatorCount(historyTableEntriesPerPage);
+        patientPagination.setMaxPageIndicatorCount(patientTableEntriesPerPage);
+        patientPagination.currentPageIndexProperty().addListener((observable, oldValue, newValue) ->
+            updatePatientTable(newValue.intValue() + 1, searchField.getText()));
+        resetPatientSelection.setDisable(true);
+
+        historyPagination.currentPageIndexProperty().addListener((obs, oldIndex, newIndex) -> {
+            int pageIndex = newIndex.intValue() + 1;
+            updateHistoryTable(pageIndex);
+        });
+
     }
 
-    public void initializeWithService() {
+    public void initializeWithAppointmentService() {
+        try {
+            this.notifiedAppointmentCount = appointmentService.getNumberOfAppointments(true);
+        }catch (ServiceException se){
+            Alert errorAlert = Alert.Templates.processFailed("Hasta Sayım",se.getMessage());
+            popUpAlert(errorAlert);
+        }
+
         setupSearchBar();
-        setupDoneTable();
-        loadDoneTable();
-        loadDoneCount();
+        setupHistoryTable();
+        setupHistoryPagination();
+        patientPagination.setDisable(true);
+
+        notifiedAppointmentsCountLabel.setText("Toplam Tamamlanan Randevu Sayısı: " + notifiedAppointmentCount);
     }
-
-
-    private void loadDoneCount() {
-
-        int count = appointmentService.countTotalAppts("doneappointments");
-        doneCount.setText("Toplam Tamamlanan Randevu Sayısı: " + count);
-
-    }
-
-
-    private void setupDoneTable() {
-
-        patientNameColumn.setCellValueFactory(new PropertyValueFactory<>("patientNameSurname"));
-        apptDescriptionColumn.setCellValueFactory(new PropertyValueFactory<>("apptDescription"));
-        recordDateColumn.setCellValueFactory(new PropertyValueFactory<>("recordDate"));
-        recordDateColumn.setCellFactory(column -> new TableCell<Appointment, LocalDate>() {
-            private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            @Override
-            protected void updateItem(LocalDate item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.format(formatter));
-            }
-        });
-        tcNumberColumn.setCellValueFactory(new PropertyValueFactory<>("tcNumber"));
-        phoneNumberColumn.setCellValueFactory(new PropertyValueFactory<>("phoneNumber"));
-        doctorNameColumn.setCellValueFactory(new PropertyValueFactory<>("doctorName"));
-        patientBirthDateColumn.setCellValueFactory(new PropertyValueFactory<>("patientBirthDate"));
-        implantBrandColumn.setCellValueFactory(new PropertyValueFactory<>("implantBrand"));
-        scheduledDateColumn.setCellValueFactory(new PropertyValueFactory<>("scheduledDate"));
-        scheduledDateColumn.setCellFactory(column -> new TableCell<Appointment, LocalDate>() {
-            private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
-            @Override
-            protected void updateItem(LocalDate item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.format(formatter));
-            }
-        });
-
-
-        doneTable.setEditable(true);
-
-    }
-
-
-    private void loadDoneTable() {
-
-        List<Appointment> doneAppointments = appointmentService.getDoneAppts();
-
-        ObservableList<Appointment> appointmentData = FXCollections.observableArrayList(doneAppointments);
-
-        doneTable.setItems(appointmentData);
-    }
-
 
     @FXML
-    private void deleteDoneAppt() {
+    private void handleReleasePatientSelection() {
+        this.notifiedAppointmentCount = appointmentService.getNumberOfAppointments(true);
+        setupHistoryPagination();
+        patientPagination.setDisable(true);
+        patientTable.getSelectionModel().clearSelection();
+        searchField.clear();
+        resetPatientSelection.setDisable(true);
+        this.highlightPatientColumns = false;
+        historyTable.refresh();
+    }
 
-        Appointment selectedAppointment = doneTable.getSelectionModel().getSelectedItem();
-
-
-        if (selectedAppointment == null) {
-            Alert alert = Alert.Templates.selectionError("silme","Randevu");
-            popUpAlert(alert);
-            return;
+    @FXML
+    private void handleSearchModeToggle() {
+        this.searchMode = !searchMode;
+        String styleString = searchMode ? "-fx-background-color: #7B3F00;" :  "-fx-background-color: #CB3434;";
+        searchModeToggle.setStyle(styleString);
+        if (searchMode) {
+            searchModeToggle.setText("İsim");
+            searchField.setPromptText("Hasta ismine göre ara ...");
+            searchField.setTextFormatter(null);
+        } else {
+            searchModeToggle.setText("TCKN");
+            searchField.setPromptText("Hasta TC numarasına göre ara ...");
+            searchField.setTextFormatter(new TextFormatter<String>(change -> {
+                String newText = change.getControlNewText();
+                if (newText.matches("\\d*")) {
+                    return change;
+                }
+                return null;
+            }));
         }
-
-
-//        Alert alert = Alert.Templates.deleteConfirmation(selectedAppointment.getPatientNameSurname());
-
-//        boolean doubleCheck = popUpAlert(alert);
-
-//        if (doubleCheck) {
-//
-//            boolean isDeleted = appointmentService.deleteAppt(selectedAppointment, "doneappointments");
-//
-//
-//            if (isDeleted) {
-//
-//                Alert alertSucceed = Alert.Templates.processSucceed("Silme", selectedAppointment.getPatientNameSurname());
-//                popUpAlert(alertSucceed);
-//
-//                initializeWithService();
-//            } else {
-//                Alert alertError = new Alert.Builder(AlertType.ERROR)
-//                  .headline("Silme İşlemi")
-//                  .header("Randevu Silinemedi")
-//                  .content("Randevu silinirken bir hata oluştu. Lütfen tekrar deneyiniz.")
-//                  .build();
-//                popUpAlert(alertError);
-//            }
-//
-//        }
-
-
-    }
-
-    @FXML
-    private void onUpdateClick() {
-
-    Appointment selectedAppointment = doneTable.getSelectionModel().getSelectedItem();
-
-        if (selectedAppointment == null) {
-            Alert alert = Alert.Templates.selectionError("güncelleme","Randevu");
-            popUpAlert(alert);
-            return;
-        }
-
-        appointmentService.setAppointment(selectedAppointment);
-        Stage currentStage = (Stage) doneTable.getScene().getWindow();
-        switchScene(currentStage, ViewFile.ALTERATION_PAGE);
-    }
-
-    @FXML
-    private void onAdditionClick() {
-
-        Stage currentStage = (Stage) doneTable.getScene().getWindow();
-        switchScene(currentStage,ViewFile.INSERTION_PAGE);
+        searchField.clear();
 
     }
 
@@ -208,33 +159,255 @@ public class HistoryController extends InteractiveController implements Appointm
 
     private void setupSearchBar() {
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue.isEmpty()) {
-                loadDoneTable();
-                return;
+            searchButton.setDisable(newValue.length() < 3);
+            patientPagination.setDisable(true);
+            patientTable.setItems(FXCollections.observableArrayList()); // clearing the patient table
+        });
+    }
+
+    private void setupPatientPagination(String search) {
+        long searchResultCount = 0L;
+        try {
+            searchResultCount = patientService.getSearchResultCountForPagination(search, searchMode);
+        } catch (ServiceException se) {
+            Alert errorAlert = Alert.Templates.processFailed("Aranan Hasta Sayımı",se.getMessage());
+            popUpAlert(errorAlert);
+        }
+
+        int pageIndex = 0;
+
+        if (searchResultCount > 0) { // if there is no result, do not call the service and query the db unnecessarily.
+            patientPagination.setPageCount((int) Math.ceil((double) searchResultCount / patientTableEntriesPerPage));
+            patientPagination.setCurrentPageIndex(pageIndex);
+            updatePatientTable(pageIndex+1, search);
+        } else {
+            updatePatientTable(-1,search);
+        }
+
+    }
+
+    @FXML
+    private void handleSearch() {
+        String search = searchField.getText();
+        if(search.length() >= 3) {
+            setupPatientPagination(search);
+        }
+
+    }
+
+
+    private void updatePatientTable(int pageIndex,String search) {
+
+        if (pageIndex > 0) {
+            try {
+                List<PatientViewDTO> patientViewDTOS = patientService.search(pageIndex, patientTableEntriesPerPage, search, searchMode);
+                patientTable.setItems(FXCollections.observableList(patientViewDTOS));
+                patientPagination.setDisable(false);
+                historyPagination.setDisable(false);
+            }catch (ServiceException se){
+                Alert errorAlert = Alert.Templates.processFailed("Hasta Arama",se.getMessage());
+                popUpAlert(errorAlert);
             }
-            searchForAppts(newValue);
+        } else {
+            patientTable.setItems(FXCollections.observableArrayList());
+            patientPagination.setDisable(true);
+        }
+    }
+
+
+
+
+
+
+
+
+
+    private void setupHistoryPagination() {
+        historyPagination.setDisable(false);
+        historyPagination.setPageCount((int) Math.ceil((double) notifiedAppointmentCount / historyTableEntriesPerPage));
+        historyPagination.setCurrentPageIndex(0);
+        updateHistoryTable(1);
+
+    }
+
+    private void updateHistoryTable(int pageIndex) {
+        try {
+            List<AppointmentViewDTO> firstPage = appointmentService.getNotifiedAppointments(pageIndex, historyTableEntriesPerPage);
+            historyTable.setItems(FXCollections.observableArrayList(firstPage));
+        } catch (ServiceException se) {
+            Alert errorAlert = Alert.Templates.processFailed("Randevu Okuma",se.getMessage());
+            popUpAlert(errorAlert);
+        }
+
+    }
+
+
+
+    private void setupHistoryTable() {
+
+        fullNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
+        descriptionColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
+        recordDateColumn.setCellValueFactory(new PropertyValueFactory<>("recordDate"));
+        recordDateColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : DateUtil.formatDate(item));
+            }
+        });
+        citizenNumberColumn.setCellValueFactory(new PropertyValueFactory<>("citizenNumber"));
+        phoneNumberColumn.setCellValueFactory(new PropertyValueFactory<>("phoneNumber"));
+        doctorNameColumn.setCellValueFactory(new PropertyValueFactory<>("doctorName"));
+        implantBrandColumn.setCellValueFactory(new PropertyValueFactory<>("implantBrand"));
+        scheduledDateColumn.setCellValueFactory(new PropertyValueFactory<>("scheduledDate"));
+        scheduledDateColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : DateUtil.formatDate(item));
+            }
+        });
+
+        citizenNumberColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Long item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    getStyleClass().remove("history-table-loaded-by-column");
+                } else {
+                    if (HistoryController.this.highlightPatientColumns) {
+                        getStyleClass().add("history-table-loaded-by-column");
+                    }
+                    setText(item.toString());
+                }
+            }
+        });
+
+        fullNameColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.isEmpty()) {
+                    setText(null);
+                    getStyleClass().remove("history-table-loaded-by-column");
+                } else {
+                    if (HistoryController.this.highlightPatientColumns) {
+                        getStyleClass().add("history-table-loaded-by-column");
+                    }
+                    setText(item);
+                }
+            }
+        });
+
+        phoneNumberColumn.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(Long item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    getStyleClass().remove("history-table-loaded-by-column");
+                } else {
+                    if (HistoryController.this.highlightPatientColumns) {
+                        getStyleClass().add("history-table-loaded-by-column");
+                    }
+                    setText(item.toString());
+                }
+            }
         });
 
     }
 
 
-    private void searchForAppts(String query) {
 
-        List<Appointment> matchingAppointments = appointmentService.searchAppointments(query, "doneappointments");
+    private void setupPatientTable() {
+        patientNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
+        patientCitizenNumberColumn.setCellValueFactory(new PropertyValueFactory<>("citizenNumber"));
 
-        ObservableList<Appointment> results = FXCollections.observableArrayList(matchingAppointments);
+        patientTable.setOnMouseClicked(mouseEvent -> {
+            PatientViewDTO patientViewDTO = patientTable.getSelectionModel().getSelectedItem();
 
-        doneTable.setItems(results);
+            try {
+                List<AppointmentViewDTO> appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getId(),true);
+                historyTable.setItems(FXCollections.observableArrayList(appointmentsForPatient));  // navigating the patient's appointments to history table
+                this.highlightPatientColumns = true;
+                resetPatientSelection.setDisable(false);
+                historyPagination.setDisable(true); // there wont be pagination for one patient's appointments, since its irrational according to current business logic
+            } catch (ServiceException se) {
+                Alert errorAlert = Alert.Templates.processFailed("Tamamlanmış Randevu Okuma",se.getMessage());
+                popUpAlert(errorAlert);
+            }
+
+        });
+    }
+
+
+
+
+
+
+
+
+
+    @FXML
+    private void deleteNotifiedAppointment() {
+
+        AppointmentViewDTO selectedAppointment = historyTable.getSelectionModel().getSelectedItem();
+
+
+        if (selectedAppointment == null) {
+            Alert errorAlert = Alert.Templates.selectionError("silme","Randevu");
+            popUpAlert(errorAlert);
+            return;
+        }
+
+
+        Alert confirmationAlert = Alert.Templates.deleteConfirmation("Randevu",selectedAppointment.getFullName()+ " adlı hastanın randevusunu silmek istediğinize emin misiniz?");
+        if (popUpAlert(confirmationAlert)) {
+
+            try {
+                appointmentService.deleteAppointment(selectedAppointment.getId());
+                Alert successAlert = Alert.Templates.processSucceed("Silme", "Randevu silindi.");
+                popUpAlert(successAlert);
+                initializeWithAppointmentService();
+            } catch (ServiceException se) {
+                Alert errorAlert = Alert.Templates.processFailed("Randevu Silme", se.getMessage());
+                popUpAlert(errorAlert);
+            }
+
+        }
+
+        initializeWithAppointmentService();
+
+
+    }
+
+    @FXML
+    private void handleGoToAlteration() {
+
+        AppointmentViewDTO selectedAppointment = historyTable.getSelectionModel().getSelectedItem();
+        if (selectedAppointment == null) {
+            Alert alert = Alert.Templates.selectionError("güncelleme","Randevu");
+            popUpAlert(alert);
+            return;
+        }
+        Stage currentStage = (Stage) historyTable.getScene().getWindow();
+        switchScene(currentStage, ViewFile.ALTERATION_PAGE, selectedAppointment);
+    }
+
+    @FXML
+    private void handleGoToInsertion() {
+
+        Stage currentStage = (Stage) historyTable.getScene().getWindow();
+        switchScene(currentStage,ViewFile.INSERTION_PAGE);
 
     }
 
 
     @FXML
-    private void handleGoBack() {
-
-        Stage currentStage = (Stage) doneTable.getScene().getWindow();
+    private void handleGoHomePage() {
+        Stage currentStage = (Stage) historyTable.getScene().getWindow();
         switchScene(currentStage, ViewFile.HOME_PAGE);
-
     }
 
 

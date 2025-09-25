@@ -89,7 +89,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public List<Appointment> getAppointmentsForPatient(int patientId, EntityManager em) {
+    public List<Appointment> getAppointmentsForPatient(int patientId, boolean status, EntityManager em) {
 
         EntityGraph<?> entityGraph = em.createEntityGraph(Appointment.class);
         entityGraph.addAttributeNodes("patient");
@@ -97,21 +97,25 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
         return em.createQuery(""" 
                         SELECT a FROM Appointment a 
                         WHERE patient.id =: patientId
-                        AND a.status = false
+                        AND a.status = :status
                         """, Appointment.class)
                 .setHint("jakarta.persistence.loadgraph",entityGraph)
-                .setParameter("patientId",patientId).getResultList();
+                .setParameter("patientId",patientId)
+                .setParameter("status", status).getResultList();
 
     }
 
     @Override
-    public List<Appointment> getNotifiedAppointments(EntityManager em) {
+    public List<Appointment> getNotifiedAppointments(int pageIndex, int pageSize, EntityManager em) {
 
         TypedQuery<Appointment> typedQuery = em.createQuery("""
                 SELECT a FROM Appointment a
                 JOIN FETCH a.patient
                 WHERE a.status = true
+                ORDER BY a.id
                 """, Appointment.class);
+        typedQuery.setFirstResult((pageIndex-1)*pageSize); // offset
+        typedQuery.setMaxResults(pageSize); // limit
 
         return typedQuery.getResultList();
     }

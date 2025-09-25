@@ -84,7 +84,7 @@ public class AppointmentServiceImpl implements IAppointmentService {
         try (EntityManager em = emf.createEntityManager()) {
             return appointmentRepository.count(status,em);
         } catch (Exception e) {
-            throw new ServiceException("Randevu sayısı alınırken");
+            throw new ServiceException("Randevu sayısı yüklenirken");
         }
 
     }
@@ -124,14 +124,14 @@ public class AppointmentServiceImpl implements IAppointmentService {
                     raw.getPatient().getCitizenNumber())
             ).toList();
         } catch (Exception e) {
-            throw new ServiceException("Seçili gün için randevular alınırken");
+            throw new ServiceException("Seçili gün için randevular yüklenirken");
         }
     }
 
     @Override
-    public List<AppointmentViewDTO> getAppointmentsForPatient(int patientId) {
+    public List<AppointmentViewDTO> getAppointmentsForPatient(int patientId, boolean status) {
         try(EntityManager em = emf.createEntityManager()){
-            List<Appointment> appointmentList = appointmentRepository.getAppointmentsForPatient(patientId,em);
+            List<Appointment> appointmentList = appointmentRepository.getAppointmentsForPatient(patientId,status,em);
             return appointmentList.stream().map( raw -> new AppointmentViewDTO(raw.getId(),
                     raw.getDescription(),
                     raw.getRecordDate(),
@@ -144,22 +144,32 @@ public class AppointmentServiceImpl implements IAppointmentService {
                     raw.getPatient().getCitizenNumber())
             ).collect(toList());
         }catch (Exception e) {
-            throw new ServiceException("Hastaya ait randevular alınırken");
+            throw new ServiceException("Hastaya ait randevular yüklenirken");
         }
     }
 
     @Override
-    public List<Appointment> getNotifiedAppointments() {
+    public List<AppointmentViewDTO> getNotifiedAppointments(int pageIndex, int pageSize) {
 
         List<Appointment> notifiedAppointments;
 
         try(EntityManager em = emf.createEntityManager()) {
-            notifiedAppointments = appointmentRepository.getNotifiedAppointments(em);
+            notifiedAppointments = appointmentRepository.getNotifiedAppointments(pageIndex, pageSize, em);
+            return notifiedAppointments.stream().map(appointment -> new AppointmentViewDTO(appointment.getId(),
+                     appointment.getDescription(),
+                     appointment.getRecordDate(),
+                     appointment.getDoctorName(),
+                     appointment.getImplantBrand(),
+                     appointment.getScheduledDate(),
+                     appointment.getPatient().getId(),
+                     appointment.getPatient().getFullName(),
+                     appointment.getPatient().getPhoneNumber(),
+                     appointment.getPatient().getCitizenNumber()))
+                    .toList();
         }catch(Exception e){
-            throw new ServiceException("Bitmiş randevular alınırken");
+            throw new ServiceException("Bitmiş randevular yüklenirken");
         }
 
-        return notifiedAppointments;
     }
 
     @Override
@@ -177,7 +187,7 @@ public class AppointmentServiceImpl implements IAppointmentService {
             return registeredDaysOfTheMonth.stream()
                     .map(LocalDate::getDayOfMonth).collect(Collectors.toCollection(HashSet::new));
         } catch (Exception e) {
-            throw new ServiceException("Seçili ay için kayıtlı günler alınırken");
+            throw new ServiceException("Seçili ay için kayıtlı günler yüklenirken");
         }
 
     }

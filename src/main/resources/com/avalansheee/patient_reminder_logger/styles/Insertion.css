@@ -179,12 +179,12 @@
     -fx-text-fill: black;
     -fx-padding: 5 0 5 3;
     -fx-font-weight: bold;
-    -fx-font-size: 10px;
+    -fx-font-size: 13px;
 
 }#patientListView .virtual-flow .mfx-list-cell .citizen-number-label {
      -fx-text-fill: black;
      -fx-padding: 5 -5 5 5;
-    -fx-font-size: 8;
+    -fx-font-size: 11px;
     -fx-font-weight: normal;
  }
 
@@ -213,13 +213,6 @@
     -fx-min-width: 8px;
 }
 
-
-#deneme {
-    -fx-background-color: rgba(255,255,255,0.1);
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-effect: dropshadow(three-pass-box, springgreen, 10, 0, 0, 0);
-}
 
 .action-list-button {
     -fx-background-color: linear-gradient(to bottom, lightseagreen, seaGreen) !important;
@@ -262,8 +255,8 @@
 .section-container-active {
     -fx-border-color: limegreen;
     -fx-border-width: 2;
-    -fx-background-insets: 0, 2, 4;
-    -fx-border-insets: 0, 2, 4;
+    -fx-background-insets: 0, 2, 3;
+    -fx-border-insets: 0, 2, 3;
     -fx-border-color:
             rgba(50, 205, 50, 0.8),    /* Outer glow - limegreen with transparency */
             rgba(50, 205, 50, 0.4),    /* Middle glow */
@@ -282,3 +275,35 @@
     -fx-border-radius: 18, 10;
 }
 
+
+
+#searchModeToggle{
+    -fx-background-color: #00A36C;
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-effect: dropshadow(three-pass-box, white, 10, 0.1, 0, 0);
+    -fx-font-weight: bold;
+}
+#searchModeToggle .text-field {
+    -fx-text-fill: #ced4da;
+    -fx-pref-height: 13px;
+    -fx-pref-width: 48px;
+
+}
+#searchModeToggle .mfx-text-field {
+    -fx-effect: dropshadow(three-pass-box, transparent, 10, 0.1, 0, 0);
+}
+#searchModeToggle:hover .text-field {
+    -fx-text-fill: white;
+}
+#searchModeToggle:hover .mfx-text-field {
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-opacity: 0.3;
+}
+
+#searchField {
+    -fx-focus-color: #C1E1C1;
+    -fx-border-color: transparent;
+    -fx-border-radius: 1px;
+}

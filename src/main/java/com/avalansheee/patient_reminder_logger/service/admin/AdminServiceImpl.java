@@ -103,7 +103,7 @@ private final EntityManagerFactory emf;
                     admin.getCreatedAt(),
                     admin.getLastLogin())).collect(Collectors.toList());
         }catch (Exception e) {
-            throw new ServiceException("Admin bilgileri alınırken");
+            throw new ServiceException("Admin bilgileri yüklenirken");
         }
     }
 
@@ -130,7 +130,7 @@ private final EntityManagerFactory emf;
         try(EntityManager em =  emf.createEntityManager()){
             adminCount = adminRepository.count(em);
         }catch(Exception e){
-            throw new ServiceException("Admin sayısı alınırken");
+            throw new ServiceException("Admin sayısı yüklenirken");
         }
         return adminCount;
     }

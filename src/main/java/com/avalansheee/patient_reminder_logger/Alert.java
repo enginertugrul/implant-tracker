@@ -69,7 +69,7 @@ public class Alert {
         public static Alert deleteConfirmation(String entity, String contentMessage) {
             return new Builder(AlertType.CONFIRMATION)
                     .title("Silme İşlemi")
-                    .header(entity +" Silinmek Üzere !")
+                    .header(entity +" Kalıcı Olarak Silinecek")
                     .content(contentMessage)
                     .build();
         }

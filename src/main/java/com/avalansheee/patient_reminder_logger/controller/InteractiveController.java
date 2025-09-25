@@ -93,6 +93,7 @@ public abstract class InteractiveController extends BaseController {
             alertStage.getScene().setFill(Color.TRANSPARENT);
             alertStage.initModality(Modality.APPLICATION_MODAL);
             alertStage.initStyle(StageStyle.TRANSPARENT);
+            alertStage.setAlwaysOnTop(true);
 
 
             if (alertController instanceof AuthenticationAlertController || alertController instanceof ConfirmationAlertController) {
