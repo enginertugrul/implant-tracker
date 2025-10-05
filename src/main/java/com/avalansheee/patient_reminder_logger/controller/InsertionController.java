@@ -11,16 +11,15 @@ import com.avalansheee.patient_reminder_logger.model.dto.appointment.Appointment
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentOverlapInfo;
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientFormDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
-import com.avalansheee.patient_reminder_logger.model.entity.Patient;
 import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
-import com.avalansheee.patient_reminder_logger.utils.DateUtil;
+import com.avalansheee.patient_reminder_logger.utils.FileUtil;
+import com.avalansheee.patient_reminder_logger.utils.JavaFXUtil;
 import io.github.palexdev.materialfx.controls.*;
 import io.github.palexdev.materialfx.controls.cell.MFXListCell;
 
 import io.github.palexdev.mfxresources.fonts.MFXFontIcon;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 
@@ -28,18 +27,18 @@ import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+
 import java.time.LocalDate;
 
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
+import java.util.function.Predicate;
+
 
 
 
@@ -50,7 +49,7 @@ public class InsertionController extends InteractiveController implements Appoin
 
     private IAppointmentService appointmentService;
     private IPatientService patientService;
-    private Patient selectedPatient;
+    private int patientId;
     private boolean searchMode = true;
     private final int patientListEntriesPerPage = 4;
 
@@ -74,17 +73,15 @@ public class InsertionController extends InteractiveController implements Appoin
 
     @FXML private TextField patientNameField;
     @FXML private TextArea descriptionField;
-    @FXML private DatePicker recordDatePicker;
+    @FXML private MFXDatePicker recordDatePicker;
     @FXML private TextField phoneNumberField;
-    @FXML private Label phoneNumberDigitWarningLabel;
     @FXML private TextField citizenNumberField;
-    @FXML private Label citizenNumberDigitWarningLabel;
     @FXML private MFXComboBox<String> doctorChoiceBox;
-    @FXML private TextField daysAfterField;
+    @FXML private TextField daysToAddField;
     @FXML private MFXComboBox<String> implantBrandChoiceBox;
     @FXML private CheckBox statusCheckBox;
 
-    @FXML private Label calculatedScheduledDateLabel;
+    @FXML private Label scheduledDateLabel;
 
 
 
@@ -92,12 +89,6 @@ public class InsertionController extends InteractiveController implements Appoin
     @FXML private MFXButton toTaskBar;
     @FXML private AnchorPane headerBar;
 
-
-    private final ObservableList<String> doctorOptions = FXCollections.observableArrayList("Doctor1", "Doctor2");
-    private final String doctorsFilePath = "src/main/resources/doctors.txt";
-
-    private final ObservableList<String> brandOptions = FXCollections.observableArrayList("Brand1");
-    private final String brandsFilePath = "src/main/resources/implant-brands.txt";
 
     @FXML private TextField searchField;
     @FXML private MFXListView<PatientViewDTO> patientListView;
@@ -123,66 +114,30 @@ public class InsertionController extends InteractiveController implements Appoin
         patientPagination.currentPageIndexProperty().addListener((observable, oldValue, newValue) ->
                 updatePatientList(newValue.intValue() + 1, searchField.getText()));
 
-        addTextFieldListeners(patientNameField);
-        addTextFieldListeners(descriptionField);
-        addTextFieldListeners(phoneNumberField);
-        addTextFieldListeners(citizenNumberField);
-        addCBoxListeners(doctorChoiceBox);
-        addCBoxListeners(implantBrandChoiceBox);
-        addTextFieldListeners(recordDatePicker.getEditor());
 
 
+
+
+
+        try{
+            FileUtil.loadOptions(DataFile.DOCTOR_NAMES, getClass());
+            doctorChoiceBox.setItems(DataFile.DOCTOR_NAMES.getObs());
+
+            FileUtil.loadOptions(DataFile.IMPLANT_BRANDS, getClass());
+            implantBrandChoiceBox.setItems(DataFile.IMPLANT_BRANDS.getObs());
+        } catch (RuntimeException re) {
+            Alert alert = Alert.Templates.processFailed("Dosya Okuma","Gerekli veri dosyaları okunurken hata meydana geldi. " +
+                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
+            popUpAlert(alert);
+        }
+
+
+        JavaFXUtil.setNumericTextFormatter(daysToAddField,3,false);
+        JavaFXUtil.setNumericTextFormatter(citizenNumberField,11,true);
+        JavaFXUtil.setPhoneNumberFormatter(phoneNumberField);
+
+        prepareTextInputControls();
         updateCheckBoxStyle();
-
-
-        statusCheckBox.selectedProperty().addListener((observable, oldValue, newValue) -> updateCheckBoxStyle());
-
-
-        loadDoctorOptions();
-        doctorChoiceBox.setItems(doctorOptions);
-        if (!doctorOptions.isEmpty()) {
-            doctorChoiceBox.setValue(doctorOptions.get(0));
-        }
-
-        loadBrandOptions();
-        implantBrandChoiceBox.setItems(brandOptions);
-        if (!brandOptions.isEmpty()) {
-            implantBrandChoiceBox.setValue(brandOptions.get(0));
-        }
-
-
-        phoneNumberField.setTextFormatter(new javafx.scene.control.TextFormatter<>(change -> {
-            String newText = change.getControlNewText();
-            if (newText.matches("\\d{0,10}")) {
-                return change;
-            } else {
-                return null;
-            }
-        }));
-
-        citizenNumberField.setTextFormatter(new javafx.scene.control.TextFormatter<>(c -> {
-            String newText = c.getControlNewText();
-            if (newText.matches("\\d{0,11}")) {
-                return c;
-            } else {
-                return null;
-            }
-        }));
-
-        daysAfterField.setTextFormatter(new javafx.scene.control.TextFormatter<>(c -> {
-            String newText = c.getControlNewText();
-            if (newText.matches("\\d{0,3}")) {
-                return c;
-            } else {
-                return null;
-            }
-        }));
-
-
-
-        daysAfterField.textProperty().addListener((observable, oldValue, newValue) -> organizeDateFields());
-
-
         setupSearchBar();
 
         this.patientListView.features().enableBounceEffect();
@@ -190,16 +145,42 @@ public class InsertionController extends InteractiveController implements Appoin
         this.patientListView.setCellFactory(patient -> new PatientCellFactory(this.patientListView, patient, this::handlePatientSelection));
 
 
-        patientToggle.setOnMouseClicked(event -> setupPatientToggle());
-
         setAdditionPhaseOne();
+
+    }
+
+    private void prepareTextInputControls() {
+
+        HashMap<TextInputControl, JavaFXUtil.ValidationData> validationDataMap = new HashMap<>();
+
+        Predicate<String> namePredicate = name -> name.length() < 3 || name.length() > 60;
+        Predicate<String> phoneNumberPredicate = phoneNumber -> phoneNumber.length() < 13;
+        Predicate<String> citizenNumberPredicate = citizenNumber -> citizenNumber.length() < 11;
+
+        validationDataMap.put(patientNameField,new JavaFXUtil.ValidationData(namePredicate, Optional.empty()));
+        validationDataMap.put(phoneNumberField,new JavaFXUtil.ValidationData(phoneNumberPredicate, Optional.empty()));
+        validationDataMap.put(citizenNumberField,new JavaFXUtil.ValidationData(citizenNumberPredicate, Optional.empty()));
+
+        Predicate<String> recordDatePredicate = String::isEmpty;
+        Predicate<String> descriptionPredicate = description -> description.length() > 255 || description.isEmpty();
+        Predicate<String> doctorImplantPredicate = doctorImplant -> doctorImplant.length() > 50 || doctorImplant.isEmpty();
+        Predicate<String> daysToAddPredicate = daysToAdd -> daysToAdd.isEmpty() || daysToAdd.equals("0");
+
+        validationDataMap.put(recordDatePicker,new JavaFXUtil.ValidationData(recordDatePredicate,Optional.empty()));
+        validationDataMap.put(descriptionField,new JavaFXUtil.ValidationData(descriptionPredicate,Optional.empty()));
+        validationDataMap.put(doctorChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.empty()));
+        validationDataMap.put(implantBrandChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.empty()));
+        validationDataMap.put(daysToAddField,new JavaFXUtil.ValidationData(daysToAddPredicate,Optional.empty()));
+
+        JavaFXUtil.highlightInputForPredicates(validationDataMap);
+
 
 
     }
 
 
 
-
+    @FXML
     private void setupPatientToggle() {
         if (patientToggle.isSelected()) {
             setAdditionPhaseTwo();
@@ -354,13 +335,7 @@ public class InsertionController extends InteractiveController implements Appoin
         } else {
             searchModeToggle.setText("TCKN");
             searchField.setPromptText("TC numarasına göre ara ...");
-            searchField.setTextFormatter(new TextFormatter<String>(change -> {
-                String newText = change.getControlNewText();
-                if (newText.matches("\\d*")) {
-                    return change;
-                }
-                return null;
-            }));
+            JavaFXUtil.setNumericTextFormatter(searchField,11,true);
         }
         searchField.clear();
     }
@@ -373,100 +348,84 @@ public class InsertionController extends InteractiveController implements Appoin
             citizenNumberField.setText(selectedPatientDTO.getCitizenNumber().toString());
             phoneNumberField.setText(selectedPatientDTO.getPhoneNumber().toString());
             setAdditionPhaseThree();
-            try {
-                this.selectedPatient = patientService.getPatientById(selectedPatientDTO.getId());
-            }catch (ServiceException se){
-                Alert errorAlert = Alert.Templates.processFailed("Hasta Seçim",se.getMessage());
-                popUpAlert(errorAlert);
-            }
 
+            this.patientId = selectedPatientDTO.getId();
         }
     }
-
-    @FXML
-    private void handleResetPatientChoice() {
-        setAdditionPhaseTwo();
-    }
-
-
-
-
-
-
-
 
 
 
     @FXML
     public void handleAddPatient() {
 
-        String patientName = patientNameField.getText();
-        String citizenNumber = citizenNumberField.getText();
-        String phoneNumber = phoneNumberField.getText();
-
-        PatientFormDTO patientFormDTO = new PatientFormDTO(citizenNumber, patientName, phoneNumber);
-
         try {
+
+            String patientName = patientNameField.getText();
+            String citizenNumber = citizenNumberField.getText();
+            String phoneNumber = phoneNumberField.getText().replaceAll(" ", "");
+
+            PatientFormDTO patientFormDTO = new PatientFormDTO(citizenNumber, patientName, phoneNumber);
+
             patientService.createPatient(patientFormDTO);
             Alert successAlert = Alert.Templates.processSucceed("Hasta Ekleme", patientFormDTO.getFullName()
                     + " isimli hasta başarıyla eklendi.");
 
             popUpAlert(successAlert);
+
+            setAdditionPhaseTwo();
+
         } catch (IllegalArgumentException | DuplicatePatientException | ServiceException e) {
             Alert errorAlert = Alert.Templates.processFailed("Hasta Ekleme", e.getMessage());
             popUpAlert(errorAlert);
-            return;
         }
-
-
-
-        setAdditionPhaseTwo();
 
     }
 
     @FXML
     public void handleAddAppointment() {
 
-        LocalDate recordDate = recordDatePicker.getValue();
-        String daysAfterString = daysAfterField.getText();
-        String doctorName = doctorChoiceBox.getValue();
-
-        AppointmentFormDTO appointmentFormDTO = new AppointmentFormDTO(
-                recordDate,
-                descriptionField.getText(),
-                doctorName,
-                implantBrandChoiceBox.getValue(),
-                daysAfterString,
-                statusCheckBox.isSelected()
-        );
-
         try {
-            AppointmentOverlapInfo overlappedDTO = appointmentService.getNumberOfOverlaps(recordDate,daysAfterString,doctorName);
+            LocalDate recordDate = recordDatePicker.getValue();
+            String daysAfterString = daysToAddField.getText();
+            String doctorName = doctorChoiceBox.getValue();
+            boolean status = statusCheckBox.isSelected();
 
-            if( overlappedDTO != null) {
+            LocalDate scheduledDate = appointmentService.calculateScheduledDate(null,recordDate,null, daysAfterString);
 
-                String contextMsg = "Planlanan tarihte (" + overlappedDTO.getScheduledDate() + ") '"+ doctorName+ "' adlı doktorun "
-                        + overlappedDTO.getOverlapCount()+" adet implant randevusu tespit edildi." + "\n"
-                        + "Randevuyu aynı güne eklemek istediğinize emin misiniz ?";
+            AppointmentFormDTO appointmentFormDTO = new AppointmentFormDTO(
+                    recordDate,
+                    descriptionField.getText(),
+                    doctorName,
+                    implantBrandChoiceBox.getValue(),
+                    scheduledDate,
+                    status
+            );
+
+            if (!status) {
+                AppointmentOverlapInfo overlappedDTO = appointmentService.getOverlapOnScheduledDate(scheduledDate,doctorName);
+
+                if( overlappedDTO != null) {
+
+                    String contextMsg = "Planlanan tarihte (" + overlappedDTO.getScheduledDate() + ") '"+ doctorName+ "' adlı doktorun "
+                            + overlappedDTO.getOverlapCount()+" adet implant randevusu tespit edildi." + "\n"
+                            + "Randevuyu aynı güne eklemek istediğinize emin misiniz ?";
 
 
-                Alert confirmationAlert = new Alert.Builder(AlertType.CONFIRMATION)
-                        .title("")
-                        .header("Çakışma")
-                        .content(contextMsg)
-                        .build();
-                boolean adminIsSure = popUpAlert(confirmationAlert);
-                if(!adminIsSure) { return; }
+                    Alert confirmationAlert = new Alert.Builder(AlertType.CONFIRMATION)
+                            .title("")
+                            .header("Çakışma")
+                            .content(contextMsg)
+                            .build();
+                    boolean adminIsSure = popUpAlert(confirmationAlert);
+                    if(!adminIsSure) { return; }
 
+                }
             }
 
-
-            appointmentService.createAppointment(appointmentFormDTO,selectedPatient);
-
-
+            appointmentService.createAppointment(appointmentFormDTO, this.patientId);
 
             Alert successAlert = Alert.Templates.processSucceed("Randevu Ekleme",
-                    selectedPatient.getFullName() + " isimli hasta için randevu başarıyla oluşturuldu.");
+                    patientNameField.getText() +" isimli hasta için randevu başarıyla oluşturuldu.");
             popUpAlert(successAlert);
             setAdditionPhaseOne();
 
@@ -479,9 +438,7 @@ public class InsertionController extends InteractiveController implements Appoin
     }
 
 
-
-
-
+    @FXML
     private void updateCheckBoxStyle() {
         if (statusCheckBox.isSelected()) {
             statusCheckBox.setText("Verildi.");
@@ -495,75 +452,6 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
 
-
-
-
-    private void organizeDateFields() {
-        if (recordDatePicker.getValue() == null) {
-            calculatedScheduledDateLabel.setText("Tarih Seçilmedi");
-            calculatedScheduledDateLabel.setStyle("-fx-text-fill: black;" +
-                    "-fx-font-weight: bold;" +
-                    "-fx-font-size: 12px;");
-            return;
-        }
-
-        if (daysAfterField.getText().isEmpty()) {
-            calculatedScheduledDateLabel.setText("Gün Sayısı Girilmedi");
-            calculatedScheduledDateLabel.setStyle("-fx-text-fill: black;" +
-                    "-fx-font-weight: bold;" +
-                    "-fx-font-size: 12px;");
-            daysAfterField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
-        } else {
-            daysAfterField.setStyle("-fx-effect: dropshadow(three-pass-box, green, 10, 0, 0, 0);");
-            LocalDate calculatedDate = DateUtil.addDays(recordDatePicker.getValue(), Integer.parseInt(daysAfterField.getText()));
-            calculatedScheduledDateLabel.setText(DateUtil.formatDate(calculatedDate));
-            calculatedScheduledDateLabel.setStyle("-fx-text-fill: green;" +
-                    "-fx-font-size: 15px;");
-        }
-
-    }
-
-
-
-
-
-    private void addTextFieldListeners(TextInputControl textField) {
-        textField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue.isEmpty()) {
-                textField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
-
-            } else if (textField == phoneNumberField && !newValue.matches("\\d{10}")) {
-                textField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
-                phoneNumberDigitWarningLabel.setVisible(true);
-            } else if (textField == citizenNumberField && !newValue.matches("\\d{11}")) {
-                textField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
-                citizenNumberDigitWarningLabel.setVisible(true);
-            } else if (textField == descriptionField && observable.getValue().length()>250) {
-                textField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
-            } else if (textField == patientNameField && observable.getValue().length()>60) {
-                textField.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
-            }else {
-                textField.setStyle("-fx-effect: dropshadow(three-pass-box, green, 10, 0, 0, 0);");
-
-                if (textField == phoneNumberField && newValue.matches("\\d{10}")) {
-                    phoneNumberDigitWarningLabel.setVisible(false);
-                } else if (textField == citizenNumberField && newValue.matches("\\d{11}")) {
-                    citizenNumberDigitWarningLabel.setVisible(false);
-                }
-            }
-        });
-    }
-
-    private void addCBoxListeners(MFXComboBox<String> cBox) {
-        cBox.valueProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue == null || observable.getValue().length()>50) {
-                cBox.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);-fx-focus-color: transparent;");
-            }else {
-                cBox.setStyle("-fx-effect: dropshadow(three-pass-box, green, 10, 0, 0, 0);-fx-focus-color: transparent;");
-            }
-        });
-    }
-
     private void clearPatientFields() {
         patientNameField.clear();
         citizenNumberField.clear();
@@ -571,15 +459,15 @@ public class InsertionController extends InteractiveController implements Appoin
         searchField.clear();
     }
 
+
     @FXML
     private void clearAppointmentFields() {
-        recordDatePicker.setValue(LocalDate.now());
+        recordDatePicker.setValue(null);
         descriptionField.clear();
         doctorChoiceBox.setValue(null);
         implantBrandChoiceBox.setValue(null);
-        daysAfterField.clear();
+        daysToAddField.clear();
         statusCheckBox.setSelected(false);
-
     }
 
 
@@ -587,9 +475,6 @@ public class InsertionController extends InteractiveController implements Appoin
     private void setAdditionPhaseOne() {
         clearAppointmentFields();
         clearPatientFields();
-
-        citizenNumberDigitWarningLabel.setVisible(true);
-        phoneNumberDigitWarningLabel.setVisible(true);
 
         patientToggle.setDisable(false);
         patientToggle.setSelected(false);
@@ -608,9 +493,8 @@ public class InsertionController extends InteractiveController implements Appoin
         clearAppointmentFieldsButton.setDisable(true);
     }
 
+    @FXML
     private void setAdditionPhaseTwo() {
-        citizenNumberDigitWarningLabel.setVisible(false);
-        phoneNumberDigitWarningLabel.setVisible(false);
 
         patientToggle.setDisable(false);
         patientToggle.setSelected(true);
@@ -633,8 +517,8 @@ public class InsertionController extends InteractiveController implements Appoin
     }
 
     private void setAdditionPhaseThree() {
-        recordDatePicker.setValue(LocalDate.now());
 
+        recordDatePicker.setValue(null);
         patientToggle.setDisable(true);
         patientToggle.setStyle("-fx-text-fill: yellow;");
 
@@ -650,187 +534,43 @@ public class InsertionController extends InteractiveController implements Appoin
         resetPatientChoiceButton.setDisable(false);
         clearAppointmentFieldsButton.setDisable(false);
 
-        organizeDateFields();
     }
 
     @FXML
-    private void handleGoToHistory() {
-
+    private void handleGoHistory() {
         Stage currentStage = (Stage) appointmentPane.getScene().getWindow();
         switchScene(currentStage, ViewFile.HISTORY_PAGE);
-
     }
 
     @FXML
-    private void handleGoToHome() {
-
+    private void handleGoHome() {
         Stage currentStage = (Stage) headerBar.getScene().getWindow();
         switchScene(currentStage,ViewFile.HOME_PAGE);
-
     }
-
-
-
-
 
 
     @FXML
     public void handleConfigureDoctors(ActionEvent event) {
-        Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Doktor Yapılandır");
-
-        VBox dialogContent = new VBox(10);
-        dialogContent.setPrefWidth(300);
-
-        TextField newDoctorField = new TextField();
-        newDoctorField.setPromptText("Doktor Adı Giriniz ...");
-
-        ListView<String> doctorListView = new ListView<>(doctorOptions);
-        doctorListView.setPrefHeight(150);
-
-        Button addDoctorButton = new Button("Doktor Ekle");
-        addDoctorButton.setOnAction(e -> {
-            String newDoctor = newDoctorField.getText().trim();
-            if (!newDoctor.isEmpty() && !doctorOptions.contains(newDoctor)) {
-                doctorOptions.add(newDoctor);
-                saveDoctorOptions();
-                newDoctorField.clear();
-            } else {
-                Alert alert = Alert.Templates.processFailed("Doktor Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
-                popUpAlert(alert);
-            }
-        });
-
-        Button removeDoctorButton = new Button("Seçili Doktoru Kaldır");
-        removeDoctorButton.setOnAction(e -> {
-            String selectedDoctor = doctorListView.getSelectionModel().getSelectedItem();
-            if (selectedDoctor != null) {
-                doctorOptions.remove(selectedDoctor);
-                saveDoctorOptions();
-            }
-        });
-
-        dialogContent.getChildren().addAll(newDoctorField, addDoctorButton, doctorListView, removeDoctorButton);
-
-        dialog.getDialogPane().setContent(dialogContent);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-
-        dialog.showAndWait();
+        try {
+            FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES, this::popUpAlert);
+        } catch (RuntimeException re) {
+            Alert alert = Alert.Templates.processFailed("Dosya Okuma", "Gerekli veri dosyaları okunurken hata meydana geldi. " +
+                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
+            popUpAlert(alert);
+        }
     }
 
     @FXML
     public void handleConfigureBrands(ActionEvent event) {
-        Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Markaları Yapılandır");
-
-        VBox dialogContent = new VBox(10);
-        dialogContent.setPrefWidth(300);
-
-        TextField newBrandField = new TextField();
-        newBrandField.setPromptText("Marka adı giriniz ...");
-
-        ListView<String> brandListView = new ListView<>(brandOptions);
-        brandListView.setPrefHeight(150);
-
-        Button addBrandButton = new Button("Marka Ekle");
-        addBrandButton.setOnAction(e -> {
-            String newBrand = newBrandField.getText().trim();
-            if (!newBrand.isEmpty() && !brandOptions.contains(newBrand)) {
-                brandOptions.add(newBrand);
-                saveBrandOptions();
-                newBrandField.clear();
-            } else {
-                Alert alert = Alert.Templates.processFailed("Marka Ekleme","Lütfen alanı boş bırakmadan tekrar deneyiniz.");
-                popUpAlert(alert);
-
-            }
-        });
-
-        Button removeBrandButton = new Button("Seçili Markayı Kaldır");
-        removeBrandButton.setOnAction(e -> {
-            String selectedBrand = brandListView.getSelectionModel().getSelectedItem();
-            if (selectedBrand != null) {
-                brandOptions.remove(selectedBrand);
-                saveBrandOptions();
-            }
-        });
-
-        dialogContent.getChildren().addAll(newBrandField, addBrandButton, brandListView, removeBrandButton);
-
-        dialog.getDialogPane().setContent(dialogContent);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-
-        dialog.showAndWait();
-    }
-    private void manageDoctorOptions(boolean save) {
         try {
-            String filePath = getExternalFilePath(doctorsFilePath);
-            Files.createDirectories(Paths.get(filePath).getParent());
-
-            if (save) {
-                Files.write(Paths.get(filePath), doctorOptions);
-            } else {
-                List<String> lines;
-                if (Files.exists(Paths.get(filePath))) {
-                    lines = Files.readAllLines(Paths.get(filePath));
-                } else {
-                    try (InputStream inputStream = getClass().getResourceAsStream("/doctors.txt");
-                         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
-                        lines = reader.lines().collect(Collectors.toList());
-                    }
-                }
-                doctorOptions.setAll(lines);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
+            FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert);
+        } catch (RuntimeException re) {
+            Alert alert = Alert.Templates.processFailed("Dosya Okuma", "Gerekli veri dosyaları okunurken hata meydana geldi. " +
+                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
+            popUpAlert(alert);
         }
     }
 
-    private void saveDoctorOptions() {
-        manageDoctorOptions(true);
-    }
-
-    private void loadDoctorOptions() {
-        manageDoctorOptions(false);
-    }
-
-
-    private void manageBrandOptions(boolean save) {
-        try {
-            String filePath = getExternalFilePath(brandsFilePath);
-            Files.createDirectories(Paths.get(filePath).getParent());
-
-            if (save) {
-                Files.write(Paths.get(filePath), brandOptions);
-            } else {
-                List<String> lines;
-                if (Files.exists(Paths.get(filePath))) {
-                    lines = Files.readAllLines(Paths.get(filePath));
-                } else {
-                    try (InputStream inputStream = getClass().getResourceAsStream("/implant-brands.txt");
-                         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
-                        lines = reader.lines().collect(Collectors.toList());
-                    }
-                }
-                brandOptions.setAll(lines);
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void saveBrandOptions() {
-        manageBrandOptions(true);
-    }
-
-    private void loadBrandOptions() {
-        manageBrandOptions(false);
-    }
-
-
-    private String getExternalFilePath(String relativePath) {
-        return Paths.get(System.getProperty("user.home"), "prl_app", relativePath).toString();
-    }
 
 
 }

@@ -4,8 +4,25 @@
     -fx-border-radius: 15;
 }
 
-.mfx-button {
-    -fx-cursor: hand;
+
+/*   toolbar components   */
+#closeButton {
+
+    -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
+    -fx-background-image : url('../images/close-icon.png');
+    -fx-background-radius: 20;
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
+}
+
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
+}
+
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
 }
 
 #headerAnch {
@@ -28,11 +45,23 @@
 }
 
 
+
+
+
+/*   buttons   */
+
+.mfx-button {
+    -fx-cursor: hand;
+}
+
+
+
+/*   center anchorpanes of alerts   */
+
 #apprCenterAnch {
     -fx-background-color: linear-gradient(to bottom, silver, mediumseagreen);
     -fx-background-radius: 0 0 15 15;
 }
-
 
 #errCenterAnch {
     -fx-background-color: linear-gradient(to bottom, silver, #F13A2C);
@@ -60,23 +89,7 @@
 
 
 
-#closeButton {
-    -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
-    -fx-background-image : url('../images/close-icon.png');
-    -fx-background-radius: 20;
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
-}
-
-#closeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
-}
-
-#closeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
-}
+/*   auth alert related components   */
 
 
 .auth-textfield{
@@ -97,8 +110,6 @@
 .auth-textfield .mfx-icon-wrapper .eye-icon:hover {
     -mfx-color: linear-gradient(to right, cornflowerblue, indianred);
 }
-
-
 
 .auth-button:hover {
     -fx-background-color: linear-gradient(to top, silver , hotpink);

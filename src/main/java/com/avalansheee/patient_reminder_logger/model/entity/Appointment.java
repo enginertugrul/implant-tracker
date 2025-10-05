@@ -40,15 +40,12 @@ public class Appointment {
     @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
-    public Appointment(String description, LocalDate recordDate, String doctorName, String implantBrand, Boolean status, String daysAfter, Patient patient) {
-        this.description = validateDescription(description);
-        this.recordDate = validateRecordDate(recordDate);
-        this.doctorName = validateDoctorName(doctorName);
-        this.implantBrand = validateImplantBrand(implantBrand);
-        this.status = status;
-        this.scheduledDate = validateScheduledDate(daysAfter);
+    public Appointment(String description, LocalDate recordDate, String doctorName, String implantBrand, Boolean status, LocalDate scheduledDate, Patient patient) {
+        modifyAppointmentFields(description,recordDate,doctorName,implantBrand,status,scheduledDate);
         this.patient = patient;
     }
+
+
 
     private String validateDescription(String description) {
         if (description == null || description.isBlank()) {
@@ -65,7 +62,7 @@ public class Appointment {
             throw new IllegalArgumentException("Randevu tarihi seçilmedi.");
         }
         if(this.status == Boolean.TRUE && recordDate.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException("Tamamlanmış randevular için randevu tarihi bugünden sonraki bir tarih olamaz.");
+            throw new IllegalArgumentException("Henüz kayıt tarihine ulaşılmamış bir randevu için, 'Randevu Bilgisi Verildi' işaretlenemez.");
         }
         return recordDate;
     }
@@ -90,34 +87,35 @@ public class Appointment {
         return implantBrand;
     }
 
+    private LocalDate validateScheduledDate(LocalDate scheduledDate) {
 
-    private LocalDate validateScheduledDate(String daysAfter) {
-        int daysAfterInt;
-        try {
-            daysAfterInt = Integer.parseInt(daysAfter);
-        }catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Alarm süresi için girilen gün, yanlış formatta.");
+        if (scheduledDate == null) {
+            throw new IllegalArgumentException("Planlanan tarih boş bırakılamaz !");
         }
-        LocalDate scheduledDate = this.recordDate.plusDays(daysAfterInt);
-        if(scheduledDate.isAfter(LocalDate.now()) && this.status == true) {
+
+        if( !(scheduledDate.isAfter(this.recordDate)) ) {
+            throw new IllegalArgumentException("Planladığınız tarih, randevu eklenme tarihinden sonra olmalıdır!");
+        }
+
+        if(scheduledDate.isAfter(LocalDate.now()) && status == true) {
             throw new IllegalArgumentException("Planlanan tarihi henüz gelmeyen randevu için 'Randevu Bilgisi Verildi' işaretlenemez! ");
         }
 
         return scheduledDate;
     }
 
-    public void modifyScheduledDate(int days) {
-        if(this.status == Boolean.TRUE) {
-            throw new IllegalStateException("Tamamlanmış randevuların alarm süresi değiştirilemez.");
-        }
-        this.scheduledDate = this.scheduledDate.plusDays(days);
+    public void modifyAppointmentFields(String description, LocalDate recordDate, String doctorName, String implantBrand, Boolean status,LocalDate scheduledDate) {
+        this.status = status;
+        this.description = validateDescription(description);
+        this.recordDate = validateRecordDate(recordDate);
+        this.doctorName = validateDoctorName(doctorName);
+        this.implantBrand = validateImplantBrand(implantBrand);
+        this.scheduledDate = validateScheduledDate(scheduledDate);
     }
 
     public Long calculateRemainingForScheduleDate() {
         return ChronoUnit.DAYS.between(LocalDate.now(), this.scheduledDate);
     }
-
-
 
 
 

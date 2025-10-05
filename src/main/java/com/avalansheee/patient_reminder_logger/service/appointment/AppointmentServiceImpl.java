@@ -9,16 +9,19 @@ import com.avalansheee.patient_reminder_logger.utils.JPAUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.FlushModeType;
+
 
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static java.util.stream.Collectors.toList;
+
 
 public class AppointmentServiceImpl implements IAppointmentService {
 
@@ -31,28 +34,33 @@ public class AppointmentServiceImpl implements IAppointmentService {
     }
 
     @Override
-    public void createAppointment(AppointmentFormDTO appointmentFormDTO, Patient patient) {
-
-
-        Appointment appointment = new Appointment(
-                appointmentFormDTO.getDescription(),
-                appointmentFormDTO.getRecordDate(),
-                appointmentFormDTO.getDoctorName(),
-                appointmentFormDTO.getImplantBrand(),
-                appointmentFormDTO.getStatus(),
-                appointmentFormDTO.getDaysAfter(),
-                patient
-        );
+    public void createAppointment(AppointmentFormDTO appointmentFormDTO, int patientId) {
 
         EntityTransaction tx = null;
 
-        try (EntityManager em = emf.createEntityManager()){
+        try (EntityManager em = emf.createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
 
-            appointmentRepository.save(appointment,em);
+
+        Patient patientProxy = em.getReference(Patient.class, patientId);
+
+            Appointment appointment = new Appointment(
+                    appointmentFormDTO.getDescription(),
+                    appointmentFormDTO.getRecordDate(),
+                    appointmentFormDTO.getDoctorName(),
+                    appointmentFormDTO.getImplantBrand(),
+                    appointmentFormDTO.getStatus(),
+                    appointmentFormDTO.getScheduledDate(),
+                    patientProxy
+            );
+
+
+            appointmentRepository.save(appointment, em);
             tx.commit();
-        } catch(Exception e) {
+        } catch (IllegalArgumentException iae) {
+            throw iae;
+        } catch (Exception e) {
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Randevu oluşturulurken");
         }
@@ -63,8 +71,6 @@ public class AppointmentServiceImpl implements IAppointmentService {
     public void deleteAppointment(Integer appointmentId) {
 
         EntityTransaction tx = null;
-
-
         try(EntityManager em = emf.createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
@@ -72,10 +78,8 @@ public class AppointmentServiceImpl implements IAppointmentService {
             tx.commit();
 
         } catch (Exception e) {
-
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Randevu silinirken");
-
         }
     }
 
@@ -91,16 +95,28 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
 
     @Override
-    public void updateAppointment(Appointment updatedAppointment) {
+    public void updateAppointment(AppointmentFormDTO updatedAppointmentForm, int appointmentId) {
 
         EntityTransaction tx = null;
-        try(EntityManager em = emf.createEntityManager()){
+        try (EntityManager em = emf.createEntityManager()) {
+            em.setFlushMode(FlushModeType.COMMIT);
             tx = em.getTransaction();
             tx.begin();
-            appointmentRepository.update(updatedAppointment,em);
+            Appointment updatedAppointment = appointmentRepository.getById(appointmentId, em);
+
+            updatedAppointment.modifyAppointmentFields(updatedAppointmentForm.getDescription(),
+                    updatedAppointmentForm.getRecordDate(),
+                    updatedAppointmentForm.getDoctorName(),
+                    updatedAppointmentForm.getImplantBrand(),
+                    updatedAppointmentForm.getStatus(),
+                    updatedAppointmentForm.getScheduledDate());
+
+            appointmentRepository.update(updatedAppointment, em);
             tx.commit();
 
-        }catch(Exception e) {
+        } catch (IllegalArgumentException iae) {
+            throw iae;
+        } catch (Exception e) {
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Randevu güncellenirken");
         }
@@ -111,18 +127,19 @@ public class AppointmentServiceImpl implements IAppointmentService {
     public List<AppointmentViewDTO> getAppointmentsForChosenDate(LocalDate chosenDate) {
 
         try (EntityManager em = emf.createEntityManager()) {
-            List<Appointment> rawAppointments = appointmentRepository.getAppointmentsForDate(chosenDate,em);
-            return rawAppointments.stream().map( raw -> new AppointmentViewDTO(raw.getId(),
-                    raw.getDescription(),
-                    raw.getRecordDate(),
-                    raw.getDoctorName(),
-                    raw.getImplantBrand(),
-                    raw.getScheduledDate(),
-                    raw.getPatient().getId(),
-                    raw.getPatient().getFullName(),
-                    raw.getPatient().getPhoneNumber(),
-                    raw.getPatient().getCitizenNumber())
-            ).toList();
+            List<Appointment> appointments = appointmentRepository.getAppointmentsForDate(chosenDate,em);
+            return appointments.stream().map( appointment -> new AppointmentViewDTO(
+                    appointment.getId(),
+                    appointment.getDescription(),
+                    appointment.getRecordDate(),
+                    appointment.getDoctorName(),
+                    appointment.getImplantBrand(),
+                    appointment.getScheduledDate(),
+                    appointment.getStatus(),
+                    appointment.getPatient().getFullName(),
+                    appointment.getPatient().getPhoneNumber(),
+                    appointment.getPatient().getCitizenNumber()))
+                    .toList();
         } catch (Exception e) {
             throw new ServiceException("Seçili gün için randevular yüklenirken");
         }
@@ -132,17 +149,18 @@ public class AppointmentServiceImpl implements IAppointmentService {
     public List<AppointmentViewDTO> getAppointmentsForPatient(int patientId, boolean status) {
         try(EntityManager em = emf.createEntityManager()){
             List<Appointment> appointmentList = appointmentRepository.getAppointmentsForPatient(patientId,status,em);
-            return appointmentList.stream().map( raw -> new AppointmentViewDTO(raw.getId(),
-                    raw.getDescription(),
-                    raw.getRecordDate(),
-                    raw.getDoctorName(),
-                    raw.getImplantBrand(),
-                    raw.getScheduledDate(),
-                    raw.getPatient().getId(),
-                    raw.getPatient().getFullName(),
-                    raw.getPatient().getPhoneNumber(),
-                    raw.getPatient().getCitizenNumber())
-            ).collect(toList());
+            return appointmentList.stream().map( appointment -> new AppointmentViewDTO(
+                    appointment.getId(),
+                    appointment.getDescription(),
+                    appointment.getRecordDate(),
+                    appointment.getDoctorName(),
+                    appointment.getImplantBrand(),
+                    appointment.getScheduledDate(),
+                    appointment.getStatus(),
+                    appointment.getPatient().getFullName(),
+                    appointment.getPatient().getPhoneNumber(),
+                    appointment.getPatient().getCitizenNumber()))
+                    .toList();
         }catch (Exception e) {
             throw new ServiceException("Hastaya ait randevular yüklenirken");
         }
@@ -155,16 +173,17 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
         try(EntityManager em = emf.createEntityManager()) {
             notifiedAppointments = appointmentRepository.getNotifiedAppointments(pageIndex, pageSize, em);
-            return notifiedAppointments.stream().map(appointment -> new AppointmentViewDTO(appointment.getId(),
-                     appointment.getDescription(),
-                     appointment.getRecordDate(),
-                     appointment.getDoctorName(),
-                     appointment.getImplantBrand(),
-                     appointment.getScheduledDate(),
-                     appointment.getPatient().getId(),
-                     appointment.getPatient().getFullName(),
-                     appointment.getPatient().getPhoneNumber(),
-                     appointment.getPatient().getCitizenNumber()))
+            return notifiedAppointments.stream().map(appointment -> new AppointmentViewDTO(
+                    appointment.getId(),
+                    appointment.getDescription(),
+                    appointment.getRecordDate(),
+                    appointment.getDoctorName(),
+                    appointment.getImplantBrand(),
+                    appointment.getScheduledDate(),
+                    appointment.getStatus(),
+                    appointment.getPatient().getFullName(),
+                    appointment.getPatient().getPhoneNumber(),
+                    appointment.getPatient().getCitizenNumber()))
                     .toList();
         }catch(Exception e){
             throw new ServiceException("Bitmiş randevular yüklenirken");
@@ -205,14 +224,16 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
             for (Appointment a : dailyAppointments) {
                 if (a.getScheduledDate().isBefore(LocalDate.now()) || a.getScheduledDate().isEqual(LocalDate.now())) {
-                    AlarmedAppointmentDTO alarmedDTO = new AlarmedAppointmentDTO(a.getRecordDate(),
+                    AlarmedAppointmentDTO alarmedDTO = new AlarmedAppointmentDTO(a.getId(),
+                            a.getRecordDate(),
                             a.getPatient().getFullName()
                             , a.getDescription()
                             , a.getPatient().getPhoneNumber()
                             ,a.calculateRemainingForScheduleDate());
                     alarmedAppointments.add(alarmedDTO);
                 } else {
-                    UpcomingAppointmentDTO upcomingAppointmentDTO = new UpcomingAppointmentDTO(a.getRecordDate(),
+                    UpcomingAppointmentDTO upcomingAppointmentDTO = new UpcomingAppointmentDTO(a.getId(),
+                            a.getRecordDate(),
                             a.getPatient().getFullName(),
                             a.calculateRemainingForScheduleDate());
                     upcomingAppointments.add(upcomingAppointmentDTO);
@@ -224,13 +245,11 @@ public class AppointmentServiceImpl implements IAppointmentService {
         } catch (Exception e) {
             throw new ServiceException("Günlük randevular kontrol edilirken");
         }
-
     }
 
     @Override
-    public AppointmentOverlapInfo getNumberOfOverlaps(LocalDate recordDate, String daysAfter, String doctorName) {
-        int daysAfterInteger = Integer.parseInt(daysAfter);
-        LocalDate scheduledDate = recordDate.plusDays(daysAfterInteger);
+    public AppointmentOverlapInfo getOverlapOnScheduledDate(LocalDate scheduledDate, String doctorName) {
+
         try (EntityManager em = emf.createEntityManager()) {
             int overlapCount = appointmentRepository.isOverlapped(scheduledDate,doctorName,em).intValue();
             if (overlapCount > 0) {
@@ -241,5 +260,59 @@ public class AppointmentServiceImpl implements IAppointmentService {
         }catch (Exception e) {
             throw new ServiceException("Hasta çakışması kontrol edilirken");
         }
+    }
+
+
+    @Override
+    public LocalDate calculateScheduledDate(LocalDate prevRecordDate, LocalDate recordDate, LocalDate prevScheduledDate, String daysToAddString) {
+
+        if (prevRecordDate == null) {
+            prevRecordDate = recordDate;
+        }
+
+        int daysToAdd;
+        try {
+            daysToAdd = Integer.parseInt(daysToAddString);
+        }catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Eklenecek gün için rakam girmelisiniz.");
+        }
+
+        int recordDateDiff = (int) ChronoUnit.DAYS.between(prevRecordDate, recordDate); // going to be 0 if recordDate hasn't changed.
+
+
+        if (prevScheduledDate == null) {  // for insertion, daysToAdd is going to added immediately to recordDate, that is going to form
+            return recordDate.plusDays(daysToAdd);
+
+        } else { // for alteration;
+            return prevRecordDate.plusDays(ChronoUnit.DAYS.between(prevRecordDate,prevScheduledDate)) // respecting appointment's previous recordDate and scheduledDate difference
+                    .plusDays(daysToAdd) // daysToAdd input of alteration
+                    .plusDays(recordDateDiff); // respecting the difference between recordDate and scheduledDate when recordDate modified
+        }
+
+    }
+
+    @Override
+    public AppointmentViewDTO getAppointmentDetails(int appointmentId) {
+        try(EntityManager em = emf.createEntityManager()) {
+            Appointment appointment = appointmentRepository.getById(appointmentId,em);
+            return new AppointmentViewDTO(appointment.getId(),
+                    appointment.getDescription(),
+                    appointment.getRecordDate(),
+                    appointment.getDoctorName(),
+                    appointment.getImplantBrand(),
+                    appointment.getScheduledDate(),
+                    appointment.getStatus(),
+                    appointment.getPatient().getFullName(),
+                    appointment.getPatient().getPhoneNumber(),
+                    appointment.getPatient().getCitizenNumber());
+        }catch (Exception e) {
+            throw new ServiceException("Randevu bilgisi yüklenirken");
+        }
+    }
+
+    @Override
+    public boolean isHoliday(LocalDate date) {
+        // will be implemented later
+        return false;
     }
 }

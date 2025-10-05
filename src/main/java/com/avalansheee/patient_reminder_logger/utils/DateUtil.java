@@ -8,10 +8,6 @@ import java.util.Locale;
 
 public class DateUtil {
 
-    public static LocalDate addDays(LocalDate date, int days) {
-        return date.plusDays(days);
-    }
-
     public static String formatDate(LocalDate date) {
         return date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
     }
@@ -27,6 +23,5 @@ public class DateUtil {
     public static String formatMonthYearForTurkish(YearMonth yearMonth) {
         return yearMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", new Locale("tr")));
     }
-
 
 }

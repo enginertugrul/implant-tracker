@@ -188,7 +188,7 @@ public class AdminPanelController extends InteractiveController implements Admin
     }
 
     @FXML
-    private void handleGoToHomePage() {
+    private void handleGoHomePage() {
             Stage currentStage = (Stage) closeButton.getScene().getWindow();
             switchScene(currentStage, ViewFile.HOME_PAGE);
     }

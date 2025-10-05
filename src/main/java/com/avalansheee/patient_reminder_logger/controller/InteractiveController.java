@@ -6,6 +6,7 @@ import com.avalansheee.patient_reminder_logger.controller.alert.AlertController;
 import com.avalansheee.patient_reminder_logger.controller.alert.AuthenticationAlertController;
 import com.avalansheee.patient_reminder_logger.controller.alert.ConfirmationAlertController;
 import com.avalansheee.patient_reminder_logger.di.DependencyInjector;
+import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
@@ -17,12 +18,14 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import java.net.URL;
+
 
 public abstract class InteractiveController extends BaseController {
 
 
 
-    protected void switchScene(Stage stage, ViewFile viewFile, Object needsToBePassedToController) {
+    protected void switchScene(Stage stage, ViewFile viewFile, AppointmentViewDTO appointmentViewDTO) {
         try {
 
 
@@ -31,9 +34,9 @@ public abstract class InteractiveController extends BaseController {
 
 
             InteractiveController controller = loader.getController();
-//            if (controller instanceof AppointmentEditController) {
-//                ((AppointmentEditController) controller).
-//            }
+            if ( appointmentViewDTO != null || controller instanceof AlterationController) {
+                ((AlterationController) controller).setAppointmentView(appointmentViewDTO);
+            }
             DependencyInjector.injectDependencies(controller);
 
             stage.setResizable(true);
@@ -70,8 +73,6 @@ public abstract class InteractiveController extends BaseController {
 
 
     protected Boolean popUpAlert(Alert alert) {
-
-
 
         try {
 
@@ -116,8 +117,7 @@ public abstract class InteractiveController extends BaseController {
 
     protected void playSound(String fileName) {
 
-
-        java.net.URL resource = InteractiveController.class.getResource("/" + fileName);
+        URL resource = InteractiveController.class.getResource("/" + fileName);
         String resourcePath = null;
         if (resource != null) {
             resourcePath = resource.toString();
@@ -127,7 +127,6 @@ public abstract class InteractiveController extends BaseController {
         Media media = new Media(resourcePath);
         MediaPlayer mediaPlayer = new MediaPlayer(media);
         mediaPlayer.play();
-
 
     }
 

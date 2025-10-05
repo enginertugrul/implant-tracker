@@ -24,7 +24,7 @@
                 <VBox.margin>
                     <Insets top="-10.0" />
                 </VBox.margin>
-                <MFXButton onAction="#handleGoToHistory" text="Bitmiş Randevuları Görüntüle" />
+                <MFXButton onAction="#handleGoHistory" text="Bitmiş Randevuları Görüntüle" />
                 <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                     <Image url="@../images/history-icon.png" />
                 </ImageView>
@@ -172,7 +172,7 @@
                     <HBox.margin>
                         <Insets left="150.0" right="100.0" />
                     </HBox.margin>
-                    <MFXButton onAction="#handleGoToInsertion" text="Yeni Randevu Ekle" />
+                    <MFXButton onAction="#handleGoInsertion" text="Yeni Randevu Ekle" />
                     <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                         <Image url="@../images/add-appt-icon.png" />
                     </ImageView>
@@ -181,7 +181,7 @@
                     <HBox.margin>
                         <Insets right="300.0" />
                     </HBox.margin>
-                    <MFXButton buttonType="RAISED" text="Randevu Güncelle">
+                    <MFXButton buttonType="RAISED" onAction="#handleGoAlteration" text="Randevu Güncelle">
                         <HBox.margin>
                             <Insets />
                         </HBox.margin>
@@ -236,7 +236,7 @@
             <ImageView fitHeight="65.0" fitWidth="278.0" pickOnBounds="true" preserveRatio="true" HBox.hgrow="ALWAYS">
                 <Image url="@../images/demo-brand-logo.png" />
             </ImageView>
-            <MFXButton onAction="#handleGoToAdminPanel" text="Admin Paneli" HBox.hgrow="ALWAYS">
+            <MFXButton onAction="#handleGoAdminPanel" text="Admin Paneli" HBox.hgrow="ALWAYS">
                 <HBox.margin>
                     <Insets left="430.0" />
                 </HBox.margin>

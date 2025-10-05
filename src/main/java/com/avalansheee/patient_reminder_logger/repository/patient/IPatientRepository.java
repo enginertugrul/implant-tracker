@@ -9,7 +9,6 @@ public interface IPatientRepository {
 
     void save(Patient patient, EntityManager em);
     void delete(int id, EntityManager em);
-    void update(Patient updatedPatient, EntityManager em);
     Long count(EntityManager em);
     Patient findByCitizenNumber(Long citizenNumber, EntityManager em);
     Patient findById(int id, EntityManager em);

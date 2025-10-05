@@ -71,11 +71,7 @@ public class LoginController extends InteractiveController implements AdminServi
             }
 
         } catch (ServiceException | IllegalArgumentException | DuplicateAdminException | AuthenticationException e) {
-            Alert errorAlert = new Alert.Builder(AlertType.ERROR)
-                    .title("Hata")
-                    .header("Giriş Yapılamadı")
-                    .content(e.getMessage())
-                    .build();
+            Alert errorAlert = Alert.Templates.processFailed("Giriş", e.getMessage());
             popUpAlert(errorAlert);
             passwordField.clear();
         }
@@ -85,7 +81,7 @@ public class LoginController extends InteractiveController implements AdminServi
 
 
     @FXML
-    private void handleGoToAdminPanel() {
+    private void handleGoAdminPanel() {
 
         Stage currentStage = (Stage) usernameField.getScene().getWindow();
 

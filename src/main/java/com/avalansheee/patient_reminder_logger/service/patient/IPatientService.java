@@ -10,7 +10,7 @@ public interface IPatientService {
 
     void createPatient(PatientFormDTO patientFormDTO);
     void deletePatient(int id);
-    void updatePatient(PatientFormDTO updatedPatient);
+    void updatePatient(PatientFormDTO updatedPatient, long prevCitizenNumber);
     Long getNumberOfPatients();
     Patient getPatientById(int id);
     long getSearchResultCountForPagination(String search, boolean searchMode);

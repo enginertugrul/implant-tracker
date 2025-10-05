@@ -13,6 +13,10 @@ import java.util.List;
 public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
+    @Override
+    public Appointment getById(int id, EntityManager em) {
+        return em.find(Appointment.class, id);
+    }
 
     @Override
     public void delete(Integer appointmentId , EntityManager em) {
@@ -95,7 +99,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
         entityGraph.addAttributeNodes("patient");
 
         return em.createQuery(""" 
-                        SELECT a FROM Appointment a 
+                        SELECT a FROM Appointment a
                         WHERE patient.id =: patientId
                         AND a.status = :status
                         """, Appointment.class)

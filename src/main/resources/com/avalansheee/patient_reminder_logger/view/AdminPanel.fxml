@@ -60,7 +60,7 @@
                 <Image url="@../images/admin-management.png"/>
             </ImageView>
          <MFXButton fx:id="deleteButton" layoutX="534.0" layoutY="274.0" onAction="#handleDelete" prefHeight="11.0" prefWidth="84.0" text="Admin Sil" />
-         <MFXButton layoutX="618.0" layoutY="14.0" onAction="#handleGoToHomePage" text="Anasayfa" />
+         <MFXButton layoutX="618.0" layoutY="14.0" onAction="#handleGoHomePage" text="Anasayfa" />
 <!--         <ToggleSwitch fx:id="togglePassword" alignment="CENTER" contentDisplay="CENTER" layoutX="513.0" layoutY="178.0" nodeOrientation="RIGHT_TO_LEFT" onMouseClicked="#handleTogglePassword" prefHeight="20.0" prefWidth="114.0" selected="true" text="Şifreleri Göster" textAlignment="CENTER" wrapText="true" />-->
         </AnchorPane>
     </center>

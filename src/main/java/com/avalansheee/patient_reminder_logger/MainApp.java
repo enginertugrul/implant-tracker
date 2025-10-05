@@ -48,7 +48,7 @@ public class MainApp extends Application {
             // Continue with application startup even if migration fails
         }
 
-        CSSFX.start(); // for only development environment. Increases RAM usage!
+//        CSSFX.start(); // for only development environment. Increases RAM usage!
 
         EntityManagerFactory emf = JPAUtil.getEntityManagerFactory();
 

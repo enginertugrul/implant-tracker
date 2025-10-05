@@ -3,7 +3,6 @@ module com.avalansheee.patient_reminder_logger {
     requires mysql.connector.j;
     requires javafx.media;
     requires MaterialFX;
-    requires org.controlsfx.controls;
     requires com.zaxxer.hikari;
     requires jakarta.persistence;
     requires flyway.core;

@@ -32,22 +32,22 @@ public class Patient {
     @OneToMany (mappedBy = "patient",cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Appointment> appointments;
 
-    public Patient(Long citizenNumber, String fullName, Long phoneNumber) {
+    public Patient(String citizenNumber, String fullName, String phoneNumber) {
         changePatientInfo(citizenNumber, fullName, phoneNumber);
     }
 
-    public void changePatientInfo(Long citizenNumber, String fullName, Long phoneNumber){
-        this.citizenNumber = validateCitizenNumber(citizenNumber);
+    public void changePatientInfo(String citizenNumber, String fullName, String phoneNumber){
         this.fullName = validateFullName(fullName);
+        this.citizenNumber = validateCitizenNumber(citizenNumber);
         this.phoneNumber = validatePhoneNumber(phoneNumber);
     }
 
 
-    private Long validateCitizenNumber(Long citizenNumber) {
-        if(!citizenNumber.toString().matches("\\d{11}")) {
+    private Long validateCitizenNumber(String citizenNumber) {
+        if(!citizenNumber.matches("\\d{11}")) {
             throw new IllegalArgumentException("Geçersiz TC kimlik numarası. TC kimlik numarası 11 haneli olmalıdır.");
         }
-        return citizenNumber;
+        return Long.parseLong(citizenNumber);
     }
 
     private String validateFullName(String fullName) {
@@ -58,7 +58,7 @@ public class Patient {
             throw new IllegalArgumentException("İsim 60 karakterden uzun olamaz!");
         }
 
-        if (fullName.length() < 2) {
+        if (fullName.length() < 3 ) {
             throw new IllegalArgumentException("Hasta tam ismi 2 karakterden fazla olmalıdır !");
         }
 
@@ -66,11 +66,11 @@ public class Patient {
 
     }
 
-    private Long validatePhoneNumber(Long phoneNumber) {
-        if (!phoneNumber.toString().matches("\\d{10}")) {
+    private Long validatePhoneNumber(String phoneNumber) {
+        if (!phoneNumber.matches("\\d{10}")) {
             throw new IllegalArgumentException("Geçersiz telefon numarası. Telefon numarası 10 haneli olmalıdır.");
         }
-        return phoneNumber;
+        return Long.parseLong(phoneNumber);
     }
 
 

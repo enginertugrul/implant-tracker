@@ -6,11 +6,11 @@ import lombok.Getter;
 public enum AlertType {
 
 
-        APPROVED("ApprovedAlert.fxml", "approved-alert.mp3"),
-        CONFIRMATION("ConfirmationAlert.fxml", "confirmation-alert.mp3"),
-        ERROR("ErrorAlert.fxml", "error-alert.mp3"),
-        WARNING("WarningAlert.fxml", "warning-alert.mp3"),
-        AUTHENTICATION("AuthenticationAlert.fxml","authentication-alert.mp3");
+        APPROVED("ApprovedAlert.fxml", "sound/approved-alert.mp3"),
+        CONFIRMATION("ConfirmationAlert.fxml", "sound/confirmation-alert.mp3"),
+        ERROR("ErrorAlert.fxml", "sound/error-alert.mp3"),
+        WARNING("WarningAlert.fxml", "sound/warning-alert.mp3"),
+        AUTHENTICATION("AuthenticationAlert.fxml", "sound/authentication-alert.mp3");
 
         private final String fxmlFile;
         private final String soundFile;

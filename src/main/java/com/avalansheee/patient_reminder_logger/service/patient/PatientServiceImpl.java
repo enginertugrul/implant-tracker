@@ -29,26 +29,18 @@ public class PatientServiceImpl implements IPatientService {
     @Override
     public void createPatient(PatientFormDTO patientFormDTO) {
 
-
-        long citizenNumber = Long.parseLong(patientFormDTO.getCitizenNumber());
-        long phoneNumber = Long.parseLong(patientFormDTO.getPhoneNumber());
-
         EntityTransaction tx = null;
 
         try (EntityManager em = emf.createEntityManager()) {
 
             tx = em.getTransaction();
-
             tx.begin();
-
-            Patient newPatient = new Patient(citizenNumber, patientFormDTO.getFullName(), phoneNumber);
+            Patient newPatient = new Patient(patientFormDTO.getCitizenNumber(), patientFormDTO.getFullName(), patientFormDTO.getPhoneNumber());
 
             patientRepository.save(newPatient, em);
             tx.commit();
-
-
-        } catch (ConstraintViolationException cve) {
-            throw new DuplicatePatientException("TC kimlik numarası: ` " + citizenNumber + " ` zaten kayıtlı.");
+        }catch (ConstraintViolationException cve) {
+            throw new DuplicatePatientException("TC kimlik numarası: ` " + patientFormDTO.getCitizenNumber() + " ` zaten kayıtlı.");
         }catch(IllegalArgumentException ie){
             throw ie;
         } catch (Exception e) {
@@ -77,20 +69,16 @@ public class PatientServiceImpl implements IPatientService {
     }
 
     @Override
-    public void updatePatient(PatientFormDTO updatedPatientDTO) {
-
-        long citizenNumber = Long.parseLong(updatedPatientDTO.getCitizenNumber());
-        long phoneNumber = Long.parseLong(updatedPatientDTO.getPhoneNumber());
+    public void updatePatient(PatientFormDTO updatedPatientDTO,long prevCitizenNumber) {
 
         EntityTransaction tx = null;
         try(EntityManager em = emf.createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
 
-            Patient updatedPatient = patientRepository.findByCitizenNumber(citizenNumber,em);
-            updatedPatient.changePatientInfo(citizenNumber, updatedPatientDTO.getFullName(), phoneNumber);
+            Patient updatedPatient = patientRepository.findByCitizenNumber(prevCitizenNumber,em);
+            updatedPatient.changePatientInfo(updatedPatientDTO.getCitizenNumber(), updatedPatientDTO.getFullName(), updatedPatientDTO.getPhoneNumber());
 
-            patientRepository.update(updatedPatient,em);
             tx.commit();
 
         }catch(IllegalArgumentException ie){
@@ -130,7 +118,6 @@ public class PatientServiceImpl implements IPatientService {
 
     @Override
     public long getSearchResultCountForPagination(String search, boolean searchMode) {
-
         if(search.length() < 3) {
             return 0;
         }
@@ -140,7 +127,6 @@ public class PatientServiceImpl implements IPatientService {
         } catch (Exception e) {
             throw new ServiceException("Hasta arama sonuçları sayılırken");
         }
-
     }
 
     @Override

@@ -92,7 +92,7 @@
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                             <Image url="@../images/add-appt-icon.png" />
                         </ImageView>
-                        <MFXButton onAction="#handleGoToInsertion" text="Randevu Ekle" />
+                        <MFXButton onAction="#handleGoInsertion" text="Randevu Ekle" />
                     </HBox>
                    <HBox alignment="CENTER_RIGHT" prefHeight="35.0" prefWidth="401.0" spacing="7.0">
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
@@ -101,7 +101,7 @@
                         <Insets />
                      </HBox.margin>
                         </ImageView>
-                        <MFXButton onAction="#handleGoToAlteration" text="Randevu Güncelle">
+                        <MFXButton onAction="#handleGoAlteration" text="Randevu Güncelle">
                      <HBox.margin>
                         <Insets />
                      </HBox.margin></MFXButton>

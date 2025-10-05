@@ -10,85 +10,8 @@
     -fx-font-family: "Corbel";
 }
 
-.mfx-button {
-    -fx-font-size: 11px;
-    -fx-font-weight: 900;
-    -fx-background-image: url('../images/insertion-buttons.jpg');
-    -fx-background-size: cover;
-    -fx-cursor: hand;
-}
 
-
-.mfx-button:hover {
-    -fx-opacity: 0.5;
-}
-
-
-
-.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell {
-    -fx-background-image: url('../images/addition-combo-box.jpg');
-    -fx-background-size: cover;
-    -fx-font-size: 11px;
-    -fx-alignment: center;
-}
-.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell .label {
-    -fx-text-fill: black;
-}
-.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover {
-    -fx-opacity: 0.5;
-}
-.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover .label {
-    -fx-text-fill: black;
-    -fx-font-weight: 900;
-    -fx-font-size: 12px;
-}
-.mfx-combo-box .caret .mfx-ripple-generator:hover , .mfx-combo-box .caret:hover{
-    -fx-background-color: darkgrey;
-    -fx-effect: dropshadow(three-pass-box, lightslategrey, 10, 0, 0, 0);
-    -fx-cursor: hand;
-}
-
-
-
-.date-picker {
-    -fx-background-color: darkseagreen;
-}
-.date-picker .text-field {
-    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
-}
-
-
-.custom-text-field {
-    -fx-focus-color: transparent;
-    -fx-effect: dropshadow(three-pass-box, red, 14, 0, 0, 0);
-    -fx-pref-height: 26px;
-}
-
-#descriptionField {
-    -fx-pref-height: 62px;
-}
-
-
-
-
-
-
-.check-box {
-    -fx-focus-color: transparent;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(three-pass-box, white, 10, 0, 0, 0);
-}
-
-
-.check-box:selected .box {
-    -fx-effect: dropshadow(three-pass-box, darkgoldenrod, 10, 0, 0, 0);
-}
-
-
-
-
-
-
+/*   toolbar components    */
 
 #headerBar {
     -fx-background-image: url('../images/insertion-bar.jpg');
@@ -109,9 +32,6 @@
 }
 
 
-
-
-
 #closeButton {
     -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
     -fx-background-image : url('../images/close-icon.png');
@@ -127,8 +47,6 @@
 #closeButton:pressed {
     -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
 }
-
-
 
 
 #toTaskBar {
@@ -151,6 +69,101 @@
 
 
 
+/*   buttons   */
+
+.mfx-button {
+    -fx-font-size: 11px;
+    -fx-font-weight: 900;
+    -fx-background-image: url('../images/insertion-buttons.jpg');
+    -fx-background-size: cover;
+    -fx-cursor: hand;
+}
+
+.mfx-button:hover {
+    -fx-opacity: 0.5;
+}
+
+
+
+
+/*    combo boxes    */
+
+
+.mfx-combo-box {
+    -fx-focus-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.mfx-combo-box .mfx-font-icon {
+    -mfx-color: #50C878;
+
+}
+
+.mfx-combo-box .caret .mfx-ripple-generator:hover,
+.mfx-combo-box .caret:hover{
+    -fx-background-color: #9FE2BF;
+    -fx-cursor: hand;
+}
+
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell {
+    -fx-background-image: url('../images/addition-combo-box.jpg');
+    -fx-background-size: cover;
+    -fx-font-size: 11px;
+    -fx-alignment: center;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell .label {
+    -fx-text-fill: black;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover {
+    -fx-opacity: 0.5;
+}
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover .label {
+    -fx-text-fill: black;
+    -fx-font-weight: 900;
+    -fx-font-size: 12px;
+}
+
+
+
+
+
+/*   common text input fields (for initial setup)   */
+
+.custom-text-input {
+    -fx-focus-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, red, 14, 0, 0, 0);
+}
+
+
+
+
+
+/*   checkboxes   */
+
+.check-box {
+    -fx-focus-color: transparent;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, white, 10, 0, 0, 0);
+}
+
+
+.check-box:selected .box {
+    -fx-effect: dropshadow(three-pass-box, darkgoldenrod, 10, 0, 0, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/*   listview   */
 
 
 #patientListView {
@@ -226,21 +239,7 @@
 
 
 
-
-.mfx-text-field {
-    -fx-focus-color: transparent;
-    -fx-border-color: transparent;
-    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
-    -fx-font-size: 11px;
-}
-
-.mfx-text-field .floating-text {
-    -fx-text-fill: black;
-    -fx-translate-y: 2px;
-    -fx-font-size: 12px;
-    -fx-background-color:  transparent;
-    -fx-effect: dropshadow(three-pass-box, 	#E0FFE0, 10, 0.9, 0, 0);
-}
+/*   section anchorpanes   */
 
 .section-container {
     -fx-background-color: rgba(255, 255, 255, 0.1);
@@ -277,6 +276,10 @@
 
 
 
+
+
+/*   toggle switches   */
+
 #searchModeToggle{
     -fx-background-color: #00A36C;
     -fx-background-radius: 15px;
@@ -307,3 +310,113 @@
     -fx-border-color: transparent;
     -fx-border-radius: 1px;
 }
+
+
+
+/* date picker */
+
+
+.mfx-date-picker {
+    -fx-focus-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.mfx-date-picker .mfx-icon-wrapper .icon {
+    -mfx-size: 15px;
+    -mfx-color: #008080;
+}
+
+.mfx-date-picker .mfx-icon-wrapper {
+    -mfx-size: 25px;
+    -fx-translate-x: 2;
+}
+
+.mfx-date-picker .mfx-icon-wrapper:hover .mfx-ripple-generator {
+    -fx-background-color: #D0F0C0;
+    -fx-cursor: hand;
+}
+
+
+.mfx-date-picker .date-picker-popup .months-combo,
+.mfx-date-picker .date-picker-popup .years-combo {
+    -fx-text-fill: #008080;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-color: #9FE2BF;
+}
+
+
+
+.mfx-date-picker .date-picker-popup .left-arrow .mfx-font-icon,
+.mfx-date-picker .date-picker-popup .right-arrow .mfx-font-icon,
+.mfx-date-picker .date-picker-popup .months-combo .mfx-font-icon,
+.mfx-date-picker .date-picker-popup .years-combo .mfx-font-icon{
+    -mfx-color: #00A36C;
+}
+
+
+.mfx-date-picker .date-picker-popup .months-combo .caret .mfx-ripple-generator:hover,
+.mfx-date-picker .date-picker-popup .years-combo .caret .mfx-ripple-generator:hover,
+.mfx-date-picker .date-picker-popup .months-combo .caret:hover .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .years-combo .caret:hover .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .left-arrow:hover .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .right-arrow:hover .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .mfx-date-cell:hover,
+.mfx-date-picker .date-picker-popup .mfx-date-cell:current:hover{
+    -fx-background-color: #ECFFDC;
+    -fx-font-weight: bold;
+}
+
+.mfx-date-picker .date-picker-popup .mfx-ripple-generator{
+    -mfx-ripple-color: #7DF9FF;
+}
+
+.mfx-date-picker .date-picker-popup .week-day {
+    -fx-text-fill: #000080;
+    -fx-font-weight: 900;
+    -fx-font-size: 13px;
+}
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell {
+    -fx-text-fill: #1da1f2;
+}
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:extra {
+    -fx-text-fill: slategrey;
+}
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:selected,
+.mfx-date-picker .date-picker-popup .mfx-date-cell:current:selected {
+    -fx-background-color: #40B5AD;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:current {
+    -fx-background-color: #4169E1;
+    -fx-text-fill: #B6D0E2;
+}
+
+.mfx-date-picker .date-picker-popup .content {
+    -fx-background-color: #C1E1C1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

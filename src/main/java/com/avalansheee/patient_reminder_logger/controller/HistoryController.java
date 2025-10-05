@@ -11,6 +11,7 @@ import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
 import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.utils.DateUtil;
+import com.avalansheee.patient_reminder_logger.utils.JavaFXUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXRectangleToggleNode;
 import javafx.collections.FXCollections;
@@ -143,13 +144,7 @@ public class HistoryController extends InteractiveController implements Appointm
         } else {
             searchModeToggle.setText("TCKN");
             searchField.setPromptText("Hasta TC numarasına göre ara ...");
-            searchField.setTextFormatter(new TextFormatter<String>(change -> {
-                String newText = change.getControlNewText();
-                if (newText.matches("\\d*")) {
-                    return change;
-                }
-                return null;
-            }));
+            JavaFXUtil.setNumericTextFormatter(searchField,11,true);
         }
         searchField.clear();
 
@@ -311,7 +306,7 @@ public class HistoryController extends InteractiveController implements Appointm
                     if (HistoryController.this.highlightPatientColumns) {
                         getStyleClass().add("history-table-loaded-by-column");
                     }
-                    setText(item.toString());
+                    setText(JavaFXUtil.formatPhoneNumber(item));
                 }
             }
         });
@@ -374,29 +369,25 @@ public class HistoryController extends InteractiveController implements Appointm
                 Alert errorAlert = Alert.Templates.processFailed("Randevu Silme", se.getMessage());
                 popUpAlert(errorAlert);
             }
-
         }
-
         initializeWithAppointmentService();
-
-
     }
 
     @FXML
-    private void handleGoToAlteration() {
+    private void handleGoAlteration() {
 
-        AppointmentViewDTO selectedAppointment = historyTable.getSelectionModel().getSelectedItem();
-        if (selectedAppointment == null) {
+        AppointmentViewDTO appointmentViewDTO = historyTable.getSelectionModel().getSelectedItem();
+        if (appointmentViewDTO == null) {
             Alert alert = Alert.Templates.selectionError("güncelleme","Randevu");
             popUpAlert(alert);
             return;
         }
         Stage currentStage = (Stage) historyTable.getScene().getWindow();
-        switchScene(currentStage, ViewFile.ALTERATION_PAGE, selectedAppointment);
+        switchScene(currentStage, ViewFile.ALTERATION_PAGE, appointmentViewDTO);
     }
 
     @FXML
-    private void handleGoToInsertion() {
+    private void handleGoInsertion() {
 
         Stage currentStage = (Stage) historyTable.getScene().getWindow();
         switchScene(currentStage,ViewFile.INSERTION_PAGE);

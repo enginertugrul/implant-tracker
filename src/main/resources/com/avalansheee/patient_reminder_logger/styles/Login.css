@@ -6,6 +6,8 @@
 }
 
 
+/*   toolbar components   */
+
 #headerBar {
     -fx-background-color: linear-gradient(to right, orangered, mediumblue);
 }
@@ -18,14 +20,9 @@
     -fx-padding: 0 0 0 5;
 }
 
-
-
 #headerBar:pressed {
     -fx-opacity: 0.7;
 }
-
-
-
 
 #closeButton {
     -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
@@ -35,7 +32,6 @@
     -fx-background-position: center;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
     -fx-background-radius: 20px;
-
 }
 
 #closeButton:hover {
@@ -71,7 +67,7 @@
 
 
 
-
+/*   textfieild - passwordfield   */
 
 
 .mfx-text-field {
@@ -114,6 +110,10 @@
     -fx-translate-x: -3px;
 }
 
+
+
+
+/*   buttons   */
 
 .mfx-button {
     -fx-background-color: linear-gradient(to right, mediumblue, orangered);

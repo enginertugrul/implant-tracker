@@ -1,6 +1,5 @@
 package com.avalansheee.patient_reminder_logger.repository.appointment;
 
-import com.avalansheee.patient_reminder_logger.model.dto.appointment.AlarmedAppointmentDTO;
 import com.avalansheee.patient_reminder_logger.model.entity.Appointment;
 import jakarta.persistence.EntityManager;
 
@@ -10,7 +9,7 @@ import java.util.List;
 public interface IAppointmentRepository {
 
 
-
+    Appointment getById(int id, EntityManager em);
     void save(Appointment appointment, EntityManager em);
     void delete(Integer appointmentId, EntityManager em);
     Long count(Boolean status , EntityManager em);

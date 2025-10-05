@@ -29,10 +29,6 @@ public class PatientRepositoryImpl implements IPatientRepository {
         }
     }
 
-    @Override
-    public void update(Patient updatedPatient, EntityManager em) {
-        em.merge(updatedPatient);
-    }
 
     @Override
     public Long count(EntityManager em) {
