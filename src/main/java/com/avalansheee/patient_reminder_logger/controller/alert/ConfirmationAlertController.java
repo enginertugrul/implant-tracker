@@ -6,13 +6,13 @@ import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 public class ConfirmationAlertController extends AlertController {
 
 
-    @FXML private AnchorPane conHeaderBar;
+    @FXML private HBox headerPane;
     @FXML private MFXButton closeButton;
     @FXML private MFXButton sureButton;
 
@@ -30,7 +30,7 @@ public class ConfirmationAlertController extends AlertController {
     public void initialize() {
 
 
-        headerBar = conHeaderBar;
+        super.headerPane = headerPane;
         super.closeButton = closeButton;
         setupWindowControls();
 

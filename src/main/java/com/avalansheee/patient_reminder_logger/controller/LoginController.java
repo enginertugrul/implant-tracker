@@ -8,12 +8,18 @@ import com.avalansheee.patient_reminder_logger.exceptions.DuplicateAdminExceptio
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
 import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
+
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
+
 import javafx.fxml.FXML;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
+
 
 
 
@@ -21,6 +27,7 @@ public class LoginController extends InteractiveController implements AdminServi
 
 
     private IAdminService adminService;
+    private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
 
     @Override
     public void setAdminService(IAdminService adminService) {
@@ -29,7 +36,8 @@ public class LoginController extends InteractiveController implements AdminServi
 
     @FXML private MFXPasswordField passwordField;
     @FXML private MFXTextField usernameField;
-
+    @FXML private MFXButton loginButton;
+    @FXML private MFXButton goAdminPanelButton;
 
 
 
@@ -41,18 +49,28 @@ public class LoginController extends InteractiveController implements AdminServi
 
     @FXML
     public void initialize() {
-        super.windowControls = windowControls;
+        super.headerPane = windowControls;
         super.closeButton = closeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
+
+        prepareFields();
+
     }
 
 
+    private void prepareFields() {
+        passwordField.setOnAction(event -> handleLogin());
+        loginButton.setOnAction(event -> handleLogin());
+        goAdminPanelButton.setOnAction(event -> handleGoAdminPanel());
+
+        eventHandlerRemovers.add(()-> passwordField.setOnAction(null));
+        eventHandlerRemovers.add(()-> loginButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> goAdminPanelButton.setOnAction(null));
+    }
 
 
-
-    @FXML
-    public void handleLogin() {
+    private void handleLogin() {
 
         AdminFormDTO adminFormDTO = new AdminFormDTO(usernameField.getText(), passwordField.getText());
 
@@ -76,11 +94,10 @@ public class LoginController extends InteractiveController implements AdminServi
             passwordField.clear();
         }
 
-
     }
 
 
-    @FXML
+
     private void handleGoAdminPanel() {
 
         Stage currentStage = (Stage) usernameField.getScene().getWindow();
@@ -94,10 +111,14 @@ public class LoginController extends InteractiveController implements AdminServi
             if (popUpAlert(authAlert)) {
                 switchScene(currentStage, ViewFile.ADMIN_PANEL_PAGE);
             }
-
     }
 
-
+    @Override
+    protected void disposeEventHandlers() {
+        eventHandlerRemovers.forEach(Runnable::run);
+        eventHandlerRemovers.clear();
+        nullifyControllerFields();
+    }
 
 
 }

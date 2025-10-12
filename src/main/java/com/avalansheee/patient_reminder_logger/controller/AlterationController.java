@@ -18,87 +18,87 @@ import com.avalansheee.patient_reminder_logger.utils.FileUtil;
 import com.avalansheee.patient_reminder_logger.utils.JavaFXUtil;
 import io.github.palexdev.materialfx.controls.*;
 
-import javafx.event.ActionEvent;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
 
 public class AlterationController extends InteractiveController implements AppointmentServiceAware , PatientServiceAware {
 
-    private IAppointmentService appointmentService;
-    private IPatientService patientService;
-
-    private AppointmentViewDTO appointmentViewDTO;
-
-
-    public void setAppointmentView(AppointmentViewDTO appointmentViewDTO) {
-        this.appointmentViewDTO = appointmentViewDTO;
-        prepareAppointmentFields();
-        preparePatientFields();
-        prepareTextInputControls();
-        switchModes();
-        updateCheckBoxStyle();
-    }
-
-    @Override
-    public void setAppointmentService(IAppointmentService appointmentService) {
-        this.appointmentService = appointmentService;
-    }
-
-    @Override
-    public void setPatientService(IPatientService patientService) {
-        this.patientService = patientService;
-    }
+    @FXML private MFXButton closeButton;
+    @FXML private MFXButton toTaskBar;
+    @FXML private HBox headerPane;
 
 
-
-    @FXML private MFXDatePicker recordDatePicker;
+    @FXML private AnchorPane patientPane;
+    @FXML private AnchorPane patientPaneContainer;
 
     @FXML private TextField patientNameField;
-    @FXML private TextArea descriptionField;
     @FXML private TextField phoneNumberField;
     @FXML private TextField citizenNumberField;
+
+
+    @FXML private AnchorPane appointmentPane;
+    @FXML private AnchorPane appointmentPaneContainer;
+
+    @FXML private MFXDatePicker recordDatePicker;
+    @FXML private TextArea descriptionField;
     @FXML private MFXComboBox<String> doctorChoiceBox;
-
     @FXML private TextField updateScheduledDaysField;
-
     @FXML private MFXComboBox<String> implantBrandChoiceBox;
     @FXML private CheckBox statusCheckBox;
-
-
     @FXML private MFXToggleButton signSwitch;
 
     @FXML private Label currentRecordDateLabel;
     @FXML private Label currentScheduledDateLabel;
 
-    @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
-    @FXML private AnchorPane headerBar;
-
-    @FXML private AnchorPane patientPane;
-    @FXML private AnchorPane patientPaneContainer;
-
-    @FXML private AnchorPane appointmentPane;
-    @FXML private AnchorPane appointmentPaneContainer;
-
 
     @FXML private MFXToggleButton alterationModeSwitch;
 
 
+    @FXML private MFXButton configureDoctorButton;
+    @FXML private MFXButton configureBrandButton;
+    @FXML private MFXButton alterAppointmentButton;
+    @FXML private MFXButton alterPatientButton;
+    @FXML private MFXButton goHistoryButton;
+    @FXML private MFXButton goHomeButton;
 
 
+    private IAppointmentService appointmentService;
+    private IPatientService patientService;
+
+    private AppointmentViewDTO appointmentViewDTO;
+
+    private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
+    private final List<Runnable> textInputControlListeners = new ArrayList<>();
+
+    public void setAppointmentView(AppointmentViewDTO appointmentViewDTO) {
+        this.appointmentViewDTO = appointmentViewDTO;
+        switchModes();
+        prepareTextInputControls();
+        updateCheckBoxStyle();
+    }
+
+    @Override
+    public void setAppointmentService(IAppointmentService appointmentService) { this.appointmentService = appointmentService; }
+
+    @Override
+    public void setPatientService(IPatientService patientService) { this.patientService = patientService; }
 
     @FXML
     private void initialize() {
-        super.headerBar = headerBar;
+        super.headerPane = headerPane;
         super.closeButton = closeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
@@ -120,18 +120,46 @@ public class AlterationController extends InteractiveController implements Appoi
             popUpAlert(alert);
         }
 
-
+        prepareButtons();
     }
 
-//    private void refresh() {
-//        try {
-//            AppointmentViewDTO newAppointmentViewDTO = appointmentService.getAppointmentDetails(appointmentViewDTO.getId());
-//            setAppointmentView(newAppointmentViewDTO);
-//        } catch (ServiceException se) {
-//            Alert errorAlert = Alert.Templates.processFailed("Randevu Yükleme", se.getMessage());
-//            popUpAlert(errorAlert);
-//        }
-//    }
+    private void refreshPage() {
+        try {
+            if (!textInputControlListeners.isEmpty()) {
+                textInputControlListeners.forEach(Runnable::run); // clearing the previous listeners since the predicates might have changed
+                textInputControlListeners.clear();
+            }
+            AppointmentViewDTO newAppointmentViewDTO = appointmentService.getAppointmentDetails(appointmentViewDTO.getId());
+            setAppointmentView(newAppointmentViewDTO);
+        } catch (ServiceException se) {
+            Alert errorAlert = Alert.Templates.processFailed("Randevu Yükleme", se.getMessage());
+            popUpAlert(errorAlert);
+        }
+    }
+
+    private void prepareButtons() {
+        configureDoctorButton.setOnAction(event -> handleConfigureDoctors());
+        configureBrandButton.setOnAction(event -> handleConfigureBrands());
+        statusCheckBox.setOnAction(event -> updateCheckBoxStyle());
+        alterAppointmentButton.setOnAction(event -> handleAlterAppointment());
+        alterPatientButton.setOnAction(event -> handleAlterPatient());
+        goHistoryButton.setOnAction(event -> handleGoHistory());
+        goHomeButton.setOnAction(event -> handleGoHome());
+        alterationModeSwitch.setOnMouseClicked(event -> switchModes());
+        signSwitch.setOnMouseClicked(event -> updateSignSwitchText());
+
+
+        eventHandlerRemovers.add(()->configureBrandButton.setOnAction(null));
+        eventHandlerRemovers.add(()->configureDoctorButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> statusCheckBox.setOnAction(null));
+        eventHandlerRemovers.add(()-> alterAppointmentButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> alterPatientButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> goHistoryButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> goHomeButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> alterationModeSwitch.setOnMouseClicked(null));
+        eventHandlerRemovers.add(()-> signSwitch.setOnMouseClicked(null));
+
+    }
 
 
 
@@ -147,6 +175,7 @@ public class AlterationController extends InteractiveController implements Appoi
         descriptionField.setText(appointmentViewDTO.getDescription());
         doctorChoiceBox.setText(appointmentViewDTO.getDoctorName());
         implantBrandChoiceBox.setText(appointmentViewDTO.getImplantBrand());
+        updateScheduledDaysField.setText("0");
         statusCheckBox.setSelected(appointmentViewDTO.getStatus());
     }
 
@@ -191,20 +220,19 @@ public class AlterationController extends InteractiveController implements Appoi
         validationDataMap.put(implantBrandChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.ofNullable(implantBrandChoiceBox.getText())));
         validationDataMap.put(updateScheduledDaysField,new JavaFXUtil.ValidationData(updateScheduledDatePredicate,Optional.ofNullable(updateScheduledDaysField.getText())));
 
-        JavaFXUtil.highlightInputForPredicates(validationDataMap);
-
+        textInputControlListeners.addAll(JavaFXUtil.highlightInputForPredicates(validationDataMap));
+        // ^^ assigns listeners to the ui components and adding returned garbage collector list elements to local list
 
 
     }
 
 
 
-    @FXML
+
     private void switchModes() {
         if (alterationModeSwitch.isSelected()) {
 
             alterationModeSwitch.setText("Randevuyu Düzenle");
-
 
             patientPaneContainer.getStyleClass().setAll("section-container", "section-container-inactive");
             appointmentPaneContainer.getStyleClass().setAll("section-container", "section-container-active");
@@ -212,7 +240,6 @@ public class AlterationController extends InteractiveController implements Appoi
             patientPane.setDisable(true);
             appointmentPane.setDisable(false);
 
-            preparePatientFields();
         } else {
             alterationModeSwitch.setText("Hastayı Düzenle");
 
@@ -222,12 +249,12 @@ public class AlterationController extends InteractiveController implements Appoi
             patientPane.setDisable(false);
             appointmentPane.setDisable(true);
 
-            prepareAppointmentFields();
         }
+        prepareAppointmentFields();
+        preparePatientFields();
     }
 
 
-    @FXML
     private void updateCheckBoxStyle() {
 
         if(statusCheckBox.isSelected()) {
@@ -247,7 +274,6 @@ public class AlterationController extends InteractiveController implements Appoi
     }
 
 
-    @FXML
     private void updateSignSwitchText() {
         if (signSwitch.isSelected()) {
             signSwitch.setText("+");
@@ -261,7 +287,6 @@ public class AlterationController extends InteractiveController implements Appoi
 
 
 
-    @FXML
     private void handleAlterAppointment() {
 
         try {
@@ -304,18 +329,16 @@ public class AlterationController extends InteractiveController implements Appoi
                     appointmentViewDTO.getFullName() + " adlı hastanın randevusu başarıyla güncellendi .");
             popUpAlert(succeedAlert);
 
-            handleGoHome();
+            refreshPage();
 
         }catch (ServiceException | IllegalArgumentException e){
             Alert errorAlert = Alert.Templates.processFailed("Randevu Güncelleme", e.getMessage());
             popUpAlert(errorAlert);
         }
 
-
     }
 
 
-    @FXML
     private void handleAlterPatient() {
 
         try {
@@ -330,30 +353,23 @@ public class AlterationController extends InteractiveController implements Appoi
             Alert succeedAlert = Alert.Templates.processSucceed("Hasta Güncelleme","Hasta bilgileri başarıyla güncellendi");
             popUpAlert(succeedAlert);
 
-            handleGoHome();
+            refreshPage();
 
         }catch (ServiceException | IllegalArgumentException e){
             Alert errorAlert = Alert.Templates.processFailed("Hasta Güncelleme",e.getMessage());
             popUpAlert(errorAlert);
         }
-
-
     }
 
 
 
 
-
-
-
-    @FXML
     private void handleGoHistory() {
         Stage currentStage = (Stage) patientNameField.getScene().getWindow();
         switchScene(currentStage, ViewFile.HISTORY_PAGE);
     }
 
 
-    @FXML
     private void handleGoHome() {
         Stage currentStage = (Stage) patientNameField.getScene().getWindow();
         switchScene(currentStage,ViewFile.HOME_PAGE);
@@ -361,8 +377,8 @@ public class AlterationController extends InteractiveController implements Appoi
 
 
 
-    @FXML
-    public void handleConfigureDoctors(ActionEvent event) {
+
+    private void handleConfigureDoctors() {
         try {
             FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES, this::popUpAlert);
         } catch (RuntimeException re) {
@@ -372,8 +388,8 @@ public class AlterationController extends InteractiveController implements Appoi
         }
     }
 
-    @FXML
-    public void handleConfigureBrands(ActionEvent event) {
+
+    private void handleConfigureBrands() {
         try {
             FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert);
         } catch (RuntimeException re) {
@@ -383,6 +399,14 @@ public class AlterationController extends InteractiveController implements Appoi
         }
     }
 
+    @Override
+    protected void disposeEventHandlers() {
 
+        eventHandlerRemovers.forEach(Runnable::run);
+        eventHandlerRemovers.clear();
+        textInputControlListeners.forEach(Runnable::run);
+        textInputControlListeners.clear();
+        nullifyControllerFields();
+    }
 }
 

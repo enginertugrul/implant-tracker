@@ -7,19 +7,18 @@
 
 /*   toolbar components   */
 
-#headerBar {
+#headerPane {
     -fx-background-image: url('../images/admin-bar.jpg');
-    -fx-background-size: auto;
 }
 
-#headerBar > .label {
+#headerPane > .label {
     -fx-text-fill: white;
     -fx-font-weight: 900;
     -fx-font-size: 14px;
     -fx-padding: 0 0 0 5;
 }
 
-#headerBar:pressed {
+#headerPane:pressed {
     -fx-opacity: 0.7;
 }
 
@@ -30,7 +29,6 @@
     -fx-background-size: 16px 16px;
     -fx-background-repeat: no-repeat;
     -fx-background-position: center;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
     -fx-background-radius: 20px;
 
 }
@@ -44,6 +42,7 @@
 }
 
 #toTaskBar {
+    -fx-background-color: linear-gradient(to right, #004A2C, #0078BD);
     -fx-background-image : url('../images/to-task-bar-icon.png');
     -fx-background-size: 16px 16px;
     -fx-background-repeat: no-repeat;
@@ -69,8 +68,7 @@
 }
 
 .table-view .column-header {
-    -fx-background-image: url('../images/admin-frame.jpg');
-    -fx-background-size: cover;
+    -fx-background-image: url('../images/admin-column.jpg');
 }
 
 .table-view .column-header .text {

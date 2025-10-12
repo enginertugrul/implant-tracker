@@ -43,13 +43,9 @@ public class AdminRepositoryImpl implements IAdminRepository {
                 SELECT a FROM Admin a WHERE a.username = :username
                 """, Admin.class);
         query.setParameter("username", username);
-        try {
-            return Optional.of(query.getSingleResult());
-        } catch (NoResultException nre) {
-            return Optional.empty();
-        } catch (NonUniqueResultException nure) {
-            throw new DuplicateAdminException("Aynı kullanıcı adına sahip birden fazla admin var! " + username, nure);
-        }
+        query.setMaxResults(1);
+        List<Admin> result = query.getResultList();
+        return result.isEmpty() ? Optional.empty() : Optional.of(result.getFirst());
     }
 
 

@@ -26,48 +26,72 @@ import javafx.stage.Stage;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 
 public class AdminPanelController extends InteractiveController implements AdminServiceAware {
 
-    private IAdminService adminService;
-
-
-
 
     @FXML private MFXPasswordField passwordField;
-
     @FXML private MFXTextField usernameField;
 
 
     @FXML private MFXButton closeButton;
     @FXML private MFXButton toTaskBar;
-    @FXML private HBox windowControls;
+    @FXML private HBox headerPane;
 
-    @FXML private MFXButton goToLoginButton;
+    @FXML private MFXButton logOutButton;
+    @FXML private MFXButton goHomeButton;
+    @FXML private MFXButton deleteButton;
+    @FXML private MFXButton saveButton;
 
     @FXML private TableView<AdminViewDTO> adminsTable;
     @FXML private TableColumn<AdminViewDTO,String> usernameColumn;
     @FXML private TableColumn<AdminViewDTO, LocalDate> createdAtColumn;
     @FXML private TableColumn<AdminViewDTO, LocalDateTime> lastLoginColumn;
 
-    @FXML private MFXButton deleteButton;
+
+    private IAdminService adminService;
 
 
+    @Override
+    public void setAdminService(IAdminService adminService) {
+        this.adminService = adminService;
+        initializeWithAdminService();
+    }
+
+    private void initializeWithAdminService() {
+        loadAdminsTable();
+    }
+
+
+    private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
 
     @FXML
     public void initialize() {
 
-        super.windowControls = windowControls;
+        super.headerPane = headerPane;
         super.closeButton = closeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
         setupAdminsTable();
-
+        prepareFields();
     }
 
+    private void prepareFields() {
+        logOutButton.setOnAction(event -> handleLogout());
+        goHomeButton.setOnAction(event -> handleGoHome());
+        deleteButton.setOnAction(event -> handleDelete());
+        saveButton.setOnAction(event -> handleSave());
+        passwordField.setOnAction(event -> handleSave());
 
+        eventHandlerRemovers.add(()->logOutButton.setOnAction(null));
+        eventHandlerRemovers.add(()->goHomeButton.setOnAction(null));
+        eventHandlerRemovers.add(()->deleteButton.setOnAction(null));
+        eventHandlerRemovers.add(()->saveButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> passwordField.setOnAction(null));
+    }
 
 
 
@@ -79,7 +103,7 @@ public class AdminPanelController extends InteractiveController implements Admin
             ObservableList<AdminViewDTO> allAdminData = FXCollections.observableArrayList(admins);
             adminsTable.setItems(allAdminData);
             deleteButton.setDisable(allAdminData.isEmpty());
-            goToLoginButton.setDisable(allAdminData.isEmpty());
+            logOutButton.setDisable(allAdminData.isEmpty());
         } catch (ServiceException se) {
             Alert.Templates.processFailed("Admin Okuma", se.getMessage());
         }
@@ -99,6 +123,7 @@ public class AdminPanelController extends InteractiveController implements Admin
                 setText(empty || item == null ? null : DateUtil.formatDate(item));
             }
         });
+        eventHandlerRemovers.add(()->createdAtColumn.setCellFactory(null));
 
         lastLoginColumn.setCellFactory(column -> new TableCell<>() {
             @Override
@@ -113,12 +138,12 @@ public class AdminPanelController extends InteractiveController implements Admin
                 }
             }
         });
+        eventHandlerRemovers.add(()-> lastLoginColumn.setCellFactory(null));
 
 
     }
 
 
-    @FXML
     private void handleSave() {
 
     String username = usernameField.getText();
@@ -152,7 +177,7 @@ public class AdminPanelController extends InteractiveController implements Admin
 
 
 
-    @FXML
+
     private void handleDelete() {
 
         AdminViewDTO adminViewDTO = adminsTable.getSelectionModel().getSelectedItem();
@@ -181,28 +206,24 @@ public class AdminPanelController extends InteractiveController implements Admin
     }
 
 
-    @FXML
+
     private void handleLogout() {
         Stage currentStage = (Stage) closeButton.getScene().getWindow();
         switchScene(currentStage, ViewFile.LOGIN_PAGE);
     }
 
-    @FXML
-    private void handleGoHomePage() {
-            Stage currentStage = (Stage) closeButton.getScene().getWindow();
-            switchScene(currentStage, ViewFile.HOME_PAGE);
+
+    private void handleGoHome() {
+        Stage currentStage = (Stage) closeButton.getScene().getWindow();
+        switchScene(currentStage, ViewFile.HOME_PAGE);
     }
+
 
 
     @Override
-    public void setAdminService(IAdminService adminService) {
-        this.adminService = adminService;
-        initializeWithAdminService();
+    protected void disposeEventHandlers() {
+        eventHandlerRemovers.forEach(Runnable::run);
+        eventHandlerRemovers.clear();
+        nullifyControllerFields();
     }
-
-    private void initializeWithAdminService() {
-        loadAdminsTable();
-    }
-
-
 }

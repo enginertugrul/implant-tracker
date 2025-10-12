@@ -19,6 +19,7 @@ import io.github.palexdev.materialfx.controls.MFXRectangleToggleNode;
 import io.github.palexdev.materialfx.effects.DepthLevel;
 import io.github.palexdev.mfxresources.fonts.MFXFontIcon;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -36,21 +37,21 @@ import java.util.*;
 
 public class HomeController extends InteractiveController implements AppointmentServiceAware, PatientServiceAware {
 
-    private IAppointmentService appointmentService;
-    private IPatientService patientService;
+    @FXML private MFXButton minimizeButton;
+    @FXML private MFXButton maximizeButton;
+    @FXML private MFXButton closeButton;
+    @FXML private MFXButton toTaskBar;
+    @FXML private HBox headerPane;
 
 
-    @Override
-    public void setAppointmentService(IAppointmentService appointmentService) {
-        this.appointmentService = appointmentService;
-        initializeWithAppointmentService();
-    }
-
-    @Override
-    public void setPatientService(IPatientService patientService) {
-        this.patientService = patientService;
-        initializeWithPatientService();
-    }
+    @FXML private TableView<List<String>> calendarTable;
+    @FXML private TableColumn<List<String>,String> mondayColumn;
+    @FXML private TableColumn<List<String>,String> tuesdayColumn;
+    @FXML private TableColumn<List<String>,String> wednesdayColumn;
+    @FXML private TableColumn<List<String>,String> thursdayColumn;
+    @FXML private TableColumn<List<String>,String> fridayColumn;
+    @FXML private TableColumn<List<String>,String> saturdayColumn;
+    @FXML private TableColumn<List<String>,String> sundayColumn;
 
     @FXML private TableView<AppointmentViewDTO> appointmentTable;
     @FXML private TableColumn<AppointmentViewDTO, LocalDate> recordDateColumn;
@@ -62,28 +63,6 @@ public class HomeController extends InteractiveController implements Appointment
     @FXML private TableColumn<AppointmentViewDTO, String> implantBrandColumn;
     @FXML private TableColumn<AppointmentViewDTO, LocalDate> scheduledDateColumn;
 
-    @FXML private Label selectedDateLabel;
-    @FXML private Label selectedPatientLabel;
-
-
-    @FXML private TableView<List<String>> calendarTable;
-    @FXML private TableColumn<List<String>,String> sundayColumn;
-    @FXML private TableColumn<List<String>,String> mondayColumn;
-    @FXML private TableColumn<List<String>, String> tuesdayColumn;
-    @FXML private TableColumn<List<String>, String> wednesdayColumn;
-    @FXML private TableColumn<List<String>, String> thursdayColumn;
-    @FXML private TableColumn<List<String>, String> fridayColumn;
-    @FXML private TableColumn<List<String>, String> saturdayColumn;
-    @FXML private Label monthLabel;
-
-    @FXML private TextField searchField;
-
-    private LocalDate selectedDate = LocalDate.now();
-    private YearMonth displayedMonth = YearMonth.from(selectedDate);
-    private boolean highlightRecordDateColumn = true;
-
-
-    protected HashMap<YearMonth,HashSet<Integer>> registeredDaysCache = new HashMap<>();
 
     @FXML private TableView<UpcomingAppointmentDTO> upcomingAppointmentsTable;
     @FXML private TableColumn<UpcomingAppointmentDTO, Integer> upcomingDaysLeftColumn;
@@ -102,26 +81,49 @@ public class HomeController extends InteractiveController implements Appointment
     @FXML private TableColumn<AlarmedAppointmentDTO,Long> alarmedDaysLeftColumn;
     @FXML private TableColumn<AlarmedAppointmentDTO,Void> alarmedUpdateColumn;
 
+    @FXML private Label selectedDateLabel;
+    @FXML private Label selectedPatientLabel;
+    @FXML private Label monthLabel;
     @FXML private Label appointmentCountLabel;
     @FXML private Label patientCountLabel;
 
-    private boolean searchMode = true;
+    @FXML private TextField searchField;
     @FXML private MFXButton searchButton;
     @FXML private MFXRectangleToggleNode searchModeToggle;
     @FXML private Pagination patientPagination;
-    private final int patientTableEntriesPerPage = 4;
 
 
-    @FXML private MFXButton minimizeButton;
-    @FXML private MFXButton maximizeButton;
-    @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
-    @FXML private HBox windowControls;
+    private IAppointmentService appointmentService;
+    private IPatientService patientService;
+
+
+    @Override
+    public void setAppointmentService(IAppointmentService appointmentService) {
+        this.appointmentService = appointmentService;
+        initializeWithAppointmentService();
+    }
+
+    @Override
+    public void setPatientService(IPatientService patientService) {
+        this.patientService = patientService;
+        initializeWithPatientService();
+    }
+
+
+
+    private Boolean searchMode = true;
+    private LocalDate selectedDate = LocalDate.now();
+    private YearMonth displayedMonth = YearMonth.from(selectedDate);
+    private Boolean highlightRecordDateColumn = true;
+    private final HashMap<YearMonth,HashSet<Integer>> registeredDaysCache = new HashMap<>();
+    private final Integer patientTableEntriesPerPage = 4;
+    private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
+
 
     @FXML
     public void initialize() {
 
-        super.windowControls = windowControls;
+        super.headerPane = headerPane;
         super.closeButton = closeButton;
         super.minimizeButton = minimizeButton;
         super.maximizeButton = maximizeButton;
@@ -129,33 +131,51 @@ public class HomeController extends InteractiveController implements Appointment
         setupWindowControls();
         patientPagination.setMaxPageIndicatorCount(patientTableEntriesPerPage);
 
-        patientPagination.currentPageIndexProperty().addListener((observable, oldValue, newValue) ->
-                updatePatientTable(newValue.intValue() + 1, searchField.getText()));
+        ChangeListener<Number> patientPaginationListener = (observable, oldValue, newValue) ->
+                updatePatientTable(newValue.intValue() + 1, searchField.getText());
+
+        patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
+        eventHandlerRemovers.add( () -> patientPagination.currentPageIndexProperty().removeListener(patientPaginationListener));
+
+
+        setupAppointmentTable();
+        setupUpcomingTable();
+        setupPatientTable();
+        setupAlarmedTable();
+        setupCalendarColumns();
+        setupCalendarCellFactory();
+
+        ChangeListener<String> searchFieldListener = (observable, oldValue, newValue) -> {
+            searchButton.setDisable(newValue.length() < 3);
+            patientPagination.setDisable(true);
+            patientTable.setItems(FXCollections.observableArrayList());
+        };
+        searchField.textProperty().addListener(searchFieldListener);
+        eventHandlerRemovers.add( () -> searchField.textProperty().removeListener(searchFieldListener));
 
     }
 
 
     private void initializeWithAppointmentService() {
-
-        setupCalendarColumns();
-        setupCalendarCellFactory();
-
         handleDayCellClick(selectedDate);
-        setupAppointmentTable();
-        setupSearchBar();
-        setupUpcomingTable();
-
-        setupPatientTable();
         setAppointmentCount();
-
-        setupAlarmedTable();
-
         loadDailyTables();
+    }
 
+    private void initializeWithPatientService() {
+        setPatientCount();
+    }
+
+
+    private void refreshPage() {
+        initializeWithAppointmentService();
+        initializeWithPatientService();
+        searchField.clear();
+        registeredDaysCache.clear();
+        searchMode = true;
     }
 
     private void loadDailyTables() {
-
         try {
             DailyCheckedAppointmentDTO dailyDTO = appointmentService.getDailyAppointments();
             loadUpcomingTable(dailyDTO.getUpcomingAppointmentDTOList());
@@ -164,16 +184,7 @@ public class HomeController extends InteractiveController implements Appointment
             Alert errorAlert = Alert.Templates.processFailed("Ana sayfa yükleme", se.getMessage());
             popUpAlert(errorAlert);
         }
-
-
     }
-
-
-    private void initializeWithPatientService() {
-        setPatientCount();
-    }
-
-
 
 
     private List<List<String>> generateCalendarData(YearMonth selectedMonth) {
@@ -213,8 +224,10 @@ public class HomeController extends InteractiveController implements Appointment
             columns[i].setCellValueFactory(cellData ->
                     new SimpleStringProperty(cellData.getValue().get(dayIndex))
             );
+            eventHandlerRemovers.add( ()-> columns[dayIndex].setCellValueFactory(null) );
         }
     }
+
 
 
 
@@ -265,11 +278,15 @@ public class HomeController extends InteractiveController implements Appointment
                             upcomingAppointmentsTable.getSelectionModel().clearSelection();
                             handleDayCellClick(cellDate);
                         });
+                        eventHandlerRemovers.add( ()->this.setOnMouseClicked(null));
                     }
                 }
             });
+            eventHandlerRemovers.add( ()->column.setCellFactory(null));
         }
     }
+
+
 
     private String getCellStyle(boolean isRegistered, boolean isSelected) {
         if (isSelected) {
@@ -308,7 +325,6 @@ public class HomeController extends InteractiveController implements Appointment
     }
 
     private void handleDayCellClick(LocalDate navigateToDate) {
-
         selectedDate = navigateToDate;
 
         if (navigateToDate == null) {
@@ -352,6 +368,7 @@ public class HomeController extends InteractiveController implements Appointment
                 }
             }
         });
+        eventHandlerRemovers.add( ()-> recordDateColumn.setCellFactory(null));
 
         citizenNumberColumn.setCellFactory(column -> new TableCell<>() {
             @Override
@@ -368,6 +385,7 @@ public class HomeController extends InteractiveController implements Appointment
                 }
             }
         });
+        eventHandlerRemovers.add( ()-> citizenNumberColumn.setCellFactory(null));
 
         fullNameColumn.setCellFactory(column -> new TableCell<>() {
             @Override
@@ -384,6 +402,7 @@ public class HomeController extends InteractiveController implements Appointment
                 }
             }
         });
+        eventHandlerRemovers.add( ()-> fullNameColumn.setCellFactory(null));
 
         phoneNumberColumn.setCellFactory(column -> new TableCell<>() {
             @Override
@@ -396,18 +415,11 @@ public class HomeController extends InteractiveController implements Appointment
                     if (!HomeController.this.highlightRecordDateColumn) {
                         getStyleClass().add("appointment-table-loaded-by-column");
                     }
-//                    StringBuilder formatted = new StringBuilder();
-//                    for (int i = 0; i < item.toString().length(); i++) {
-//                        formatted.append(item.toString().charAt(i));
-//                        if ((i == 2 || i == 5 || i == 7) && i < item.toString().length() - 1) {
-//                            formatted.append(" ");
-//                        }
-//                    }
                     setText(JavaFXUtil.formatPhoneNumber(item));
-//                    setText(item.toString());
                 }
             }
         });
+        eventHandlerRemovers.add( ()-> phoneNumberColumn.setCellFactory(null));
 
 
 
@@ -418,6 +430,7 @@ public class HomeController extends InteractiveController implements Appointment
                 setText(empty || item == null ? null : DateUtil.formatDate(item));
             }
         });
+        eventHandlerRemovers.add( ()-> scheduledDateColumn.setCellFactory(null));
 
     }
 
@@ -445,6 +458,7 @@ public class HomeController extends InteractiveController implements Appointment
             searchField.clear();
             alarmedTable.getSelectionModel().clearSelection();
         });
+        eventHandlerRemovers.add( () -> upcomingAppointmentsTable.setOnMouseClicked(null));
 
     }
 
@@ -484,6 +498,7 @@ public class HomeController extends InteractiveController implements Appointment
                 }
             }
         });
+        eventHandlerRemovers.add( ()->patientNameColumn.setCellFactory(null));
 
 
         patientCitizenNumberColumn.setCellValueFactory(new PropertyValueFactory<>("citizenNumber"));
@@ -509,18 +524,12 @@ public class HomeController extends InteractiveController implements Appointment
                                     patient.getFullName() + " adlı hasta başarıyla silindi.");
                             popUpAlert(succeedAlert);
 
-                            registeredDaysCache.clear();
-                            searchField.clear();
-                            initializeWithPatientService();
-                            initializeWithAppointmentService();
+                            refreshPage();
                         } catch (ServiceException se) {
                             Alert errorAlert = Alert.Templates.processFailed("Hasta Silme", se.getMessage());
                             popUpAlert(errorAlert);
                         }
                     }
-
-
-
 
                 });
             }
@@ -535,6 +544,7 @@ public class HomeController extends InteractiveController implements Appointment
                 }
             }
         });
+        eventHandlerRemovers.add( ()->patientDeleteColumn.setCellFactory(null));
 
         patientTable.setOnMouseClicked(event -> {
             PatientViewDTO selectedPatientDto = patientTable.getSelectionModel().getSelectedItem();
@@ -544,9 +554,8 @@ public class HomeController extends InteractiveController implements Appointment
                 handleDayCellClick(null);
                 loadAppointmentsTableByPatient(selectedPatientDto);
             }
-
-
         });
+        eventHandlerRemovers.add( ()->patientTable.setOnMouseClicked(null));
     }
 
 
@@ -614,14 +623,6 @@ public class HomeController extends InteractiveController implements Appointment
         }
     }
 
-    private void setupSearchBar() {
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-            searchButton.setDisable(newValue.length() < 3);
-            patientPagination.setDisable(true);
-            patientTable.setItems(FXCollections.observableArrayList()); // clearing the patient table
-        });
-    }
-
 
 
     private void setupAlarmedTable() {
@@ -643,6 +644,7 @@ public class HomeController extends InteractiveController implements Appointment
                 }
             }
         });
+        eventHandlerRemovers.add( ()->alarmedPhoneNumberColumn.setCellFactory(null));
 
 
         alarmedDaysLeftColumn.setCellFactory(column -> new TableCell<>() {
@@ -665,6 +667,7 @@ public class HomeController extends InteractiveController implements Appointment
                 }
             }
         });
+        eventHandlerRemovers.add( ()->alarmedDaysLeftColumn.setCellFactory(null));
 
         alarmedUpdateColumn.setCellFactory(col -> new TableCell<>() {
             private final MFXButton updateButton = new MFXButton("Güncelle");
@@ -703,6 +706,8 @@ public class HomeController extends InteractiveController implements Appointment
             }
         });
 
+        eventHandlerRemovers.add(()->alarmedUpdateColumn.setCellFactory(null));
+
         alarmedTable.setOnMouseClicked(event -> {
 
             AlarmedAppointmentDTO alarmedDTO = alarmedTable.getSelectionModel().getSelectedItem();
@@ -712,9 +717,8 @@ public class HomeController extends InteractiveController implements Appointment
                 handleDayCellClick(alarmedDTO.getRecordDate());
                 handleAppointmentCellClick(alarmedDTO.getAppointmentId());
             }
-
-
         });
+        eventHandlerRemovers.add( ()->alarmedTable.setOnMouseClicked(null));
 
     }
 
@@ -800,9 +804,7 @@ public class HomeController extends InteractiveController implements Appointment
                 return;
             }
 
-            initialize();
-            initializeWithAppointmentService();
-            initializeWithPatientService();
+            refreshPage();
 
         }
 
@@ -844,7 +846,6 @@ public class HomeController extends InteractiveController implements Appointment
 
     private void loadAppointmentsTableByPatient(PatientViewDTO patientViewDTO) {
 
-
         selectedDateLabel.setText("Seçili Gün: -------------");
         selectedDateLabel.getStyleClass().clear();
         selectedDateLabel.getStyleClass().add("normalize-indicator-label");
@@ -852,7 +853,6 @@ public class HomeController extends InteractiveController implements Appointment
         selectedPatientLabel.setText("Seçili Hasta: " + patientViewDTO.getFullName());
         selectedPatientLabel.getStyleClass().clear();
         selectedPatientLabel.getStyleClass().add("highlight-indicator-label");
-
 
         try {
             List<AppointmentViewDTO> appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getId(),false);
@@ -870,7 +870,7 @@ public class HomeController extends InteractiveController implements Appointment
 
     private void setAppointmentCount() {
         try {
-            appointmentCountLabel.setText("Toplam Randevu Sayısı : " + appointmentService.getNumberOfAppointments(false));
+            appointmentCountLabel.setText("Toplam Alarmlı Randevu Sayısı : " + appointmentService.getNumberOfAppointments(false));
         }catch (ServiceException se){
             Alert errorAlert = Alert.Templates.processFailed("Randevu Sayısı Alma", se.getMessage());
             popUpAlert(errorAlert);
@@ -901,7 +901,7 @@ public class HomeController extends InteractiveController implements Appointment
 
     @FXML
     private void handleGoInsertion(){
-        Stage currentStage = (Stage) appointmentTable.getScene().getWindow();
+        Stage currentStage = (Stage) headerPane.getScene().getWindow();
         switchScene(currentStage, ViewFile.INSERTION_PAGE);
     }
 
@@ -935,8 +935,15 @@ public class HomeController extends InteractiveController implements Appointment
 
     @FXML
     private void handleLogout(ActionEvent event) {
-        Stage currentStage = (Stage) appointmentTable.getScene().getWindow();
+        Stage currentStage = (Stage) headerPane.getScene().getWindow();
         switchScene(currentStage,ViewFile.LOGIN_PAGE);
+    }
+
+    @Override
+    protected void disposeEventHandlers() {
+        eventHandlerRemovers.forEach(Runnable::run);
+        eventHandlerRemovers.clear();
+        nullifyControllerFields();
     }
 
 

@@ -14,7 +14,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -23,7 +23,7 @@ public class AuthenticationAlertController extends AlertController implements Ad
     private IAdminService adminService;
 
 
-    @FXML private AnchorPane authHeaderBar;
+    @FXML private HBox headerPane;
     @FXML private MFXButton closeButton;
 
 
@@ -44,7 +44,7 @@ public class AuthenticationAlertController extends AlertController implements Ad
     @FXML
     public void initialize() {
 
-        headerBar = authHeaderBar;
+        super.headerPane = headerPane;
         super.closeButton = closeButton;
         setupWindowControls();
 

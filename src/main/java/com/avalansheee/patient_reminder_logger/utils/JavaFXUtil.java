@@ -1,11 +1,14 @@
 package com.avalansheee.patient_reminder_logger.utils;
 
+import javafx.beans.value.ChangeListener;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputControl;
 import lombok.Getter;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -26,28 +29,36 @@ public class JavaFXUtil {
     }
 
 
+    public static List<Runnable> highlightInputForPredicates(HashMap<TextInputControl, ValidationData> inputControlValidationMap) {
 
-
-    public static void highlightInputForPredicates(HashMap<TextInputControl, ValidationData> inputControlValidationMap) {
+        List<Runnable> listenersList = new ArrayList<>();
 
         for (TextInputControl key : inputControlValidationMap.keySet()) {
-            key.textProperty().addListener((observable, oldValue, newValue) -> {
+
+            ChangeListener<String> listener = (observable, oldValue, newValue) -> {
+
+                key.getStyleClass().removeLast();
 
                 if (inputControlValidationMap.get(key).getFieldPredicate().test(newValue)) {
-                    key.setStyle("-fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);");
+                    key.getStyleClass().add("invalid-text-input");
                 } else {
 
-                    if ( inputControlValidationMap.get(key).getOriginalData().isPresent() && !(inputControlValidationMap.get(key).getOriginalData().get().equals(newValue))) {
-                        key.setStyle("-fx-effect: dropshadow(three-pass-box, purple, 10, 0, 0, 0);");
-                        System.out.println("comparison failed between" +"=" + inputControlValidationMap.get(key).getOriginalData().get() +" - " + newValue);
+                    if (inputControlValidationMap.get(key).getOriginalData().isPresent() && !(inputControlValidationMap.get(key).getOriginalData().get().equals(newValue))) {
+                        key.getStyleClass().add("changed-text-input");
                         return;
                     }
 
-                    key.setStyle("-fx-effect: dropshadow(three-pass-box, green, 10, 0, 0, 0);");
+                    key.getStyleClass().add("valid-text-input");
                 }
+            };
 
-            });
+            key.getStyleClass().removeLast();
+            key.getStyleClass().add("initial-text-input");
+
+            key.textProperty().addListener(listener);
+            listenersList.add(()-> key.textProperty().removeListener(listener));
         }
+        return listenersList;
     }
 
 

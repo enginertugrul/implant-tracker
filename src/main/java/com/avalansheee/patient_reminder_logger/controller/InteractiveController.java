@@ -7,10 +7,10 @@ import com.avalansheee.patient_reminder_logger.controller.alert.AuthenticationAl
 import com.avalansheee.patient_reminder_logger.controller.alert.ConfirmationAlertController;
 import com.avalansheee.patient_reminder_logger.di.DependencyInjector;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.Region;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.paint.Color;
@@ -26,12 +26,18 @@ public abstract class InteractiveController extends BaseController {
 
 
     protected void switchScene(Stage stage, ViewFile viewFile, AppointmentViewDTO appointmentViewDTO) {
+
+        Platform.runLater(() -> {
+            disposeHeaderBarEventHandlers();
+            disposeEventHandlers();
+        });
+
         try {
 
+            stage.setScene(null);
 
             FXMLLoader loader = new FXMLLoader(InteractiveController.class.getResource(viewFile.getFileName()));
-            Region mainPane = loader.load(); // some views are AnchorPane, some are BorderPane, common superclass (Region) to handle both
-
+            BorderPane mainPane = loader.load();
 
             InteractiveController controller = loader.getController();
             if ( appointmentViewDTO != null || controller instanceof AlterationController) {
@@ -49,8 +55,6 @@ public abstract class InteractiveController extends BaseController {
                 stage.setWidth(mainPane.getPrefWidth());
                 stage.setHeight(mainPane.getPrefHeight());
             }
-
-
 
 
             Scene newScene = new Scene(mainPane);
@@ -130,6 +134,7 @@ public abstract class InteractiveController extends BaseController {
 
     }
 
+    protected abstract void disposeEventHandlers();
 
 
 

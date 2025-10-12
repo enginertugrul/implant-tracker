@@ -13,22 +13,21 @@
 
 /*   toolbar components    */
 
-#headerBar {
-    -fx-background-image: url('../images/insertion-bar.jpg');
-    -fx-background-size: cover;
+#headerPane {
+    -fx-background-color: linear-gradient(to bottom,  mediumspringgreen, mediumaquamarine );
 }
-#headerBar:pressed {
+#headerPane:pressed {
     -fx-opacity: 0.7;
 }
-#headerBar .label {
+#headerPane .label {
     -fx-text-fill: darkblue;
     -fx-font-weight: 900;
     -fx-font-size: 13px;
 }
 
-.split-pane-divider {
-    -fx-background-color: transparent;
-    -fx-padding: 1px;
+.separator:horizontal .line{
+    -fx-background-color: mediumspringgreen;
+    -fx-effect: dropshadow(three-pass-box,springgreen,10,0,0,0);
 }
 
 
@@ -107,7 +106,7 @@
 
 
 .mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell {
-    -fx-background-image: url('../images/addition-combo-box.jpg');
+    -fx-background-image: url('../images/insertion-combo-box.jpg');
     -fx-background-size: cover;
     -fx-font-size: 11px;
     -fx-alignment: center;
@@ -130,10 +129,23 @@
 
 /*   common text input fields (for initial setup)   */
 
-.custom-text-input {
+.initial-text-input {
     -fx-focus-color: transparent;
     -fx-effect: dropshadow(three-pass-box, red, 14, 0, 0, 0);
 }
+
+.valid-text-input {
+    -fx-focus-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, springgreen, 14, 0, 0, 0);
+}
+
+.invalid-text-input{
+    -fx-focus-color: transparent;
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
+}
+
+
 
 
 
@@ -278,6 +290,9 @@
 
 
 
+
+
+
 /*   toggle switches   */
 
 #searchModeToggle{
@@ -310,6 +325,11 @@
     -fx-border-color: transparent;
     -fx-border-radius: 1px;
 }
+
+
+
+
+
 
 
 

@@ -8,11 +8,11 @@
 
 /*   toolbar components   */
 
-#headerBar {
+#headerPane {
     -fx-background-color: linear-gradient(to right, orangered, mediumblue);
 }
 
-#headerBar > .label {
+#headerPane > .label {
 
     -fx-text-fill: white;
     -fx-font-weight: 900;
@@ -20,7 +20,7 @@
     -fx-padding: 0 0 0 5;
 }
 
-#headerBar:pressed {
+#headerPane:pressed {
     -fx-opacity: 0.7;
 }
 

@@ -2,7 +2,10 @@
 .root {
     -fx-font-family: Corbel;
 }
-
+#updatePane {
+    -fx-background-image: url('../images/alteration-background.jpg');
+    -fx-background-size: cover;
+}
 
 /*   toolbar components   */
 
@@ -35,21 +38,21 @@
 #toTaskBar:pressed {
     -fx-background-color: linear-gradient(to bottom, darkgoldenrod, coral);
 }
-#updatePane {
-    -fx-background-image: url('../images/alteration-buttons.jpg');
-    -fx-background-size: cover;
-}
-#headerBar {
+
+#headerPane {
     -fx-background-image: url('../images/alteration-bar.jpg');
     -fx-background-size: cover;
 }
-#headerBar:pressed {
+#headerPane:pressed {
     -fx-opacity: 0.7;
 }
-.split-pane-divider {
-    -fx-background-color: transparent;
+
+.separator:horizontal .line {
+    -fx-background-color: #FFBF00;
+    -fx-effect: dropshadow(three-pass-box, #FFBF00, 7, 0, 0, 0);
     -fx-padding: 1px;
 }
+
 
 
 /*   date picker   */
@@ -204,15 +207,31 @@
 
 
 
-/*   common text input fields (for initial setup)   */
+/*   common text input fields   */
 
-.custom-text-input {
+.initial-text-input {
     -fx-focus-color: transparent;
     -fx-border-color: transparent;
-    -fx-effect: dropshadow(three-pass-box, green, 10, 0, 0, 0);
+    -fx-effect: dropshadow(three-pass-box, springgreen, 10, 0, 0, 0);
 }
 
+.valid-text-input{
+    -fx-focus-color: transparent;
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, springgreen, 10, 0, 0, 0);
+}
 
+.invalid-text-input{
+    -fx-focus-color: transparent;
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
+}
+
+.changed-text-input{
+    -fx-focus-color: transparent;
+    -fx-border-color: transparent;
+    -fx-effect: dropshadow(three-pass-box, purple, 10, 0, 0, 0);
+}
 
 /*    combo boxes   */
 
@@ -262,7 +281,8 @@
 .mfx-button {
     -fx-font-size: 11px;
     -fx-font-weight: 900;
-    -fx-background-image: url('../images/alteration-background.jpg');
+    -fx-background-image: url('../images/alteration-buttons.jpg');
+    -fx-effect: dropshadow(three-pass-box, coral , 10,0,0,0);
     -fx-background-size: cover;
     -fx-cursor: hand;
 }

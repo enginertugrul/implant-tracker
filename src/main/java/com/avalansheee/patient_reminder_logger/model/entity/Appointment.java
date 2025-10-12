@@ -93,7 +93,7 @@ public class Appointment {
             throw new IllegalArgumentException("Planlanan tarih boş bırakılamaz !");
         }
 
-        if( !(scheduledDate.isAfter(this.recordDate)) ) {
+        if( !(scheduledDate.isAfter(this.recordDate)) && this.status == false) {
             throw new IllegalArgumentException("Planladığınız tarih, randevu eklenme tarihinden sonra olmalıdır!");
         }
 

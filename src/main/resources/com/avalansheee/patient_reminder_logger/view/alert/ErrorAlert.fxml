@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0" prefWidth="458.0"  stylesheets="@../../styles/Alerts.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.alert.ErrorAlertController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0" prefWidth="458.0" stylesheets="@../../styles/Alerts.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.alert.ErrorAlertController">
     <top>
-        <AnchorPane id="headerAnch" fx:id="errorHeaderBar" layoutX="213.0" layoutY="37.0" prefHeight="26.0" prefWidth="460.0">
-            <MFXButton id="closeButton" fx:id="closeButton" layoutX="430.0" layoutY="2.0" prefHeight="25.0" prefWidth="25.0" text="" />
-            <Label fx:id="errorTitleLabel" layoutX="45.0" layoutY="4.0" prefHeight="19.0" prefWidth="258.0" text="Başlık" textFill="WHITE" />
-            <ImageView fitHeight="33.0" fitWidth="34.0" layoutX="5.0" layoutY="1.0" pickOnBounds="true" preserveRatio="true">
-                <Image url="@../../images/app-bar-logo.png" />
-            </ImageView>
-        </AnchorPane>
+         <HBox id="headerAnch" fx:id="headerPane">
+             <ImageView fitHeight="33.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
+                 <Image url="@../../images/app-bar-logo.png" />
+                 <HBox.margin>
+                     <Insets left="5.0" />
+                 </HBox.margin>
+             </ImageView>
+             <Label fx:id="errorTitleLabel" prefHeight="19.0" prefWidth="284.0" text="Başlık" textFill="WHITE">
+                 <HBox.margin>
+                     <Insets left="3.0" top="3.0" />
+                 </HBox.margin>
+             </Label>
+             <MFXButton id="closeButton" fx:id="closeButton" prefHeight="25.0" prefWidth="25.0" text="">
+                 <HBox.margin>
+                     <Insets left="103.0" top="1.0" />
+                 </HBox.margin>
+             </MFXButton>
+         </HBox>
     </top>
 
     <center>

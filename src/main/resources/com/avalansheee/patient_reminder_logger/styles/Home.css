@@ -13,17 +13,17 @@
 
 
 
-#headerBar {
+#headerPane {
     -fx-background-image: url('../images/home-bar.jpg');
     -fx-background-size: contain;
     -fx-pref-height: 22px;
 }
 
-#headerBar:pressed {
+#headerPane:pressed {
     -fx-opacity: 0.6;
 }
 
-#headerBar > .label {
+#headerPane > .label {
     -fx-text-fill: black;
     -fx-font-weight: 900;
     -fx-font-size: 14px;
@@ -118,8 +118,7 @@
 /*   tables   */
 
 .default-home-table .column-header {
-    -fx-background-image: url('../images/home-table-column-header.jpg');
-    -fx-background-size: cover;
+    -fx-background-color: linear-gradient(to bottom, lightseagreen, royalblue);
 }
 
 .default-home-table .column-header {
@@ -165,13 +164,12 @@
 
 
 #calendarTable {
-    -fx-background-image: url('../images/calendar-background.jpg');
+    -fx-background-image: url('../images/home-calendar-background.jpg');
     -fx-background-size: cover;
     -fx-effect: dropshadow(three-pass-box, lightskyblue, 10, 0, 0, 0);
 }
 
 #calendarTable .table-row-cell {
-
     -fx-background-color: radial-gradient(focus-distance 0%, center 50% 50%, radius 50%, transparent, transparent);
     -fx-cursor: hand;
     -fx-cell-size: 28px;
@@ -184,8 +182,7 @@
 }
 
 #calendarTable .column-header {
-    -fx-background-image: url('../images/home-table-column-background.jpg');
-    -fx-background-size: cover;
+    -fx-background-image: url('../images/home-calendar-column-background.jpg');
     -fx-padding: 1 1 1 1;
 }
 #calendarTable .column-header .label {

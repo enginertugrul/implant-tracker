@@ -6,42 +6,50 @@ import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class BaseController {
+
+    private final List<Runnable> headerBarEventHandlerRemovers = new ArrayList<>();
 
     protected double xOffset = 0;
     protected double yOffset = 0;
 
-    static Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
-    static final double SCREEN_WIDTH = screenBounds.getWidth();
-    static final double SCREEN_HEIGHT = screenBounds.getHeight();
 
-    @FXML protected AnchorPane headerBar;
+    protected Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+    protected final double SCREEN_WIDTH = screenBounds.getWidth();
+    protected final double SCREEN_HEIGHT = screenBounds.getHeight();
+
+    @FXML protected HBox headerPane;
     @FXML protected MFXButton closeButton;
     @FXML protected MFXButton minimizeButton;
     @FXML protected MFXButton maximizeButton;
     @FXML protected MFXButton toTaskBar;
-    @FXML protected HBox windowControls;
 
 
 
     protected void setupWindowControls() {
 
-        if (windowControls != null) {
-            windowControls.setOnMousePressed(event -> {
+        if (headerPane != null) {
+            headerPane.setOnMousePressed(event -> {
                 xOffset = event.getSceneX();
                 yOffset = event.getSceneY();
             });
 
-            windowControls.setOnMouseDragged(event -> {
+            headerPane.setOnMouseDragged(event -> {
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
                 stage.setX(event.getScreenX() - xOffset);
                 stage.setY(event.getScreenY() - yOffset);
             });
+
+            headerBarEventHandlerRemovers.add(()-> headerPane.setOnMousePressed(null));
+            headerBarEventHandlerRemovers.add(()-> headerPane.setOnMouseDragged(null));
         }
 
 
@@ -50,6 +58,7 @@ public abstract class BaseController {
                 Stage stage = (Stage) toTaskBar.getScene().getWindow();
                 stage.setIconified(true);
             });
+            headerBarEventHandlerRemovers.add(()-> toTaskBar.setOnAction(null));
         }
 
         if (maximizeButton != null) {
@@ -63,6 +72,7 @@ public abstract class BaseController {
                     maximizeButton.setVisible(false);
                 }
             });
+            headerBarEventHandlerRemovers.add(()-> maximizeButton.setOnAction(null));
         }
 
         if (minimizeButton != null) {
@@ -73,6 +83,7 @@ public abstract class BaseController {
                 minimizeButton.setVisible(false);
                 if (maximizeButton != null) maximizeButton.setVisible(true);
             });
+            headerBarEventHandlerRemovers.add(()-> minimizeButton.setOnAction(null));
         }
 
         if (closeButton != null) {
@@ -80,23 +91,28 @@ public abstract class BaseController {
                 Stage stage = (Stage) closeButton.getScene().getWindow();
                 stage.close();
             });
+            headerBarEventHandlerRemovers.add(()-> closeButton.setOnAction(null));
         }
 
+    }
 
 
-        if (headerBar != null) {
-            headerBar.setOnMousePressed(event -> {
-                xOffset = event.getSceneX();
-                yOffset = event.getSceneY();
-            });
+    protected void disposeHeaderBarEventHandlers() {
+        headerBarEventHandlerRemovers.forEach(Runnable::run);
+        headerBarEventHandlerRemovers.clear();
+    }
 
-            headerBar.setOnMouseDragged(event -> {
-                Stage stage = (Stage) ((AnchorPane) event.getSource()).getScene().getWindow();
-                stage.setX(event.getScreenX() - xOffset);
-                stage.setY(event.getScreenY() - yOffset);
-            });
+    protected void nullifyControllerFields() {
+        for (Field field : this.getClass().getDeclaredFields()) {
+            field.setAccessible(true);
+            try {
+                if (field.get(this) != null) {
+                    field.set(this, null);
+                }
+            } catch (IllegalAccessException e) {
+                e.printStackTrace();
+            }
         }
-
     }
 
 

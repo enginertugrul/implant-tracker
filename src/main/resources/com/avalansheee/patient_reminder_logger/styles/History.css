@@ -3,7 +3,7 @@
     -fx-font-weight: bold;
 }
 
-#donePane {
+#historyPane {
     -fx-background-image: url('../images/history-background.jpg');
     -fx-background-size: cover;
     -fx-background-repeat: no-repeat;
@@ -11,14 +11,14 @@
 
 /*   toolbar components   */
 
-#headerBar {
+#headerPane {
     -fx-background-image: url('../images/history-bar.jpg');
     -fx-background-size: cover;
 }
-#headerBar:pressed {
+#headerPane:pressed {
     -fx-opacity: 0.7;
 }
-#headerBar .label {
+#headerPane .label {
     -fx-text-fill: darkblue;
     -fx-font-weight: 900;
     -fx-font-size: 13px;

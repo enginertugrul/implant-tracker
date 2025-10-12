@@ -18,182 +18,212 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane id="donePane" stylesheets="@../styles/History.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.HistoryController">
+<BorderPane id="historyPane" stylesheets="@../styles/History.css" xmlns="http://javafx.com/javafx/23.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.avalansheee.patient_reminder_logger.controller.HistoryController">
     <top>
         <VBox prefHeight="33.0" prefWidth="1203.0" BorderPane.alignment="CENTER">
-            <HBox id="headerBar" fx:id="windowControls" alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 5 10 5 10;">
+            <HBox id="headerPane" fx:id="headerPane" alignment="CENTER_LEFT" spacing="10"
+                  style="-fx-padding: 5 10 5 10;">
                 <ImageView fitHeight="25.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../images/app-bar-logo.png" />
+                    <Image url="@../images/app-bar-logo.png"/>
                 </ImageView>
-                <Label text="Biten Randevular" />
-                <HBox HBox.hgrow="ALWAYS" />
+                <Label text="Biten Randevular"/>
+                <HBox HBox.hgrow="ALWAYS"/>
                 <MFXButton fx:id="toTaskBar" prefHeight="25.0" prefWidth="27.0" text="">
                     <HBox.margin>
-                        <Insets right="-5.0" />
+                        <Insets right="-5.0"/>
                     </HBox.margin>
                 </MFXButton>
                 <MFXButton fx:id="maximizeButton" prefHeight="25.0" prefWidth="27.0" text="" visible="false">
                     <HBox.margin>
-                        <Insets right="-42.0" />
+                        <Insets right="-42.0"/>
                     </HBox.margin>
                 </MFXButton>
                 <MFXButton fx:id="minimizeButton" prefHeight="25.0" prefWidth="27.0" text="">
                     <HBox.margin>
-                        <Insets left="5.0" />
+                        <Insets left="5.0"/>
                     </HBox.margin>
                 </MFXButton>
                 <MFXButton fx:id="closeButton" prefHeight="25.0" prefWidth="27.0" text="">
                     <HBox.margin>
-                        <Insets left="-5.0" />
+                        <Insets left="-5.0"/>
                     </HBox.margin>
                 </MFXButton>
             </HBox>
-            <Separator prefWidth="200.0" />
+            <Separator prefWidth="200.0"/>
         </VBox>
     </top>
     <center>
         <VBox spacing="10" BorderPane.alignment="CENTER">
             <GridPane>
                 <columnConstraints>
-                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
                 </columnConstraints>
                 <rowConstraints>
-                    <RowConstraints maxHeight="90.0" minHeight="10.0" prefHeight="137.0" vgrow="SOMETIMES" />
-                    <RowConstraints maxHeight="70.0" minHeight="0.0" percentHeight="70.0" prefHeight="100.0" vgrow="SOMETIMES" />
+                    <RowConstraints maxHeight="90.0" minHeight="10.0" prefHeight="137.0" vgrow="SOMETIMES"/>
+                    <RowConstraints maxHeight="70.0" minHeight="0.0" percentHeight="70.0" prefHeight="100.0"
+                                    vgrow="SOMETIMES"/>
                 </rowConstraints>
-                <ImageView fitHeight="99.0" fitWidth="288.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
-                    <Image url="@../images/demo-brand-logo.png" />
+                <ImageView fitHeight="99.0" fitWidth="288.0" pickOnBounds="true" preserveRatio="true"
+                           GridPane.columnIndex="1" GridPane.halignment="CENTER" GridPane.valignment="CENTER">
+                    <Image url="@../images/demo-brand-logo.png"/>
                 </ImageView>
                 <VBox>
                     <GridPane.margin>
-                        <Insets />
+                        <Insets/>
                     </GridPane.margin>
                     <HBox prefHeight="83.0" prefWidth="401.0" spacing="7.0">
-                        <MFXButton onAction="#handleGoHomePage" text="Ana Sayfaya Dön">
+                        <MFXButton maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+                                   onAction="#handleGoHomePage" prefHeight="25.0" prefWidth="105.0"
+                                   text="Ana Sayfaya Dön">
                             <HBox.margin>
-                                <Insets left="10.0" />
+                                <Insets left="10.0"/>
                             </HBox.margin>
                         </MFXButton>
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                             <HBox.margin>
-                                <Insets />
+                                <Insets/>
                             </HBox.margin>
-                            <Image url="@../images/home-icon.png" />
+                            <Image url="@../images/home-icon.png"/>
                         </ImageView>
                         <VBox.margin>
-                            <Insets top="7.0" />
+                            <Insets top="7.0"/>
                         </VBox.margin>
                     </HBox>
                 </VBox>
                 <VBox prefWidth="401.0" spacing="25.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
                     <HBox alignment="CENTER" prefHeight="45.0" prefWidth="371.0" spacing="5.0">
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                            <Image url="@../images/add-appt-icon.png" />
+                            <Image url="@../images/add-appt-icon.png"/>
                         </ImageView>
-                        <MFXButton onAction="#handleGoInsertion" text="Randevu Ekle" />
+                        <MFXButton maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+                                   onAction="#handleGoInsertion" prefHeight="25.0" prefWidth="85.0"
+                                   text="Randevu Ekle"/>
                     </HBox>
-                   <HBox alignment="CENTER_RIGHT" prefHeight="35.0" prefWidth="401.0" spacing="7.0">
+                    <HBox alignment="CENTER_RIGHT" prefHeight="35.0" prefWidth="401.0" spacing="7.0">
                         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                            <Image url="@../images/alteration-icon.png" />
-                     <HBox.margin>
-                        <Insets />
-                     </HBox.margin>
+                            <Image url="@../images/alteration-icon.png"/>
+                            <HBox.margin>
+                                <Insets/>
+                            </HBox.margin>
                         </ImageView>
-                        <MFXButton onAction="#handleGoAlteration" text="Randevu Güncelle">
-                     <HBox.margin>
-                        <Insets />
-                     </HBox.margin></MFXButton>
-                       <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                           <HBox.margin>
-                               <Insets />
-                           </HBox.margin>
-                           <Image url="@../images/delete-icon.png" />
-                       </ImageView>
-                       <MFXButton onAction="#deleteNotifiedAppointment" text="Randevu Sil">
-                           <HBox.margin>
-                               <Insets />
-                           </HBox.margin>
-                       </MFXButton>
-                   </HBox>
-               <MFXButton fx:id="resetPatientSelection" onAction="#handleReleasePatientSelection" text="Hasta Seçimini Sıfırla" />
+                        <MFXButton maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+                                   onAction="#handleGoAlteration" prefHeight="25.0" prefWidth="110.0"
+                                   text="Randevu Güncelle">
+                            <HBox.margin>
+                                <Insets/>
+                            </HBox.margin>
+                        </MFXButton>
+                        <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                            <HBox.margin>
+                                <Insets/>
+                            </HBox.margin>
+                            <Image url="@../images/delete-icon.png"/>
+                        </ImageView>
+                        <MFXButton maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+                                   onAction="#deleteNotifiedAppointment" prefHeight="25.0" prefWidth="75.0"
+                                   text="Randevu Sil">
+                            <HBox.margin>
+                                <Insets/>
+                            </HBox.margin>
+                        </MFXButton>
+                    </HBox>
+                    <MFXButton fx:id="resetPatientSelection" maxHeight="-Infinity" maxWidth="-Infinity"
+                               minHeight="-Infinity" minWidth="-Infinity" onAction="#handleReleasePatientSelection"
+                               prefHeight="25.0" prefWidth="125.0" text="Hasta Seçimini Sıfırla"/>
                 </VBox>
-                <Label fx:id="notifiedAppointmentsCountLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="14.0" prefWidth="265.0" text="Toplam Tamamlanan Randevu Sayısı :" GridPane.columnIndex="2" GridPane.halignment="CENTER">
+                <Label fx:id="notifiedAppointmentsCountLabel" alignment="CENTER" contentDisplay="CENTER"
+                       prefHeight="14.0" prefWidth="265.0" text="Toplam Tamamlanan Randevu Sayısı :"
+                       GridPane.columnIndex="2" GridPane.halignment="CENTER">
                     <opaqueInsets>
-                        <Insets />
+                        <Insets/>
                     </opaqueInsets>
                     <GridPane.margin>
-                        <Insets />
+                        <Insets/>
                     </GridPane.margin>
                 </Label>
                 <HBox prefHeight="45.0" prefWidth="401.0" spacing="7.0" GridPane.rowIndex="1">
-               <MFXRectangleToggleNode id="searchModeToggle" fx:id="searchModeToggle" onAction="#handleSearchModeToggle" text="İsim" />
-                    <TextField fx:id="searchField" onAction="#handleSearch" prefHeight="25.0" prefWidth="169.0" promptText="Hasta ismine göre arama" HBox.hgrow="NEVER">
+                    <MFXRectangleToggleNode id="searchModeToggle" fx:id="searchModeToggle"
+                                            onAction="#handleSearchModeToggle" text="İsim"/>
+                    <TextField fx:id="searchField" onAction="#handleSearch" prefHeight="25.0" prefWidth="169.0"
+                               promptText="Hasta ismine göre arama" HBox.hgrow="NEVER">
                         <HBox.margin>
-                            <Insets />
+                            <Insets/>
                         </HBox.margin>
                     </TextField>
-               <MFXButton fx:id="searchButton" disable="true" onAction="#handleSearch" text="">
-                  <graphic>
-                          <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
-                              <Image url="@../images/search-icon.png" />
-                          </ImageView>
-                  </graphic>
-               </MFXButton>
-               <padding>
-                  <Insets left="90.0" top="7.0" />
-               </padding>
+                    <MFXButton fx:id="searchButton" disable="true" onAction="#handleSearch" text="">
+                        <graphic>
+                            <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                <Image url="@../images/search-icon.png"/>
+                            </ImageView>
+                        </graphic>
+                    </MFXButton>
+                    <padding>
+                        <Insets left="90.0" top="7.0"/>
+                    </padding>
                 </HBox>
                 <VBox alignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="1">
                     <GridPane.margin>
-                        <Insets />
+                        <Insets/>
                     </GridPane.margin>
-                    <TableView fx:id="patientTable" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="160.0" prefWidth="260.0">
+                    <TableView fx:id="patientTable" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                               minWidth="-Infinity" prefHeight="160.0" prefWidth="260.0">
                         <columns>
-                            <TableColumn fx:id="patientNameColumn" prefWidth="150.0" text="Ad-Soyad" />
-                            <TableColumn fx:id="patientCitizenNumberColumn" prefWidth="110.0" text="TC Kimlik" />
+                            <TableColumn fx:id="patientNameColumn" prefWidth="150.0" text="Ad-Soyad"/>
+                            <TableColumn fx:id="patientCitizenNumberColumn" prefWidth="110.0" text="TC Kimlik"/>
                         </columns>
                     </TableView>
-                    <Pagination fx:id="patientPagination" prefHeight="200.0" prefWidth="200.0" />
+                    <Pagination fx:id="patientPagination" prefHeight="200.0" prefWidth="200.0"/>
                 </VBox>
             </GridPane>
             <VBox alignment="CENTER" VBox.vgrow="ALWAYS">
                 <HBox alignment="CENTER" prefHeight="30.0" prefWidth="1203.0" spacing="7.0">
-                    <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true" HBox.hgrow="SOMETIMES">
-                        <Image url="@../images/history-icon.png" />
+                    <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true"
+                               HBox.hgrow="SOMETIMES">
+                        <Image url="@../images/history-icon.png"/>
                     </ImageView>
                     <Label id="doneLabel" alignment="CENTER" text="Biten Randevular" HBox.hgrow="SOMETIMES">
                         <HBox.margin>
-                            <Insets />
+                            <Insets/>
                         </HBox.margin>
                     </Label>
                     <VBox.margin>
-                        <Insets />
+                        <Insets/>
                     </VBox.margin>
                     <padding>
-                        <Insets bottom="5.0" />
+                        <Insets bottom="5.0"/>
                     </padding>
                 </HBox>
                 <TableView fx:id="historyTable" maxWidth="-Infinity" prefHeight="290.0" prefWidth="1080.0">
                     <columns>
-                        <TableColumn fx:id="recordDateColumn" prefWidth="150" reorderable="false" resizable="false" sortable="false" text="Kaydedilen Gün" />
-                        <TableColumn fx:id="fullNameColumn" prefWidth="150" reorderable="false" resizable="false" sortable="false" text="Hasta Adı Soyadı" />
-                        <TableColumn fx:id="citizenNumberColumn" prefWidth="120" reorderable="false" resizable="false" sortable="false" text="Hasta TCKN" />
-                        <TableColumn fx:id="phoneNumberColumn" prefWidth="120" reorderable="false" resizable="false" sortable="false" text="Hasta Telefon No" />
-                        <TableColumn fx:id="descriptionColumn" prefWidth="150" reorderable="false" resizable="false" sortable="false" text="Randevu Açıklaması" />
-                        <TableColumn fx:id="doctorNameColumn" prefWidth="120" reorderable="false" resizable="false" sortable="false" text="Doktoru" />
-                        <TableColumn fx:id="implantBrandColumn" prefWidth="120" reorderable="false" resizable="false" sortable="false" text="İmplant Markası" />
-                        <TableColumn fx:id="scheduledDateColumn" prefWidth="150" reorderable="false" resizable="false" sortable="false" text="Randevu Günü" />
+                        <TableColumn fx:id="recordDateColumn" prefWidth="150" reorderable="false" resizable="false"
+                                     sortable="false" text="Kaydedilen Gün"/>
+                        <TableColumn fx:id="fullNameColumn" prefWidth="150" reorderable="false" resizable="false"
+                                     sortable="false" text="Hasta Adı Soyadı"/>
+                        <TableColumn fx:id="citizenNumberColumn" prefWidth="120" reorderable="false" resizable="false"
+                                     sortable="false" text="Hasta TCKN"/>
+                        <TableColumn fx:id="phoneNumberColumn" prefWidth="120" reorderable="false" resizable="false"
+                                     sortable="false" text="Hasta Telefon No"/>
+                        <TableColumn fx:id="descriptionColumn" prefWidth="150" reorderable="false" resizable="false"
+                                     sortable="false" text="Randevu Açıklaması"/>
+                        <TableColumn fx:id="doctorNameColumn" prefWidth="120" reorderable="false" resizable="false"
+                                     sortable="false" text="Doktoru"/>
+                        <TableColumn fx:id="implantBrandColumn" prefWidth="120" reorderable="false" resizable="false"
+                                     sortable="false" text="İmplant Markası"/>
+                        <TableColumn fx:id="scheduledDateColumn" prefWidth="150" reorderable="false" resizable="false"
+                                     sortable="false" text="Randevu Günü"/>
                     </columns>
                     <placeholder>
-                        <Label text="Henüz biten hasta randevusu yok..." />
+                        <Label text="Henüz biten hasta randevusu yok..."/>
                     </placeholder>
                     <columnResizePolicy>
-                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                     </columnResizePolicy>
                 </TableView>
-                <Pagination fx:id="historyPagination" prefHeight="36.0" prefWidth="1203.0" />
+                <Pagination fx:id="historyPagination" prefHeight="36.0" prefWidth="1203.0"/>
             </VBox>
         </VBox>
     </center>

@@ -5,13 +5,13 @@ import com.avalansheee.patient_reminder_logger.Alert;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.HBox;
 
 
 public class ErrorAlertController extends AlertController{
 
 
-    @FXML private AnchorPane errorHeaderBar;
+    @FXML private HBox headerPane;
     @FXML private MFXButton closeButton;
 
     @FXML private Label errorTitleLabel;
@@ -28,7 +28,7 @@ public class ErrorAlertController extends AlertController{
     @FXML
     public void initialize() {
 
-        headerBar = errorHeaderBar;
+        super.headerPane = headerPane;
         super.closeButton = closeButton;
         super.okButton = okButton;
 

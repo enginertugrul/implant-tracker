@@ -19,8 +19,9 @@ import io.github.palexdev.materialfx.controls.*;
 import io.github.palexdev.materialfx.controls.cell.MFXListCell;
 
 import io.github.palexdev.mfxresources.fonts.MFXFontIcon;
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 
 import javafx.scene.control.*;
@@ -33,6 +34,7 @@ import javafx.stage.Stage;
 import java.time.LocalDate;
 
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -47,21 +49,9 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
 
-    private IAppointmentService appointmentService;
-    private IPatientService patientService;
-    private int patientId;
-    private boolean searchMode = true;
-    private final int patientListEntriesPerPage = 4;
-
-    @Override
-    public void setAppointmentService(IAppointmentService appointmentService) {
-        this.appointmentService = appointmentService;
-    }
-
-    @Override
-    public void setPatientService(IPatientService patientService) {
-        this.patientService = patientService;
-    }
+    @FXML private MFXButton closeButton;
+    @FXML private MFXButton toTaskBar;
+    @FXML private HBox headerPane;
 
     @FXML private AnchorPane patientPaneContainer;
     @FXML private AnchorPane searchPaneContainer;
@@ -85,37 +75,65 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
 
-    @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
-    @FXML private AnchorPane headerBar;
+
 
 
     @FXML private TextField searchField;
     @FXML private MFXListView<PatientViewDTO> patientListView;
     @FXML private MFXRadioButton patientToggle;
-    @FXML private MFXButton resetPatientChoiceButton;
-    @FXML private MFXButton clearAppointmentFieldsButton;
+
 
     @FXML private Pagination patientPagination;
     @FXML private MFXRectangleToggleNode searchModeToggle;
+
+    @FXML private MFXButton resetPatientChoiceButton;
+    @FXML private MFXButton clearAppointmentFieldsButton;
     @FXML private MFXButton searchButton;
+    @FXML private MFXButton addAppointmentButton;
+    @FXML private MFXButton addPatientButton;
+    @FXML private MFXButton configureBrandButton;
+    @FXML private MFXButton configureDoctorButton;
+    @FXML private MFXButton goHomeButton;
+    @FXML private MFXButton goHistoryButton;
+
+
+
+
+    private IAppointmentService appointmentService;
+    private IPatientService patientService;
+
+
+    @Override
+    public void setAppointmentService(IAppointmentService appointmentService) { this.appointmentService = appointmentService; }
+
+    @Override
+    public void setPatientService(IPatientService patientService) { this.patientService = patientService; }
+
+
+    private Integer patientId;
+    private Boolean searchMode = true;
+    private final Integer patientListEntriesPerPage = 4;
+    private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
+
+
+
 
 
     @FXML
     private void initialize() {
 
-
-        super.headerBar = headerBar;
+        super.headerPane = headerPane;
         super.closeButton = closeButton;
         super.toTaskBar = toTaskBar;
         setupWindowControls();
 
+        prepareButtons();
+
         patientPagination.setMaxPageIndicatorCount(patientListEntriesPerPage);
-        patientPagination.currentPageIndexProperty().addListener((observable, oldValue, newValue) ->
-                updatePatientList(newValue.intValue() + 1, searchField.getText()));
-
-
-
+        ChangeListener<Number> patientPaginationListener =
+                ( (observable, oldValue, newValue) ->updatePatientList(newValue.intValue() + 1, searchField.getText()) );
+        patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
+        eventHandlerRemovers.add( ()-> patientPagination.currentPageIndexProperty().removeListener(patientPaginationListener) );
 
 
 
@@ -140,14 +158,48 @@ public class InsertionController extends InteractiveController implements Appoin
         updateCheckBoxStyle();
         setupSearchBar();
 
-        this.patientListView.features().enableBounceEffect();
-        this.patientListView.features().enableSmoothScrolling(0.5F);
-        this.patientListView.setCellFactory(patient -> new PatientCellFactory(this.patientListView, patient, this::handlePatientSelection));
+        patientListView.features().enableBounceEffect();
+        patientListView.features().enableSmoothScrolling(0.5F);
+
+        patientListView.setCellFactory(patient -> new PatientCellFactory(patientListView, patient, this::handlePatientSelection));
 
 
         setAdditionPhaseOne();
 
     }
+
+    private void prepareButtons() {
+
+        addAppointmentButton.setOnAction(event -> handleAddAppointment());
+        addPatientButton.setOnAction(event -> handleAddPatient());
+        patientToggle.setOnAction(event -> setupPatientToggle());
+        configureBrandButton.setOnAction(event -> handleConfigureBrands());
+        configureDoctorButton.setOnAction(event -> handleConfigureDoctors());
+        clearAppointmentFieldsButton.setOnAction(event -> clearAppointmentFields());
+        searchButton.setOnAction(event -> handleSearch());
+        searchModeToggle.setOnAction(event -> handleSearchModeToggle());
+        resetPatientChoiceButton.setOnAction(event -> setAdditionPhaseTwo());
+        goHomeButton.setOnAction(event -> handleGoHome());
+        goHistoryButton.setOnAction(event -> handleGoHistory());
+        statusCheckBox.setOnAction(event -> updateCheckBoxStyle());
+        searchField.setOnAction(event -> handleSearch());
+
+        eventHandlerRemovers.add(()-> addAppointmentButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> addPatientButton.setOnAction(null));
+        eventHandlerRemovers.add(() -> patientToggle.setOnAction(null));
+        eventHandlerRemovers.add(()-> configureBrandButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> configureDoctorButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> clearAppointmentFieldsButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> searchButton.setOnAction(null));
+        eventHandlerRemovers.add(()->searchModeToggle.setOnAction(null));
+        eventHandlerRemovers.add(()-> resetPatientChoiceButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> goHomeButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> goHistoryButton.setOnAction(null));
+        eventHandlerRemovers.add(()-> statusCheckBox.setOnAction(null));
+        eventHandlerRemovers.add(()-> searchField.setOnAction(null));
+    }
+
+
 
     private void prepareTextInputControls() {
 
@@ -172,15 +224,13 @@ public class InsertionController extends InteractiveController implements Appoin
         validationDataMap.put(implantBrandChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.empty()));
         validationDataMap.put(daysToAddField,new JavaFXUtil.ValidationData(daysToAddPredicate,Optional.empty()));
 
-        JavaFXUtil.highlightInputForPredicates(validationDataMap);
-
-
+        eventHandlerRemovers.addAll(JavaFXUtil.highlightInputForPredicates(validationDataMap)); // assigns listeners to the ui components and adding returned garbage collector list elements to local list
 
     }
 
 
 
-    @FXML
+
     private void setupPatientToggle() {
         if (patientToggle.isSelected()) {
             setAdditionPhaseTwo();
@@ -192,79 +242,73 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
 
-    private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
-        private final MFXFontIcon userIcon;
-        private final Label nameLabel;
-        private final Label citizenNumberLabel;
-        private final MFXButton actionButton;
-        private final boolean initialized;
+private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
+    private final MFXFontIcon userIcon;
+    private final Label nameLabel;
+    private final Label citizenNumberLabel;
+    private final MFXButton selectButton;
+    private final Consumer<PatientViewDTO> onSelectCallback;
 
-        public PatientCellFactory(MFXListView<PatientViewDTO> listView, PatientViewDTO data, Consumer<PatientViewDTO> onSelect) {
-            super(listView, data);
+    public PatientCellFactory(MFXListView<PatientViewDTO> listView, PatientViewDTO data, Consumer<PatientViewDTO> onSelect) {
+        super(listView, data);
 
-            this.userIcon = new MFXFontIcon("fas-user", 13.0F);
-            this.userIcon.getStyleClass().add("user-icon");
+        this.onSelectCallback = onSelect;
+        this.userIcon = new MFXFontIcon("fas-user", 13.0F);
+        this.userIcon.getStyleClass().add("user-icon");
 
-            this.nameLabel = new Label();
-            this.nameLabel.getStyleClass().add("name-label");
-            this.citizenNumberLabel = new Label();
-            this.citizenNumberLabel.getStyleClass().add("citizen-number-label");
+        this.nameLabel = new Label();
+        this.nameLabel.getStyleClass().add("name-label");
 
-            this.actionButton = new MFXButton("Seç");
-            this.actionButton.getStyleClass().add("action-list-button");
-            this.actionButton.setOnAction(e -> {
-                if (onSelect != null && getData() != null) {
-                    onSelect.accept(getData());
-                }
-            });
+        this.citizenNumberLabel = new Label();
+        this.citizenNumberLabel.getStyleClass().add("citizen-number-label");
 
-            this.initialized = true;
-            render(data);
-        }
-
-        @Override
-        protected void render(PatientViewDTO data) {
-            super.render(data);
-
-            if (!initialized) {
-                return;
+        this.selectButton = new MFXButton("Seç");
+        this.selectButton.getStyleClass().add("action-list-button");
+        this.selectButton.setOnAction(e -> {
+            if (this.onSelectCallback != null && getData() != null) {
+                this.onSelectCallback.accept(getData());
             }
+        });
 
-            this.setPrefHeight(25);
-            this.getChildren().clear();
-
-            nameLabel.setText(data != null ? data.getFullName() : "");
-            citizenNumberLabel.setText(data != null ? "("+ data.getCitizenNumber().toString()+")" : "");
-
-
-            HBox cellContent = new HBox();
-            cellContent.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-            cellContent.setPrefHeight(this.getPrefHeight());
-            cellContent.setSpacing(5);
-
-
-            cellContent.prefWidthProperty().bind(this.widthProperty().subtract(10));
-
-
-            HBox leftContent = new HBox();
-            leftContent.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-            leftContent.getChildren().addAll(userIcon, nameLabel,citizenNumberLabel);
-
-
-            HBox rightContent = new HBox();
-            rightContent.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
-            rightContent.getChildren().add(actionButton);
-
-
-            HBox.setHgrow(leftContent, Priority.ALWAYS);
-            HBox.setHgrow(rightContent, Priority.ALWAYS);
-
-
-
-            cellContent.getChildren().addAll(leftContent, rightContent);
-            this.getChildren().add(cellContent);
-        }
+        render(data);
     }
+
+    @Override
+    protected void render(PatientViewDTO data) {
+        super.render(data);
+
+        if(nameLabel == null) {
+            return;
+        }
+
+        this.setPrefHeight(25);
+        this.getChildren().clear();
+
+        nameLabel.setText(data != null ? data.getFullName() : "");
+        citizenNumberLabel.setText(data != null ? "(" + data.getCitizenNumber().toString() + ")" : "");
+
+        HBox cellContent = new HBox();
+        cellContent.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        cellContent.setPrefHeight(this.getPrefHeight());
+        cellContent.setSpacing(5);
+
+        cellContent.prefWidthProperty().bind(this.widthProperty().subtract(10));
+
+        HBox leftContent = new HBox();
+        leftContent.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        leftContent.getChildren().addAll(userIcon, nameLabel, citizenNumberLabel);
+
+        HBox rightContent = new HBox();
+        rightContent.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+        rightContent.getChildren().add(selectButton);
+
+        HBox.setHgrow(leftContent, Priority.ALWAYS);
+        HBox.setHgrow(rightContent, Priority.ALWAYS);
+
+        cellContent.getChildren().addAll(leftContent, rightContent);
+        this.getChildren().add(cellContent);
+    }
+}
 
 
     private void setupPatientPagination(String search) {
@@ -304,7 +348,7 @@ public class InsertionController extends InteractiveController implements Appoin
         }
     }
 
-    @FXML
+
     private void handleSearch() {
         String search = searchField.getText();
         if(search.length() >= 3) {
@@ -315,14 +359,18 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
     private void setupSearchBar() {
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+
+        ChangeListener<String> searchFieldListener = (observable, oldValue, newValue) -> {
             searchButton.setDisable(newValue.length() < 3);
             patientPagination.setDisable(true);
             patientListView.setItems(FXCollections.observableArrayList()); // clear the patientsList
-        });
+        };
+
+        searchField.textProperty().addListener(searchFieldListener);
+        eventHandlerRemovers.add( () -> searchField.textProperty().removeListener(searchFieldListener));
+
     }
 
-    @FXML
     private void handleSearchModeToggle() {
         this.searchMode = !searchMode;
         String styleString = searchMode ? "-fx-background-color: #00A36C;" :  "-fx-background-color: #5F8575;";
@@ -349,14 +397,13 @@ public class InsertionController extends InteractiveController implements Appoin
             phoneNumberField.setText(selectedPatientDTO.getPhoneNumber().toString());
             setAdditionPhaseThree();
 
-            this.patientId = selectedPatientDTO.getId();
+            patientId = selectedPatientDTO.getId();
         }
     }
 
 
 
-    @FXML
-    public void handleAddPatient() {
+    private void handleAddPatient() {
 
         try {
 
@@ -381,8 +428,7 @@ public class InsertionController extends InteractiveController implements Appoin
 
     }
 
-    @FXML
-    public void handleAddAppointment() {
+    private void handleAddAppointment() {
 
         try {
             LocalDate recordDate = recordDatePicker.getValue();
@@ -438,7 +484,7 @@ public class InsertionController extends InteractiveController implements Appoin
     }
 
 
-    @FXML
+
     private void updateCheckBoxStyle() {
         if (statusCheckBox.isSelected()) {
             statusCheckBox.setText("Verildi.");
@@ -460,7 +506,7 @@ public class InsertionController extends InteractiveController implements Appoin
     }
 
 
-    @FXML
+
     private void clearAppointmentFields() {
         recordDatePicker.setValue(null);
         descriptionField.clear();
@@ -493,7 +539,7 @@ public class InsertionController extends InteractiveController implements Appoin
         clearAppointmentFieldsButton.setDisable(true);
     }
 
-    @FXML
+
     private void setAdditionPhaseTwo() {
 
         patientToggle.setDisable(false);
@@ -536,21 +582,50 @@ public class InsertionController extends InteractiveController implements Appoin
 
     }
 
-    @FXML
+
+
     private void handleGoHistory() {
-        Stage currentStage = (Stage) appointmentPane.getScene().getWindow();
-        switchScene(currentStage, ViewFile.HISTORY_PAGE);
+
+        patientListView.getSelectionModel().clearSelection();
+        patientListView.setItems(null);
+        patientListView.setCellFactory(null);
+
+        try {
+            Thread.sleep(200);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        Platform.runLater(()->{
+            Stage currentStage = (Stage) appointmentPane.getScene().getWindow();
+            switchScene(currentStage, ViewFile.HISTORY_PAGE);
+        });
+
     }
 
-    @FXML
+
     private void handleGoHome() {
-        Stage currentStage = (Stage) headerBar.getScene().getWindow();
-        switchScene(currentStage,ViewFile.HOME_PAGE);
+
+        patientListView.getSelectionModel().clearSelection();
+        patientListView.setItems(null);
+        patientListView.setCellFactory(null);
+
+
+        try {
+            Thread.sleep(200);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        Platform.runLater(()->{
+            Stage currentStage = (Stage) appointmentPane.getScene().getWindow();
+            switchScene(currentStage, ViewFile.HOME_PAGE);
+        });
+
     }
 
 
-    @FXML
-    public void handleConfigureDoctors(ActionEvent event) {
+    private void handleConfigureDoctors() {
         try {
             FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES, this::popUpAlert);
         } catch (RuntimeException re) {
@@ -560,8 +635,8 @@ public class InsertionController extends InteractiveController implements Appoin
         }
     }
 
-    @FXML
-    public void handleConfigureBrands(ActionEvent event) {
+
+    private void handleConfigureBrands() {
         try {
             FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert);
         } catch (RuntimeException re) {
@@ -571,7 +646,11 @@ public class InsertionController extends InteractiveController implements Appoin
         }
     }
 
-
-
+    @Override
+    protected void disposeEventHandlers() {
+        eventHandlerRemovers.forEach(Runnable::run);
+        eventHandlerRemovers.clear();
+        nullifyControllerFields();
+    }
 }
 

@@ -35,6 +35,7 @@ import javafx.stage.StageStyle;
 import fr.brouillard.oss.cssfx.CSSFX;
 
 
+
 public class MainApp extends Application {
 
 
