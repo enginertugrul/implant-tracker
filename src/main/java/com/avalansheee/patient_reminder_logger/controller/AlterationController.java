@@ -138,15 +138,15 @@ public class AlterationController extends InteractiveController implements Appoi
     }
 
     private void prepareButtons() {
-        configureDoctorButton.setOnAction(event -> handleConfigureDoctors());
-        configureBrandButton.setOnAction(event -> handleConfigureBrands());
-        statusCheckBox.setOnAction(event -> updateCheckBoxStyle());
-        alterAppointmentButton.setOnAction(event -> handleAlterAppointment());
-        alterPatientButton.setOnAction(event -> handleAlterPatient());
-        goHistoryButton.setOnAction(event -> handleGoHistory());
-        goHomeButton.setOnAction(event -> handleGoHome());
-        alterationModeSwitch.setOnMouseClicked(event -> switchModes());
-        signSwitch.setOnMouseClicked(event -> updateSignSwitchText());
+        configureDoctorButton.setOnAction(_ -> handleConfigureDoctors());
+        configureBrandButton.setOnAction(_ -> handleConfigureBrands());
+        statusCheckBox.setOnAction(_ -> updateCheckBoxStyle());
+        alterAppointmentButton.setOnAction(_ -> handleAlterAppointment());
+        alterPatientButton.setOnAction(_ -> handleAlterPatient());
+        goHistoryButton.setOnAction(_ -> handleGoHistory());
+        goHomeButton.setOnAction(_ -> handleGoHome());
+        alterationModeSwitch.setOnMouseClicked(_ -> switchModes());
+        signSwitch.setOnMouseClicked(_ -> updateSignSwitchText());
 
 
         eventHandlerRemovers.add(()->configureBrandButton.setOnAction(null));

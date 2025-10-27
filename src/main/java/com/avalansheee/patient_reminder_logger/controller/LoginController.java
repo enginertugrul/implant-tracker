@@ -13,6 +13,7 @@ import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
@@ -60,9 +61,9 @@ public class LoginController extends InteractiveController implements AdminServi
 
 
     private void prepareFields() {
-        passwordField.setOnAction(event -> handleLogin());
-        loginButton.setOnAction(event -> handleLogin());
-        goAdminPanelButton.setOnAction(event -> handleGoAdminPanel());
+        passwordField.setOnAction(_ -> handleLogin());
+        loginButton.setOnAction(_ -> handleLogin());
+        goAdminPanelButton.setOnAction(_ -> handleGoAdminPanel());
 
         eventHandlerRemovers.add(()-> passwordField.setOnAction(null));
         eventHandlerRemovers.add(()-> loginButton.setOnAction(null));
@@ -71,29 +72,33 @@ public class LoginController extends InteractiveController implements AdminServi
 
 
     private void handleLogin() {
-
         AdminFormDTO adminFormDTO = new AdminFormDTO(usernameField.getText(), passwordField.getText());
 
-        try {
-            if (adminService.login(adminFormDTO)) {
-                Stage currentStage = (Stage) usernameField.getScene().getWindow();
-                switchScene(currentStage, ViewFile.HOME_PAGE);
-            } else {
-                Alert errorAlert = new Alert.Builder(AlertType.ERROR)
-                        .title("Hata")
-                        .header("Kullanıcı Bilgileri Hatalı")
-                        .content("Lütfen kullanıcı adı ve şifre bilgilerinizi kontrol ediniz ...")
-                        .build();
-                popUpAlert(errorAlert);
-                passwordField.clear();
+        Thread.startVirtualThread(() -> {
+            try {
+                boolean success = adminService.login(adminFormDTO);
+                Platform.runLater(() -> {
+                    if (success) {
+                        Stage currentStage = (Stage) usernameField.getScene().getWindow();
+                        switchScene(currentStage, ViewFile.HOME_PAGE);
+                    } else {
+                        Alert errorAlert = new Alert.Builder(AlertType.ERROR)
+                                .title("Hata")
+                                .header("Kullanıcı Bilgileri Hatalı")
+                                .content("Lütfen kullanıcı adı ve şifre bilgilerinizi kontrol ediniz ...")
+                                .build();
+                        popUpAlert(errorAlert);
+                        passwordField.clear();
+                    }
+                });
+            } catch (ServiceException | IllegalArgumentException | DuplicateAdminException | AuthenticationException e) {
+                Platform.runLater(() -> {
+                    Alert errorAlert = Alert.Templates.processFailed("Giriş", e.getMessage());
+                    popUpAlert(errorAlert);
+                    passwordField.clear();
+                });
             }
-
-        } catch (ServiceException | IllegalArgumentException | DuplicateAdminException | AuthenticationException e) {
-            Alert errorAlert = Alert.Templates.processFailed("Giriş", e.getMessage());
-            popUpAlert(errorAlert);
-            passwordField.clear();
-        }
-
+        });
     }
 
 

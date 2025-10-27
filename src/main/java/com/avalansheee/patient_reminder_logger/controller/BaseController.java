@@ -54,7 +54,7 @@ public abstract class BaseController {
 
 
         if (toTaskBar != null) {
-            toTaskBar.setOnAction(event -> {
+            toTaskBar.setOnAction(_ -> {
                 Stage stage = (Stage) toTaskBar.getScene().getWindow();
                 stage.setIconified(true);
             });
@@ -62,7 +62,7 @@ public abstract class BaseController {
         }
 
         if (maximizeButton != null) {
-            maximizeButton.setOnAction(event -> {
+            maximizeButton.setOnAction(_ -> {
                 Stage stage = (Stage) maximizeButton.getScene().getWindow();
                 if (!stage.isMaximized()) {
                     stage.setWidth(SCREEN_WIDTH);
@@ -76,7 +76,7 @@ public abstract class BaseController {
         }
 
         if (minimizeButton != null) {
-            minimizeButton.setOnAction(event -> {
+            minimizeButton.setOnAction(_ -> {
                 Stage stage = (Stage) minimizeButton.getScene().getWindow();
                 stage.sizeToScene();
                 stage.centerOnScreen();
@@ -87,7 +87,7 @@ public abstract class BaseController {
         }
 
         if (closeButton != null) {
-            closeButton.setOnAction(event -> {
+            closeButton.setOnAction(_ -> {
                 Stage stage = (Stage) closeButton.getScene().getWindow();
                 stage.close();
             });

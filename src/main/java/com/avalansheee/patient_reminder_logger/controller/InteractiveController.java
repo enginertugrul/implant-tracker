@@ -7,7 +7,6 @@ import com.avalansheee.patient_reminder_logger.controller.alert.AuthenticationAl
 import com.avalansheee.patient_reminder_logger.controller.alert.ConfirmationAlertController;
 import com.avalansheee.patient_reminder_logger.di.DependencyInjector;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
-import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
@@ -27,10 +26,8 @@ public abstract class InteractiveController extends BaseController {
 
     protected void switchScene(Stage stage, ViewFile viewFile, AppointmentViewDTO appointmentViewDTO) {
 
-        Platform.runLater(() -> {
             disposeHeaderBarEventHandlers();
             disposeEventHandlers();
-        });
 
         try {
 
@@ -43,9 +40,8 @@ public abstract class InteractiveController extends BaseController {
             if ( appointmentViewDTO != null || controller instanceof AlterationController) {
                 ((AlterationController) controller).setAppointmentView(appointmentViewDTO);
             }
-            DependencyInjector.injectDependencies(controller);
 
-            stage.setResizable(true);
+            Thread.startVirtualThread(() -> DependencyInjector.injectDependencies(controller));
 
             if(mainPane.getPrefWidth() == -1.0 && mainPane.getPrefHeight() == -1.0) { // if no preferred size is set on fxml, set fullscreen
                 stage.setWidth(SCREEN_WIDTH);
@@ -69,7 +65,7 @@ public abstract class InteractiveController extends BaseController {
     }
 
 
-    protected void switchScene(Stage currentStage, ViewFile viewFile) {
+    public void switchScene(Stage currentStage, ViewFile viewFile) {
         switchScene(currentStage, viewFile, null);
     }
 

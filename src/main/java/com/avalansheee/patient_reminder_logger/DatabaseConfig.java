@@ -31,9 +31,9 @@ public class DatabaseConfig {
         config.setUsername(props.getProperty("db.user"));
         config.setPassword(props.getProperty("db.password"));
         config.setMaximumPoolSize(10);
-        config.setMinimumIdle(2);
-        config.setIdleTimeout(30000);
-        config.setConnectionTimeout(30000);
+        config.setMinimumIdle(5);
+        config.setIdleTimeout(300000);
+        config.setConnectionTimeout(300000);
         return new HikariDataSource(config);
     }
 

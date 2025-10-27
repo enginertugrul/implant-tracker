@@ -131,7 +131,7 @@ public class InsertionController extends InteractiveController implements Appoin
 
         patientPagination.setMaxPageIndicatorCount(patientListEntriesPerPage);
         ChangeListener<Number> patientPaginationListener =
-                ( (observable, oldValue, newValue) ->updatePatientList(newValue.intValue() + 1, searchField.getText()) );
+                ( (_, _, newValue) ->updatePatientList(newValue.intValue() + 1, searchField.getText()) );
         patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
         eventHandlerRemovers.add( ()-> patientPagination.currentPageIndexProperty().removeListener(patientPaginationListener) );
 
@@ -170,19 +170,19 @@ public class InsertionController extends InteractiveController implements Appoin
 
     private void prepareButtons() {
 
-        addAppointmentButton.setOnAction(event -> handleAddAppointment());
-        addPatientButton.setOnAction(event -> handleAddPatient());
-        patientToggle.setOnAction(event -> setupPatientToggle());
-        configureBrandButton.setOnAction(event -> handleConfigureBrands());
-        configureDoctorButton.setOnAction(event -> handleConfigureDoctors());
-        clearAppointmentFieldsButton.setOnAction(event -> clearAppointmentFields());
-        searchButton.setOnAction(event -> handleSearch());
-        searchModeToggle.setOnAction(event -> handleSearchModeToggle());
-        resetPatientChoiceButton.setOnAction(event -> setAdditionPhaseTwo());
-        goHomeButton.setOnAction(event -> handleGoHome());
-        goHistoryButton.setOnAction(event -> handleGoHistory());
-        statusCheckBox.setOnAction(event -> updateCheckBoxStyle());
-        searchField.setOnAction(event -> handleSearch());
+        addAppointmentButton.setOnAction(_ -> handleAddAppointment());
+        addPatientButton.setOnAction(_ -> handleAddPatient());
+        patientToggle.setOnAction(_ -> setupPatientToggle());
+        configureBrandButton.setOnAction(_ -> handleConfigureBrands());
+        configureDoctorButton.setOnAction(_ -> handleConfigureDoctors());
+        clearAppointmentFieldsButton.setOnAction(_ -> clearAppointmentFields());
+        searchButton.setOnAction(_ -> handleSearch());
+        searchModeToggle.setOnAction(_ -> handleSearchModeToggle());
+        resetPatientChoiceButton.setOnAction(_ -> setAdditionPhaseTwo());
+        goHomeButton.setOnAction(_ -> handleGoHome());
+        goHistoryButton.setOnAction(_ -> handleGoHistory());
+        statusCheckBox.setOnAction(_ -> updateCheckBoxStyle());
+        searchField.setOnAction(_ -> handleSearch());
 
         eventHandlerRemovers.add(()-> addAppointmentButton.setOnAction(null));
         eventHandlerRemovers.add(()-> addPatientButton.setOnAction(null));
@@ -264,7 +264,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
 
         this.selectButton = new MFXButton("Seç");
         this.selectButton.getStyleClass().add("action-list-button");
-        this.selectButton.setOnAction(e -> {
+        this.selectButton.setOnAction(_ -> {
             if (this.onSelectCallback != null && getData() != null) {
                 this.onSelectCallback.accept(getData());
             }
@@ -360,7 +360,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
 
     private void setupSearchBar() {
 
-        ChangeListener<String> searchFieldListener = (observable, oldValue, newValue) -> {
+        ChangeListener<String> searchFieldListener = (_, _, newValue) -> {
             searchButton.setDisable(newValue.length() < 3);
             patientPagination.setDisable(true);
             patientListView.setItems(FXCollections.observableArrayList()); // clear the patientsList

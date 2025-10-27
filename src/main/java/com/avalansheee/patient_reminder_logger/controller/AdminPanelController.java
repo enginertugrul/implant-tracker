@@ -80,11 +80,11 @@ public class AdminPanelController extends InteractiveController implements Admin
     }
 
     private void prepareFields() {
-        logOutButton.setOnAction(event -> handleLogout());
-        goHomeButton.setOnAction(event -> handleGoHome());
-        deleteButton.setOnAction(event -> handleDelete());
-        saveButton.setOnAction(event -> handleSave());
-        passwordField.setOnAction(event -> handleSave());
+        logOutButton.setOnAction(_ -> handleLogout());
+        goHomeButton.setOnAction(_ -> handleGoHome());
+        deleteButton.setOnAction(_ -> handleDelete());
+        saveButton.setOnAction(_ -> handleSave());
+        passwordField.setOnAction(_ -> handleSave());
 
         eventHandlerRemovers.add(()->logOutButton.setOnAction(null));
         eventHandlerRemovers.add(()->goHomeButton.setOnAction(null));
@@ -116,7 +116,7 @@ public class AdminPanelController extends InteractiveController implements Admin
         createdAtColumn.setCellValueFactory(new PropertyValueFactory<>("createdAt"));
         lastLoginColumn.setCellValueFactory(new PropertyValueFactory<>("lastLogin"));
 
-        createdAtColumn.setCellFactory(column -> new TableCell<>() {
+        createdAtColumn.setCellFactory(_ -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -125,7 +125,7 @@ public class AdminPanelController extends InteractiveController implements Admin
         });
         eventHandlerRemovers.add(()->createdAtColumn.setCellFactory(null));
 
-        lastLoginColumn.setCellFactory(column -> new TableCell<>() {
+        lastLoginColumn.setCellFactory(_ -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDateTime item, boolean empty) {
                 super.updateItem(item, empty);

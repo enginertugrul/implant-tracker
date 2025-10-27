@@ -14,6 +14,7 @@ import com.avalansheee.patient_reminder_logger.utils.DateUtil;
 import com.avalansheee.patient_reminder_logger.utils.JavaFXUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXRectangleToggleNode;
+import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -98,10 +99,11 @@ public class HistoryController extends InteractiveController implements Appointm
         historyPagination.setMaxPageIndicatorCount(historyTableEntriesPerPage);
         patientPagination.setMaxPageIndicatorCount(patientTableEntriesPerPage);
 
+        setupSearchBar();
+        setupHistoryTable();
 
-        ChangeListener<Number> patientPaginationListener = (observable, oldValue, newValue) -> {
-            updatePatientTable(newValue.intValue() + 1, searchField.getText());
-        };
+        ChangeListener<Number> patientPaginationListener = (_, _, newValue) ->
+                updatePatientTable(newValue.intValue() + 1, searchField.getText());
         patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
         eventHandlerRemovers.add( () -> patientPagination.currentPageIndexProperty().removeListener(patientPaginationListener) );
 
@@ -109,7 +111,7 @@ public class HistoryController extends InteractiveController implements Appointm
         resetPatientSelection.setDisable(true);
 
 
-        ChangeListener<Number> historyPaginationListener =  (observable, oldValue, newValue) -> {
+        ChangeListener<Number> historyPaginationListener =  (_, _, newValue) -> {
             int pageIndex = newValue.intValue() + 1;
             updateHistoryTable(pageIndex);
         };
@@ -119,26 +121,39 @@ public class HistoryController extends InteractiveController implements Appointm
     }
 
     public void initializeWithAppointmentService() {
-        try {
-            this.notifiedAppointmentCount = appointmentService.getNumberOfAppointments(true);
-        }catch (ServiceException se){
-            Alert errorAlert = Alert.Templates.processFailed("Hasta Sayım",se.getMessage());
-            popUpAlert(errorAlert);
-        }
 
-        setupSearchBar();
-        setupHistoryTable();
-        setupHistoryPagination();
+        Thread.startVirtualThread(this::setNotifiedAppointmentCount);
+
+        Thread.startVirtualThread(()-> updateHistoryTable(1));
+
         patientPagination.setDisable(true);
 
-        notifiedAppointmentsCountLabel.setText("Toplam Tamamlanan Randevu Sayısı: " + notifiedAppointmentCount);
     }
+
+
+
+    private void setNotifiedAppointmentCount() {
+        try {
+            this.notifiedAppointmentCount = appointmentService.getNumberOfAppointments(true);
+
+            Platform.runLater(()->{
+                notifiedAppointmentsCountLabel.setText("Toplam Tamamlanan Randevu Sayısı: " + notifiedAppointmentCount);
+                setupHistoryPagination();
+            });
+
+        }catch (ServiceException se){
+            Platform.runLater(()->{
+                Alert errorAlert = Alert.Templates.processFailed("Hasta Sayım",se.getMessage());
+                popUpAlert(errorAlert);
+            });
+
+        }
+    }
+
 
     @FXML
     private void handleReleasePatientSelection() {
-        this.notifiedAppointmentCount = appointmentService.getNumberOfAppointments(true);
-        setupHistoryPagination();
-        patientPagination.setDisable(true);
+        initializeWithAppointmentService();
         patientTable.getSelectionModel().clearSelection();
         searchField.clear();
         resetPatientSelection.setDisable(true);
@@ -167,7 +182,7 @@ public class HistoryController extends InteractiveController implements Appointm
 
 
     private void setupSearchBar() {
-        ChangeListener<String> searchListener = (observable, oldValue, newValue) -> {
+        ChangeListener<String> searchListener = (_, _, newValue) -> {
             searchButton.setDisable(newValue.length() < 3);
             patientPagination.setDisable(true);
             patientTable.setItems(FXCollections.observableArrayList()); // clearing the patient table
@@ -238,8 +253,6 @@ public class HistoryController extends InteractiveController implements Appointm
         historyPagination.setDisable(false);
         historyPagination.setPageCount((int) Math.ceil((double) notifiedAppointmentCount / historyTableEntriesPerPage));
         historyPagination.setCurrentPageIndex(0);
-        updateHistoryTable(1);
-
     }
 
     private void updateHistoryTable(int pageIndex) {
@@ -260,7 +273,7 @@ public class HistoryController extends InteractiveController implements Appointm
         fullNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
         descriptionColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
         recordDateColumn.setCellValueFactory(new PropertyValueFactory<>("recordDate"));
-        recordDateColumn.setCellFactory(column -> new TableCell<>() {
+        recordDateColumn.setCellFactory(_ -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -273,7 +286,7 @@ public class HistoryController extends InteractiveController implements Appointm
         doctorNameColumn.setCellValueFactory(new PropertyValueFactory<>("doctorName"));
         implantBrandColumn.setCellValueFactory(new PropertyValueFactory<>("implantBrand"));
         scheduledDateColumn.setCellValueFactory(new PropertyValueFactory<>("scheduledDate"));
-        scheduledDateColumn.setCellFactory(column -> new TableCell<>() {
+        scheduledDateColumn.setCellFactory(_ -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -282,7 +295,7 @@ public class HistoryController extends InteractiveController implements Appointm
         });
         eventHandlerRemovers.add(()-> scheduledDateColumn.setCellFactory(null));
 
-        citizenNumberColumn.setCellFactory(column -> new TableCell<>() {
+        citizenNumberColumn.setCellFactory(_ -> new TableCell<>() {
             @Override
             protected void updateItem(Long item, boolean empty) {
                 super.updateItem(item, empty);
@@ -299,7 +312,7 @@ public class HistoryController extends InteractiveController implements Appointm
         });
         eventHandlerRemovers.add(()-> citizenNumberColumn.setCellFactory(null));
 
-        fullNameColumn.setCellFactory(column -> new TableCell<>() {
+        fullNameColumn.setCellFactory(_ -> new TableCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -316,7 +329,7 @@ public class HistoryController extends InteractiveController implements Appointm
         });
         eventHandlerRemovers.add(()-> fullNameColumn.setCellFactory(null));
 
-        phoneNumberColumn.setCellFactory(column -> new TableCell<>() {
+        phoneNumberColumn.setCellFactory(_ -> new TableCell<>() {
             @Override
             protected void updateItem(Long item, boolean empty) {
                 super.updateItem(item, empty);
@@ -341,7 +354,7 @@ public class HistoryController extends InteractiveController implements Appointm
         patientNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
         patientCitizenNumberColumn.setCellValueFactory(new PropertyValueFactory<>("citizenNumber"));
 
-        patientTable.setOnMouseClicked(mouseEvent -> {
+        patientTable.setOnMouseClicked(_ -> {
             PatientViewDTO patientViewDTO = patientTable.getSelectionModel().getSelectedItem();
 
             try {
@@ -349,7 +362,7 @@ public class HistoryController extends InteractiveController implements Appointm
                 historyTable.setItems(FXCollections.observableArrayList(appointmentsForPatient));  // navigating the patient's appointments to history table
                 this.highlightPatientColumns = true;
                 resetPatientSelection.setDisable(false);
-                historyPagination.setDisable(true); // there wont be pagination for one patient's appointments, since its irrational according to current business logic
+                historyPagination.setDisable(true); // there won't be pagination for one patient's appointments, since its irrational according to current business logic
             } catch (ServiceException se) {
                 Alert errorAlert = Alert.Templates.processFailed("Tamamlanmış Randevu Okuma",se.getMessage());
                 popUpAlert(errorAlert);
@@ -393,7 +406,6 @@ public class HistoryController extends InteractiveController implements Appointm
                 popUpAlert(errorAlert);
             }
         }
-        initializeWithAppointmentService();
     }
 
     @FXML

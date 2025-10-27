@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXProgressSpinner?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="100.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.LaunchingController">
+   <center>
+      <AnchorPane fx:id="demoPane" prefHeight="100.0" prefWidth="400.0">
+         <MFXProgressSpinner layoutX="342.0" layoutY="35.0" prefHeight="29.0" prefWidth="35.0"/>
+         <Label fx:id="launchLabel" layoutX="186.0" layoutY="36.0" prefHeight="27.0" prefWidth="141.0"
+                text="Uygulama Başlatılıyor ..." wrapText="true"/>
+         <ImageView fitHeight="41.0" fitWidth="172.0" layoutX="24.0" layoutY="30.0" pickOnBounds="true"
+                    preserveRatio="true">
+            <Image url="@../images/demo-brand-logo.png"/>
+         </ImageView>
+      </AnchorPane>
+   </center>
+</BorderPane>

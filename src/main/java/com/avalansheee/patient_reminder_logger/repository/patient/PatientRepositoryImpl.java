@@ -32,11 +32,11 @@ public class PatientRepositoryImpl implements IPatientRepository {
 
     @Override
     public Long count(EntityManager em) {
-        TypedQuery<Long> typedQuery = em.createQuery("""
+        TypedQuery<Long> countQuery = em.createQuery("""
                 SELECT COUNT(p) FROM Patient p""",
                 Long.class);
 
-        return typedQuery.getSingleResult();
+        return countQuery.getSingleResult();
     }
 
 
@@ -46,7 +46,14 @@ public class PatientRepositoryImpl implements IPatientRepository {
         CriteriaQuery<Patient> criteriaQuery = cb.createQuery(Patient.class);
         Root<Patient> patientRoot = criteriaQuery.from(Patient.class);
 
-        Predicate predicate = cb.like(cb.toString(patientRoot.get(searchedField)),search + "%");
+        Predicate predicate = null;
+
+        if(searchedField.equals("fullName")) {
+            predicate = cb.like(patientRoot.get(searchedField),"%" + search + "%");
+        }else if(searchedField.equals("citizenNumber")) {
+            predicate = cb.like(cb.toString(patientRoot.get(searchedField)), search + "%");
+        }
+
         criteriaQuery.select(patientRoot).where(predicate).orderBy(cb.asc(patientRoot.get("id")));
         TypedQuery<Patient> typedQuery = em.createQuery(criteriaQuery);
         typedQuery.setFirstResult((pageIndex-1) * pageSize);
@@ -58,14 +65,19 @@ public class PatientRepositoryImpl implements IPatientRepository {
 
 
 
-
     @Override
     public long countSearchResults(String search,String searchedField, EntityManager em) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Long> criteriaQuery = cb.createQuery(Long.class);
         Root<Patient> patientRoot = criteriaQuery.from(Patient.class);
 
-        Predicate predicate = cb.like(cb.toString(patientRoot.get(searchedField)), search+"%");
+        Predicate predicate = null;
+
+        if (searchedField.equals("fullName")) {
+            predicate = cb.like(patientRoot.get(searchedField), "%"+search+"%");
+        }else if(searchedField.equals("citizenNumber")) {
+            predicate = cb.like(cb.toString(patientRoot.get(searchedField)),search+"%");
+        }
 
         criteriaQuery.select(cb.count(patientRoot)).where(predicate);
 
