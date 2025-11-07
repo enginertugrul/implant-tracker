@@ -1,12 +1,11 @@
 package com.avalansheee.patient_reminder_logger.model.entity;
 
 
-import com.avalansheee.patient_reminder_logger.exceptions.AuthenticationException;
-import com.avalansheee.patient_reminder_logger.utils.PasswordUtil;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -33,9 +32,9 @@ public class Admin {
     @Column(name = "created_at", nullable = false)
     private LocalDate createdAt;
 
-    public Admin(String rawUsername, String rawPassword) {
+    public Admin(String rawUsername, String passwordHash) {
         this.username = validateUsername(rawUsername);
-        this.passwordHash = validateHashPassword(rawPassword);
+        this.passwordHash = validateHashPassword(passwordHash);
         setCreatedAtToNow();
     }
 
@@ -50,14 +49,16 @@ public class Admin {
         return rawUsername.trim().toLowerCase();
     }
 
-    private String validateHashPassword(String rawPassword) {
-        if(rawPassword == null || rawPassword.isBlank()) {
-            throw new IllegalArgumentException("Şifre boş bırakılamaz!");
+    private String validateHashPassword(String passwordHash) {
+        if(passwordHash == null || passwordHash.isBlank()) {
+            throw new IllegalArgumentException("Şifre hashlenemedi! Lütfen yazılım sağlayıcınıza danışınız...");
         }
-        if(rawPassword.length() < 5) {
-            throw new IllegalArgumentException("Güvenlik için şifre en az 5 karakter olmalıdır!");
+
+        if (passwordHash.length() < 50) {  // In JBCrypt, its default by 60, but need to make sure it has to be at least 50, to ensure security if any change on the hashing algorithm implementation later.
+            throw new IllegalArgumentException("Yetersiz/eksik şifre hash'leme. Lütfen yazılım sağlayıcınıza danışınız...");
         }
-        return PasswordUtil.hashPassword(rawPassword);
+
+        return passwordHash;
     }
 
 
@@ -67,24 +68,6 @@ public class Admin {
         this.createdAt = LocalDate.now();
     }
 
-
-    public void login(String rawPassword) {
-        if (createdAt == null) {
-            throw new IllegalStateException("Oluşturulma tarihi olmayan bir admin giriş yapamaz!");
-        }
-
-        if(!PasswordUtil.checkPassword(rawPassword, this.passwordHash)) {
-            throw new AuthenticationException();
-        }
-
-        setLastLogin();
-
-
-    }
-
-    private void setLastLogin() {
-        this.lastLogin = LocalDateTime.now();
-    }
 
 
 }

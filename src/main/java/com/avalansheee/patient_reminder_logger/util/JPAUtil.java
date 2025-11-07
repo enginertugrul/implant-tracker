@@ -1,4 +1,4 @@
-package com.avalansheee.patient_reminder_logger.utils;
+package com.avalansheee.patient_reminder_logger.util;
 
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.persistence.CustomPersistenceUnitInfo;
@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class JPAUtil {
-    private static final EntityManagerFactory emf = buildEntityManagerFactory();
+    private static EntityManagerFactory emf;
 
     private static EntityManagerFactory buildEntityManagerFactory() {
 
@@ -24,12 +24,12 @@ public class JPAUtil {
         settings.put(AvailableSettings.GENERATE_STATISTICS, "true");
 
 
-
         return new HibernatePersistenceProvider()
                 .createContainerEntityManagerFactory(new CustomPersistenceUnitInfo("myPU"),settings);
     }
 
     public static EntityManagerFactory getEntityManagerFactory() {
+        emf = buildEntityManagerFactory();
         return emf;
     }
 
@@ -40,6 +40,7 @@ public class JPAUtil {
                 tx.rollback();
             } catch (Exception e) {
                 // There will be a logger to log this exception
+                e.printStackTrace();
                 throw new ServiceException("İşlemi geri sararken");
             }
         }

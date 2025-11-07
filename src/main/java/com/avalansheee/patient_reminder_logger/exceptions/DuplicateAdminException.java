@@ -1,10 +1,8 @@
 package com.avalansheee.patient_reminder_logger.exceptions;
 
 public class DuplicateAdminException extends RuntimeException {
-    public DuplicateAdminException(String message) {
-        super(message);
+    public DuplicateAdminException() {
+        super("Kullanıcı adı zaten mevcut! Lütfen farklı bir kullanıcı adıyla kayıt olunuz.");
     }
-    public DuplicateAdminException(String message, Exception cause) {
-        super(message, cause);
-    }
+
 }

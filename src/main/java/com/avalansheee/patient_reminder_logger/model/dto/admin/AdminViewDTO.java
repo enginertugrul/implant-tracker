@@ -9,13 +9,11 @@ import java.time.LocalDateTime;
 @Getter
 public final class AdminViewDTO {
 
-    private final Integer id;
     private final String username;
     private final LocalDate createdAt;
     private final LocalDateTime lastLogin;
 
-    public AdminViewDTO(Integer id, String username, LocalDate createdAt, LocalDateTime lastLogin) {
-        this.id = id;
+    public AdminViewDTO(String username, LocalDate createdAt, LocalDateTime lastLogin) {
         this.username = username;
         this.createdAt = createdAt;
         this.lastLogin = lastLogin;

@@ -8,13 +8,15 @@ import com.avalansheee.patient_reminder_logger.repository.admin.AdminRepositoryI
 import com.avalansheee.patient_reminder_logger.repository.admin.IAdminRepository;
 import com.avalansheee.patient_reminder_logger.repository.patient.IPatientRepository;
 import com.avalansheee.patient_reminder_logger.repository.patient.PatientRepositoryImpl;
+import com.avalansheee.patient_reminder_logger.security.JBCryptPasswordHasher;
+import com.avalansheee.patient_reminder_logger.security.PasswordHasher;
 import com.avalansheee.patient_reminder_logger.service.admin.AdminServiceImpl;
 import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
 import com.avalansheee.patient_reminder_logger.service.appointment.AppointmentServiceImpl;
 import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.service.patient.PatientServiceImpl;
-import com.avalansheee.patient_reminder_logger.utils.JPAUtil;
+import com.avalansheee.patient_reminder_logger.util.JPAUtil;
 import io.github.palexdev.materialfx.theming.JavaFXThemes;
 import io.github.palexdev.materialfx.theming.MaterialFXStylesheets;
 import io.github.palexdev.materialfx.theming.UserAgentBuilder;
@@ -69,9 +71,9 @@ public class MainApp extends Application {
                 DatabaseConfig.getFlyway().migrate();
                 EntityManagerFactory emf = JPAUtil.getEntityManagerFactory();
 
-
                 IAdminRepository adminRepository = new AdminRepositoryImpl();
-                IAdminService adminService = new AdminServiceImpl(emf, adminRepository);
+                PasswordHasher passwordHasher = new JBCryptPasswordHasher();
+                IAdminService adminService = new AdminServiceImpl(emf, adminRepository,passwordHasher);
 
                 IAppointmentRepository appointmentRepository = new AppointmentRepositoryImpl();
                 IAppointmentService appointmentService = new AppointmentServiceImpl(emf, appointmentRepository);

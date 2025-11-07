@@ -1,6 +1,5 @@
 package com.avalansheee.patient_reminder_logger.repository.admin;
 
-import com.avalansheee.patient_reminder_logger.exceptions.DuplicateAdminException;
 import com.avalansheee.patient_reminder_logger.model.entity.Admin;
 import jakarta.persistence.*;
 
@@ -32,7 +31,7 @@ public class AdminRepositoryImpl implements IAdminRepository {
 
     @Override
     public List<Admin> getAll(EntityManager em) {
-        return em.createQuery("SELECT a FROM Admin a", Admin.class).getResultList();
+        return em.createQuery("SELECT a FROM Admin a ORDER BY a.id", Admin.class).getResultList();
     }
 
 
@@ -58,12 +57,12 @@ public class AdminRepositoryImpl implements IAdminRepository {
 
     @Override
     public void updateLastLogin(int id, LocalDateTime lastLogin, EntityManager em) {
-       Query updateQuery = em.createQuery("""
-UPDATE Admin a SET a.lastLogin = :lastLogin WHERE a.id = :id
-""");
-       updateQuery.setParameter("lastLogin", lastLogin);
-       updateQuery.setParameter("id", id);
-       updateQuery.executeUpdate();
+        Query updateQuery = em.createQuery("""
+                UPDATE Admin a SET a.lastLogin = :lastLogin WHERE a.id = :id
+                """);
+        updateQuery.setParameter("lastLogin", lastLogin);
+        updateQuery.setParameter("id", id);
+        updateQuery.executeUpdate();
 
     }
 }

@@ -8,7 +8,7 @@ import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminViewDTO;
 import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
-import com.avalansheee.patient_reminder_logger.utils.DateUtil;
+import com.avalansheee.patient_reminder_logger.util.DateUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
@@ -149,19 +149,13 @@ public class AdminPanelController extends InteractiveController implements Admin
     String username = usernameField.getText();
     String password =  passwordField.getText();
 
-    if(username.isEmpty() || password.isEmpty()) {
-        Alert errorAlert = Alert.Templates.processFailed("Admin Ekleme","Lütfen boş alan bırakmayınız.");
-        popUpAlert(errorAlert);
-        return;
-    }
-
     AdminFormDTO adminFormDTO = new AdminFormDTO(username,password);
 
-        try {
+        try{
             adminService.register(adminFormDTO);
             Alert succeedAlert = Alert.Templates.processSucceed("Admin Ekleme", "Yeni admin: `" + username + "`  başarıyla eklendi.");
             popUpAlert(succeedAlert);
-        } catch (IllegalArgumentException | DuplicateAdminException | ServiceException e) {
+        }catch (IllegalArgumentException | DuplicateAdminException | ServiceException e) {
             Alert errorAlert = Alert.Templates.processFailed("Admin Ekleme", e.getMessage());
             popUpAlert(errorAlert);
             return;
@@ -192,12 +186,12 @@ public class AdminPanelController extends InteractiveController implements Admin
                         "Seçtiğiniz ``"+ adminViewDTO.getUsername() +"`` kullanıcı adlı admin silinecek, onaylıyor musunuz ?");
 
         if (popUpAlert(confirmationAlert)) {
-            try {
-                adminService.deleteAdmin(adminViewDTO.getId());
+            try{
+                adminService.deleteAdmin(adminViewDTO.getUsername());
                 Alert approvedAlert = Alert.Templates.processSucceed("Admin Silme", "Seçmiş olduğunuz admin: `" + adminViewDTO.getUsername() + "` başarıyla silindi.");
                 popUpAlert(approvedAlert);
-            }catch (ServiceException se){
-                Alert errorAlert = Alert.Templates.processFailed("Admin Silme", se.getMessage());
+            }catch (IllegalArgumentException | ServiceException e){
+                Alert errorAlert = Alert.Templates.processFailed("Admin Silme", e.getMessage());
                 popUpAlert(errorAlert);
             }
             loadAdminsTable();

@@ -1,4 +1,4 @@
-package com.avalansheee.patient_reminder_logger.utils;
+package com.avalansheee.patient_reminder_logger.util;
 
 import com.avalansheee.patient_reminder_logger.Alert;
 import com.avalansheee.patient_reminder_logger.DataFile;

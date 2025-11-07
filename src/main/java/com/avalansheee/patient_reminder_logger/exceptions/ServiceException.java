@@ -5,7 +5,7 @@ public class ServiceException extends RuntimeException {
 
 
     public ServiceException(String message) {
-        super(message + " teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız");
+        super(message + " teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız.");
     }
 
     public ServiceException(String message, Exception cause) {

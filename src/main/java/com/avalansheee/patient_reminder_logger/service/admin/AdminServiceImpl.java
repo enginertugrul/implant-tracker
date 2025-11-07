@@ -9,10 +9,12 @@ import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminViewDTO;
 import com.avalansheee.patient_reminder_logger.model.entity.Admin;
 import com.avalansheee.patient_reminder_logger.repository.admin.IAdminRepository;
-import com.avalansheee.patient_reminder_logger.utils.JPAUtil;
+import com.avalansheee.patient_reminder_logger.security.PasswordHasher;
+import com.avalansheee.patient_reminder_logger.util.JPAUtil;
 import jakarta.persistence.*;
 import org.hibernate.exception.ConstraintViolationException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -22,14 +24,29 @@ public class AdminServiceImpl implements IAdminService {
 
 private final IAdminRepository adminRepository;
 private final EntityManagerFactory emf;
+private final PasswordHasher passwordHasher;
 
-    public AdminServiceImpl(EntityManagerFactory emf, IAdminRepository adminRepository) {
+    public AdminServiceImpl(EntityManagerFactory emf, IAdminRepository adminRepository, PasswordHasher passwordHasher) {
         this.emf = emf;
         this.adminRepository = adminRepository;
+        this.passwordHasher = passwordHasher;
     }
 
     @Override
     public void register(AdminFormDTO adminFormDTO) {
+
+        String rawPassword = adminFormDTO.getRawPassword();
+
+        if(rawPassword == null || rawPassword.isBlank()) {
+            throw new IllegalArgumentException("Şifre boş bırakılamaz!");
+        }
+        if(rawPassword.length() < 5) {
+            throw new IllegalArgumentException("Güvenlik için şifre en az 5 karakter olmalıdır!");
+        }
+
+        String hashedPassword = passwordHasher.hash(adminFormDTO.getRawPassword());
+        Admin candidateAdmin = new Admin(adminFormDTO.getUsername(), hashedPassword);
+
 
         EntityTransaction tx = null;
 
@@ -38,16 +55,13 @@ private final EntityManagerFactory emf;
             tx = em.getTransaction();
             tx.begin();
 
-            Admin candidateAdmin = new Admin(adminFormDTO.getUsername(), adminFormDTO.getRawPassword());
 
             adminRepository.save(candidateAdmin, em);
 
             tx.commit();
-        } catch (IllegalArgumentException e) {
-            throw e;
         } catch (ConstraintViolationException cve) {
-            throw new DuplicateAdminException("Kullanıcı adı zaten mevcut! Lütfen farklı bir kullanıcı adıyla kayıt olunuz.");
-        } catch (Exception e) {
+            throw new DuplicateAdminException();
+        } catch (RuntimeException re) {
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Admin eklenirken");
         }
@@ -59,8 +73,6 @@ private final EntityManagerFactory emf;
     public boolean login(AdminFormDTO adminFormDTO) {
 
         String normalizedUsername = adminFormDTO.getUsername().trim().toLowerCase();
-
-
         EntityTransaction tx = null;
 
         try (EntityManager em = emf.createEntityManager()) {
@@ -71,23 +83,21 @@ private final EntityManagerFactory emf;
             tx.begin();
 
             Optional<Admin> adminOpt = adminRepository.findByUsername(normalizedUsername, em);
-            if (adminOpt.isEmpty()) {
-                throw new AuthenticationException();
-            }
 
-            Admin admin = adminOpt.get();
+            adminOpt.ifPresentOrElse(admin -> {  // if admin is present ( Consumer parameter of ifPresentOrElse() )
+                if (!passwordHasher.check(adminFormDTO.getRawPassword(),admin.getPasswordHash())) {
+                    throw new AuthenticationException();}
+                adminRepository.updateLastLogin(admin.getId(), LocalDateTime.now() ,em);
+                em.detach(admin);
+                }
+            , ()-> { throw new AuthenticationException();});  // if admin is not present on adminOpt ( Runnable parameter of ifPresentOrElse() )
 
-
-            admin.login(adminFormDTO.getRawPassword());
-            adminRepository.updateLastLogin(admin.getId(), admin.getLastLogin() ,em);
-
-            em.detach(admin);
 
             tx.commit();
             return true;
-        } catch (IllegalArgumentException | AuthenticationException | DuplicateAdminException e) {
-            throw e;
-        } catch (Exception e) {
+        } catch (AuthenticationException ae) {
+            throw ae;
+        } catch (RuntimeException re) {
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Giriş yapılırken");
         }
@@ -98,7 +108,7 @@ private final EntityManagerFactory emf;
     public List<AdminViewDTO> getAdmins() {
         try(EntityManager em =  emf.createEntityManager()){
             List<Admin> admins = adminRepository.getAll(em);
-            return admins.stream().map(admin -> new AdminViewDTO(admin.getId(),
+            return admins.stream().map(admin -> new AdminViewDTO(
                     admin.getUsername(),
                     admin.getCreatedAt(),
                     admin.getLastLogin())).collect(Collectors.toList());
@@ -108,16 +118,28 @@ private final EntityManagerFactory emf;
     }
 
     @Override
-    public void deleteAdmin(int id) {
+    public void deleteAdmin(String username) {
 
+
+        String normalizedUsername = username.toLowerCase().trim();
         EntityTransaction tx = null;
 
-        try(EntityManager em = emf.createEntityManager()) {
+        try (EntityManager em = emf.createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
-            adminRepository.delete(id,em);
+            Optional<Admin> toBeDeletedOpt = adminRepository.findByUsername(normalizedUsername, em);
+            toBeDeletedOpt.ifPresentOrElse(admin -> {
+                        adminRepository.delete(admin.getId(), em);
+                    },
+                    () -> {
+                        throw new IllegalArgumentException("Silmek istediğiniz admin bulunamadı!");
+                    });
+
             tx.commit();
-        }catch(Exception e){
+        } catch (IllegalArgumentException ire) {
+            JPAUtil.rollBackTransaction(tx);
+            throw ire;
+        } catch (RuntimeException re) {
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Admin silme işlemi sırasında");
         }
@@ -126,12 +148,10 @@ private final EntityManagerFactory emf;
 
     @Override
     public long getAdminCount() {
-        long adminCount;
         try(EntityManager em =  emf.createEntityManager()){
-            adminCount = adminRepository.count(em);
+            return adminRepository.count(em);
         }catch(Exception e){
             throw new ServiceException("Admin sayısı yüklenirken");
         }
-        return adminCount;
     }
 }

@@ -10,8 +10,8 @@ import com.avalansheee.patient_reminder_logger.model.dto.appointment.Appointment
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
 import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
-import com.avalansheee.patient_reminder_logger.utils.DateUtil;
-import com.avalansheee.patient_reminder_logger.utils.JavaFXUtil;
+import com.avalansheee.patient_reminder_logger.util.DateUtil;
+import com.avalansheee.patient_reminder_logger.util.JavaFXUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXRectangleToggleNode;
 import javafx.application.Platform;

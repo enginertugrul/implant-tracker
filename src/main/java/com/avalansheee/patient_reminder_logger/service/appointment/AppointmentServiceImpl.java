@@ -5,7 +5,7 @@ import com.avalansheee.patient_reminder_logger.model.dto.appointment.*;
 import com.avalansheee.patient_reminder_logger.model.entity.Appointment;
 import com.avalansheee.patient_reminder_logger.model.entity.Patient;
 import com.avalansheee.patient_reminder_logger.repository.appointment.IAppointmentRepository;
-import com.avalansheee.patient_reminder_logger.utils.JPAUtil;
+import com.avalansheee.patient_reminder_logger.util.JPAUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;

@@ -49,4 +49,4 @@ build/
 /src/main/resources/com/avalansheee/patient_reminder_logger/view/Demo.fxml
 /src/main/java/com/avalansheee/patient_reminder_logger/controller/DemoController.java
 /src/main/java/com/avalansheee/patient_reminder_logger/model/dto/admin/DemoDTO.java
-/src/main/java/com/avalansheee/patient_reminder_logger/utils/DemoUtil.java
+/src/main/java/com/avalansheee/patient_reminder_logger/util/DemoUtil.java

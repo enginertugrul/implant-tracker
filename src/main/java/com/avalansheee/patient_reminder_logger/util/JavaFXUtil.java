@@ -1,4 +1,4 @@
-package com.avalansheee.patient_reminder_logger.utils;
+package com.avalansheee.patient_reminder_logger.util;
 
 import javafx.beans.value.ChangeListener;
 import javafx.scene.control.TextField;

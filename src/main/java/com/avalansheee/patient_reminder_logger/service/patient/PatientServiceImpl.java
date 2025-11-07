@@ -7,7 +7,7 @@ import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientFormDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
 import com.avalansheee.patient_reminder_logger.model.entity.Patient;
 import com.avalansheee.patient_reminder_logger.repository.patient.IPatientRepository;
-import com.avalansheee.patient_reminder_logger.utils.JPAUtil;
+import com.avalansheee.patient_reminder_logger.util.JPAUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
@@ -129,14 +129,6 @@ public class PatientServiceImpl implements IPatientService {
         }
     }
 
-    @Override
-    public Patient getPatientById(int id) {
-        try (EntityManager em = emf.createEntityManager()) {
-            return patientRepository.findById(id, em);
-        } catch (Exception e) {
-            throw new ServiceException("Hasta bilgisi yüklenirken");
-        }
-    }
 
 
 }
