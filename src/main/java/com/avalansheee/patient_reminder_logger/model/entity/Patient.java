@@ -55,11 +55,11 @@ public class Patient {
             throw new IllegalArgumentException("İsim boş bırakılamaz!");
         }
         if (fullName.length() > 60) {
-            throw new IllegalArgumentException("İsim 60 karakterden uzun olamaz!");
+            throw new IllegalArgumentException("Tam isim 60 karakterden uzun olamaz!");
         }
 
         if (fullName.length() < 3 ) {
-            throw new IllegalArgumentException("Hasta tam ismi 2 karakterden fazla olmalıdır !");
+            throw new IllegalArgumentException("Hasta tam ismi 2 karakterden fazla olmalıdır!");
         }
 
         return fullName;

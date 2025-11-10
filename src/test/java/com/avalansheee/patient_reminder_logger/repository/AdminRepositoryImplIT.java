@@ -49,7 +49,6 @@ public class AdminRepositoryImplIT {
         }
         if(tx != null && tx.isActive()){
             tx.rollback();
-            System.out.println("rolling back the transaction");
         }
     }
 
@@ -93,7 +92,7 @@ public class AdminRepositoryImplIT {
 
 
     @Test
-    void delete_and_count() {
+    void find_delete_and_count() {
 
         createAdmins();
 
@@ -116,7 +115,7 @@ public class AdminRepositoryImplIT {
 
 
     @Test
-    void deleteShouldThrowIllegalArgumentException() {
+    void delete_ShouldThrowException() {
 
         assertThatException().isThrownBy(()-> {
                     tx.begin();
@@ -131,7 +130,7 @@ public class AdminRepositoryImplIT {
 
 
     @Test
-    void findShouldReturnEmptyOptional() {
+    void find_ShouldReturnEmptyOpt() {
         Optional<Admin> adminOpt = underTest.findByUsername("nonExistentAdmin",em);
         assertThat(adminOpt).isEmpty();
     }
@@ -139,7 +138,7 @@ public class AdminRepositoryImplIT {
 
 
     @Test
-    void updateLastLoginShouldExecute() {
+    void updateLastLogin_ShouldExecute() {
         createAdmins();
         tx.begin();
         Optional<Admin> adminOpt = underTest.findByUsername("johndoe",em);

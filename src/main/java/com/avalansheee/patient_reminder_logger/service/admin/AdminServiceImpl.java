@@ -112,7 +112,7 @@ private final PasswordHasher passwordHasher;
                     admin.getUsername(),
                     admin.getCreatedAt(),
                     admin.getLastLogin())).collect(Collectors.toList());
-        }catch (Exception e) {
+        }catch (RuntimeException re) {
             throw new ServiceException("Admin bilgileri yüklenirken");
         }
     }
@@ -150,7 +150,7 @@ private final PasswordHasher passwordHasher;
     public long getAdminCount() {
         try(EntityManager em =  emf.createEntityManager()){
             return adminRepository.count(em);
-        }catch(Exception e){
+        }catch(RuntimeException re){
             throw new ServiceException("Admin sayısı yüklenirken");
         }
     }

@@ -93,18 +93,18 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public List<Appointment> getAppointmentsForPatient(int patientId, boolean status, EntityManager em) {
+    public List<Appointment> getAppointmentsForPatient(Long citizenNumber, boolean status, EntityManager em) {
 
         EntityGraph<?> entityGraph = em.createEntityGraph(Appointment.class);
         entityGraph.addAttributeNodes("patient");
 
-        return em.createQuery(""" 
+        return em.createQuery("""
                         SELECT a FROM Appointment a
-                        WHERE patient.id =: patientId
+                        WHERE patient.citizenNumber =: citizenNumber
                         AND a.status = :status
                         """, Appointment.class)
                 .setHint("jakarta.persistence.loadgraph",entityGraph)
-                .setParameter("patientId",patientId)
+                .setParameter("citizenNumber",citizenNumber)
                 .setParameter("status", status).getResultList();
 
     }

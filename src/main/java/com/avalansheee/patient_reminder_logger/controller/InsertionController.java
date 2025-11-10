@@ -397,7 +397,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
             phoneNumberField.setText(selectedPatientDTO.getPhoneNumber().toString());
             setAdditionPhaseThree();
 
-            patientId = selectedPatientDTO.getId();
+            patientId = patientService.getPatientId(selectedPatientDTO.getCitizenNumber());
         }
     }
 

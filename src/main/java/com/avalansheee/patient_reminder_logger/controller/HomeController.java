@@ -571,7 +571,7 @@ public class HomeController extends InteractiveController implements Appointment
 
                     if(popUpAlert(confirmationAlert)) {
                         try {
-                            patientService.deletePatient(patient.getId());
+                            patientService.deletePatient(patient.getCitizenNumber());
                             Alert succeedAlert = Alert.Templates.processSucceed("Hasta Silme",
                                     patient.getFullName() + " adlı hasta başarıyla silindi.");
                             popUpAlert(succeedAlert);
@@ -883,8 +883,7 @@ public class HomeController extends InteractiveController implements Appointment
         List<AppointmentViewDTO> appointmentsForPatient = null;
 
         try {
-            appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getId(),false);
-
+            appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getCitizenNumber(),false);
 
         }catch (ServiceException se){
             Alert errorAlert = Alert.Templates.processFailed("Randevuların Yüklenmesi", se.getMessage());

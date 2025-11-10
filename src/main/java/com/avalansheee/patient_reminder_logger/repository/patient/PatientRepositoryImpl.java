@@ -20,20 +20,14 @@ public class PatientRepositoryImpl implements IPatientRepository {
     }
 
     @Override
-    public void delete(int id, EntityManager em) {
-        Patient patient = em.find(Patient.class, id);
-        if (patient != null) {
+    public void delete(Patient patient, EntityManager em) {
             em.remove(patient);
-        } else {
-            throw new IllegalArgumentException("Seçilen hasta bulunamadı");
-        }
     }
-
 
     @Override
     public Long count(EntityManager em) {
         TypedQuery<Long> countQuery = em.createQuery("""
-                SELECT COUNT(p) FROM Patient p""",
+                        SELECT COUNT(p) FROM Patient p""",
                 Long.class);
 
         return countQuery.getSingleResult();
@@ -46,12 +40,12 @@ public class PatientRepositoryImpl implements IPatientRepository {
         CriteriaQuery<Patient> criteriaQuery = cb.createQuery(Patient.class);
         Root<Patient> patientRoot = criteriaQuery.from(Patient.class);
 
-        Predicate predicate = null;
+        Predicate predicate;
 
-        if(searchedField.equals("fullName")) {
-            predicate = cb.like(patientRoot.get(searchedField),"%" + search + "%");
-        }else if(searchedField.equals("citizenNumber")) {
-            predicate = cb.like(cb.toString(patientRoot.get(searchedField)), search + "%");
+        switch(searchedField) {
+            case "fullName" -> predicate = cb.like(patientRoot.get(searchedField), "%"+search+"%");
+            case "citizenNumber" -> predicate = cb.like(cb.toString(patientRoot.get(searchedField)), search + "%");
+            default -> throw new RuntimeException("Patient için geçersiz alan adı!");
         }
 
         criteriaQuery.select(patientRoot).where(predicate).orderBy(cb.asc(patientRoot.get("id")));
@@ -71,12 +65,12 @@ public class PatientRepositoryImpl implements IPatientRepository {
         CriteriaQuery<Long> criteriaQuery = cb.createQuery(Long.class);
         Root<Patient> patientRoot = criteriaQuery.from(Patient.class);
 
-        Predicate predicate = null;
+        Predicate predicate;
 
-        if (searchedField.equals("fullName")) {
-            predicate = cb.like(patientRoot.get(searchedField), "%"+search+"%");
-        }else if(searchedField.equals("citizenNumber")) {
-            predicate = cb.like(cb.toString(patientRoot.get(searchedField)),search+"%");
+        switch(searchedField) {
+            case "fullName" -> predicate = cb.like(patientRoot.get(searchedField), "%"+search+"%");
+            case "citizenNumber" -> predicate = cb.like(cb.toString(patientRoot.get(searchedField)), search + "%");
+            default -> throw new RuntimeException("Patient için geçersiz alan adı!");
         }
 
         criteriaQuery.select(cb.count(patientRoot)).where(predicate);
@@ -86,7 +80,7 @@ public class PatientRepositoryImpl implements IPatientRepository {
     }
 
     @Override
-    public Patient findByCitizenNumber(Long citizenNumber, EntityManager em) {
+    public Patient findByCitizenNumLazily(Long citizenNumber, EntityManager em) {
 
         TypedQuery<Patient> findQuery = em.createQuery("""
         SELECT p FROM Patient p WHERE p.citizenNumber = :citizenNumber"""
@@ -95,8 +89,8 @@ public class PatientRepositoryImpl implements IPatientRepository {
         return findQuery.getSingleResult();
     }
 
-    @Override
-    public Patient findById(int id, EntityManager em) {
-        return em.find(Patient.class , id);
-    }
+
+
+
+
 }

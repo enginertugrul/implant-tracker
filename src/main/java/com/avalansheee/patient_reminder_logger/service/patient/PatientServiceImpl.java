@@ -39,29 +39,29 @@ public class PatientServiceImpl implements IPatientService {
 
             patientRepository.save(newPatient, em);
             tx.commit();
-        }catch (ConstraintViolationException cve) {
-            throw new DuplicatePatientException("TC kimlik numarası: ` " + patientFormDTO.getCitizenNumber() + " ` zaten kayıtlı.");
         }catch(IllegalArgumentException ie){
             throw ie;
-        } catch (Exception e) {
+        } catch (ConstraintViolationException cve) {
+            throw new DuplicatePatientException("TC kimlik numarası: ` " + patientFormDTO.getCitizenNumber() + " ` zaten kayıtlı.");
+        }catch (RuntimeException re) {
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta kaydedilirken");
         }
-
 
     }
 
 
     @Override
-    public void deletePatient(int id) {
+    public void deletePatient(Long citizenNumber) {
 
         EntityTransaction tx = null;
         try(EntityManager em = emf.createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
-            patientRepository.delete(id,em);
+            Patient patientToBeDeleted = patientRepository.findByCitizenNumLazily(citizenNumber,em);
+            patientRepository.delete(patientToBeDeleted,em);
             tx.commit();
-        }catch(Exception e){
+        }catch(RuntimeException re){
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta silinirken");
         }
@@ -76,7 +76,7 @@ public class PatientServiceImpl implements IPatientService {
             tx = em.getTransaction();
             tx.begin();
 
-            Patient updatedPatient = patientRepository.findByCitizenNumber(prevCitizenNumber,em);
+            Patient updatedPatient = patientRepository.findByCitizenNumLazily(prevCitizenNumber,em);
             updatedPatient.changePatientInfo(updatedPatientDTO.getCitizenNumber(), updatedPatientDTO.getFullName(), updatedPatientDTO.getPhoneNumber());
 
             tx.commit();
@@ -84,7 +84,7 @@ public class PatientServiceImpl implements IPatientService {
         }catch(IllegalArgumentException ie){
             throw ie;
         }
-        catch(Exception e){
+        catch(RuntimeException re){
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta güncelleme işlemi esnasında");
         }
@@ -95,40 +95,45 @@ public class PatientServiceImpl implements IPatientService {
     public Long getNumberOfPatients() {
         try(EntityManager em = emf.createEntityManager()) {
             return patientRepository.count(em);
-        }catch (Exception e){
+        }catch (RuntimeException re){
             throw new ServiceException("Hasta sayısı yüklenirken");
         }
     }
 
 
     @Override
-    public List<PatientViewDTO> search(int pageIndex, int pageSize, String search, boolean searchMode) {
-        String searchedField = searchMode ? "fullName" : "citizenNumber";
+    public List<PatientViewDTO> search(int pageIndex, int pageSize, String search, boolean searchForFullName) {
+        String searchedField = searchForFullName ? "fullName" : "citizenNumber";
         try(EntityManager em = emf.createEntityManager()) {
             return patientRepository.findByFieldPaginated(pageIndex,pageSize,search,searchedField,em).stream().map(patient ->
-                    new PatientViewDTO(patient.getId(),
-                            patient.getFullName(),
+                    new PatientViewDTO(patient.getFullName(),
                             patient.getCitizenNumber(),
                             patient.getPhoneNumber())).toList();
-        }catch(Exception e){
+        }catch(RuntimeException re){
             throw new ServiceException("Hasta arama sonuçları yüklenirken");
         }
 
     }
 
     @Override
-    public long getSearchResultCountForPagination(String search, boolean searchMode) {
+    public long getSearchResultCountForPagination(String search, boolean searchForFullName) {
         if(search.length() < 3) {
             return 0;
         }
         try (EntityManager em = emf.createEntityManager()) {
-            String searchedField = searchMode ? "fullName" : "citizenNumber";
+            String searchedField = searchForFullName ? "fullName" : "citizenNumber";
             return patientRepository.countSearchResults(search, searchedField, em);
-        } catch (Exception e) {
+        } catch (RuntimeException re) {
             throw new ServiceException("Hasta arama sonuçları sayılırken");
         }
     }
 
-
-
+    @Override
+    public int getPatientId(Long citizenNumber) {
+        try (EntityManager em = emf.createEntityManager()) {
+            return patientRepository.findByCitizenNumLazily(citizenNumber,em).getId();
+        } catch (RuntimeException re) {
+            throw new ServiceException("Hasta yüklenirken");
+        }
+    }
 }

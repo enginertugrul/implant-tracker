@@ -8,13 +8,13 @@ import java.util.List;
 public interface IPatientRepository {
 
     void save(Patient patient, EntityManager em);
-    void delete(int id, EntityManager em);
+    void delete(Patient patient, EntityManager em);
     Long count(EntityManager em);
-    Patient findByCitizenNumber(Long citizenNumber, EntityManager em);
-    Patient findById(int id, EntityManager em);
+    Patient findByCitizenNumLazily(Long citizenNumber, EntityManager em);
     long countSearchResults(String search,String searchedField ,EntityManager em);
 
     List<Patient> findByFieldPaginated(int pageIndex, int pageSize, String search, String searchedField, EntityManager em);
+
 
 
 }

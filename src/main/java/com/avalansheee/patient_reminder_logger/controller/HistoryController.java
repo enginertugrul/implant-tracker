@@ -356,26 +356,22 @@ public class HistoryController extends InteractiveController implements Appointm
 
         patientTable.setOnMouseClicked(_ -> {
             PatientViewDTO patientViewDTO = patientTable.getSelectionModel().getSelectedItem();
-
-            try {
-                List<AppointmentViewDTO> appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getId(),true);
-                historyTable.setItems(FXCollections.observableArrayList(appointmentsForPatient));  // navigating the patient's appointments to history table
-                this.highlightPatientColumns = true;
-                resetPatientSelection.setDisable(false);
-                historyPagination.setDisable(true); // there won't be pagination for one patient's appointments, since its irrational according to current business logic
-            } catch (ServiceException se) {
-                Alert errorAlert = Alert.Templates.processFailed("Tamamlanmış Randevu Okuma",se.getMessage());
-                popUpAlert(errorAlert);
+            if (patientViewDTO != null) {
+                try {
+                    List<AppointmentViewDTO> appointmentsForPatient = appointmentService.getAppointmentsForPatient(patientViewDTO.getCitizenNumber(),true);
+                    historyTable.setItems(FXCollections.observableArrayList(appointmentsForPatient));  // navigating the patient's appointments to history table
+                    this.highlightPatientColumns = true;
+                    resetPatientSelection.setDisable(false);
+                    historyPagination.setDisable(true); // there won't be pagination for one patient's appointments, since its irrational according to current business logic
+                } catch (ServiceException se) {
+                    Alert errorAlert = Alert.Templates.processFailed("Tamamlanmış Randevu Okuma",se.getMessage());
+                    popUpAlert(errorAlert);
+                }
             }
 
         });
         eventHandlerRemovers.add(()-> patientTable.setOnMouseClicked(null));
     }
-
-
-
-
-
 
 
 

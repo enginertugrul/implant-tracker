@@ -3,11 +3,13 @@
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
              version="3.0">
+
     <persistence-unit name="test" transaction-type="RESOURCE_LOCAL">
-        <!-- If you need to list classes, add them here. Most builds will scan the test classpath. -->
+
         <class>com.avalansheee.patient_reminder_logger.model.entity.Admin</class>
-<!--        <class>com.example.entity.Entity2</class>-->
-<!--        <class>com.example.entity.Entity3</class>-->
+        <class>com.avalansheee.patient_reminder_logger.model.entity.Patient</class>
+        <class>com.avalansheee.patient_reminder_logger.model.entity.Appointment</class>
+
         <properties>
             <!-- JDBC configuration for H2 in-memory -->
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
@@ -21,13 +23,15 @@
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
         </properties>
+
     </persistence-unit>
 
     <persistence-unit name="broken" transaction-type="RESOURCE_LOCAL">
-        <!-- If you need to list classes, add them here. Most builds will scan the test classpath. -->
+
         <class>com.avalansheee.patient_reminder_logger.model.entity.Admin</class>
-        <!--        <class>com.example.entity.Entity2</class>-->
-        <!--        <class>com.example.entity.Entity3</class>-->
+        <class>com.avalansheee.patient_reminder_logger.model.entity.Patient</class>
+        <class>com.avalansheee.patient_reminder_logger.model.entity.Appointment</class>
+
         <properties>
             <!-- JDBC configuration for H2 in-memory -->
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
@@ -41,5 +45,6 @@
 <!--            <property name="hibernate.show_sql" value="true"/>-->
 <!--            <property name="hibernate.format_sql" value="true"/>-->
         </properties>
+
     </persistence-unit>
 </persistence>

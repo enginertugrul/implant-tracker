@@ -17,7 +17,7 @@ public interface IAppointmentService {
     void updateAppointment(AppointmentFormDTO updatedAppointmentForm,int appointmentId);
     Long getNumberOfAppointments(Boolean status);
     List<AppointmentViewDTO> getAppointmentsForChosenDate(LocalDate chosenDate);
-    List<AppointmentViewDTO> getAppointmentsForPatient(int id,boolean status);
+    List<AppointmentViewDTO> getAppointmentsForPatient(Long citizenNumber,boolean status);
     HashSet<Integer> getRegisteredDaysOfTheMonthAsInteger(YearMonth yearMonth);
     List<AppointmentViewDTO> getNotifiedAppointments(int pageIndex, int pageSize);
     DailyCheckedAppointmentDTO getDailyAppointments();

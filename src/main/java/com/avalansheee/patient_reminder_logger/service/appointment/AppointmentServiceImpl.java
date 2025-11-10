@@ -146,9 +146,9 @@ public class AppointmentServiceImpl implements IAppointmentService {
     }
 
     @Override
-    public List<AppointmentViewDTO> getAppointmentsForPatient(int patientId, boolean status) {
+    public List<AppointmentViewDTO> getAppointmentsForPatient(Long citizenNumber, boolean status) {
         try(EntityManager em = emf.createEntityManager()){
-            List<Appointment> appointmentList = appointmentRepository.getAppointmentsForPatient(patientId,status,em);
+            List<Appointment> appointmentList = appointmentRepository.getAppointmentsForPatient(citizenNumber,status,em);
             return appointmentList.stream().map( appointment -> new AppointmentViewDTO(
                     appointment.getId(),
                     appointment.getDescription(),
