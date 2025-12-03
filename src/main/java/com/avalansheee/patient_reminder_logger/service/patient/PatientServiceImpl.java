@@ -11,6 +11,7 @@ import com.avalansheee.patient_reminder_logger.util.JPAUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.RollbackException;
 import org.hibernate.exception.ConstraintViolationException;
 
 import java.util.List;
@@ -72,19 +73,21 @@ public class PatientServiceImpl implements IPatientService {
     public void updatePatient(PatientFormDTO updatedPatientDTO,long prevCitizenNumber) {
 
         EntityTransaction tx = null;
-        try(EntityManager em = emf.createEntityManager()) {
+        try (EntityManager em = emf.createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
 
-            Patient updatedPatient = patientRepository.findByCitizenNumLazily(prevCitizenNumber,em);
+            Patient updatedPatient = patientRepository.findByCitizenNumLazily(prevCitizenNumber, em);
             updatedPatient.changePatientInfo(updatedPatientDTO.getCitizenNumber(), updatedPatientDTO.getFullName(), updatedPatientDTO.getPhoneNumber());
 
+            patientRepository.update(updatedPatient, em);
             tx.commit();
 
-        }catch(IllegalArgumentException ie){
+        } catch (IllegalArgumentException ie) {
             throw ie;
-        }
-        catch(RuntimeException re){
+        } catch (RollbackException cve) {
+            throw new DuplicatePatientException("TC kimlik numarası: ` " + updatedPatientDTO.getCitizenNumber() + " ` zaten kayıtlı.");
+        } catch (RuntimeException re) {
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta güncelleme işlemi esnasında");
         }
@@ -103,6 +106,15 @@ public class PatientServiceImpl implements IPatientService {
 
     @Override
     public List<PatientViewDTO> search(int pageIndex, int pageSize, String search, boolean searchForFullName) {
+
+        if(pageIndex < 1) {
+            throw new IllegalArgumentException("Sayfa numarası 1'den küçük olamaz!");
+        }
+
+        if(pageSize < 1) {
+            throw new IllegalArgumentException("Sayfa boyutu 1'den küçük olamaz!");
+        }
+
         String searchedField = searchForFullName ? "fullName" : "citizenNumber";
         try(EntityManager em = emf.createEntityManager()) {
             return patientRepository.findByFieldPaginated(pageIndex,pageSize,search,searchedField,em).stream().map(patient ->
@@ -129,7 +141,7 @@ public class PatientServiceImpl implements IPatientService {
     }
 
     @Override
-    public int getPatientId(Long citizenNumber) {
+    public int getPatientIdByCitizenNumber(Long citizenNumber) {
         try (EntityManager em = emf.createEntityManager()) {
             return patientRepository.findByCitizenNumLazily(citizenNumber,em).getId();
         } catch (RuntimeException re) {

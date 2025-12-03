@@ -122,6 +122,8 @@ public class HomeController extends InteractiveController implements Appointment
     private final Integer patientTableEntriesPerPage = 4;
     private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
 
+    private final Integer daysToCheckForAlarmedAppointments = 10;
+
 
     @FXML
     public void initialize() {
@@ -188,21 +190,21 @@ public class HomeController extends InteractiveController implements Appointment
 
 
                 CompletableFuture<List<AppointmentViewDTO>> appointmentsForDateFuture = CompletableFuture.supplyAsync(() ->
-                        appointmentService.getAppointmentsForChosenDate(selectedDate), Executors.newVirtualThreadPerTaskExecutor());
+                        appointmentService.getAppointmentsForChosenRecordDate(selectedDate), Executors.newVirtualThreadPerTaskExecutor());
 
                 appointmentsForDateFuture.thenAccept(appointmentsOnDate -> Platform.runLater(() -> adjustAppointmentTablesLineUp(appointmentsOnDate,null)));
 
 
 
                 CompletableFuture<Long> alarmedCountFuture = CompletableFuture.supplyAsync(() ->
-                        appointmentService.getNumberOfAppointments(false), Executors.newVirtualThreadPerTaskExecutor());
+                        appointmentService.getNumberOfAppointmentsByStatus(false), Executors.newVirtualThreadPerTaskExecutor());
 
                 alarmedCountFuture.thenAccept(alarmedCount -> Platform.runLater(() -> appointmentCountLabel.setText("Toplam Alarmlı Randevu Sayısı : " + alarmedCount)));
 
 
 
                 CompletableFuture<DailyCheckedAppointmentDTO> dailyCheckedFuture = CompletableFuture.supplyAsync(() ->
-                        appointmentService.getDailyAppointments(), Executors.newVirtualThreadPerTaskExecutor());
+                        appointmentService.getDailyAppointments(daysToCheckForAlarmedAppointments), Executors.newVirtualThreadPerTaskExecutor());
 
                 dailyCheckedFuture.thenAccept(dailyDTOs -> Platform.runLater(() -> {
                     loadUpcomingTable(dailyDTOs.getUpcomingAppointmentDTOList());
@@ -341,7 +343,6 @@ public class HomeController extends InteractiveController implements Appointment
             eventHandlerRemovers.add( ()->column.setCellFactory(null));
         }
     }
-
 
 
     private String getCellStyle(boolean isRegistered, boolean isSelected) {
@@ -868,7 +869,7 @@ public class HomeController extends InteractiveController implements Appointment
 
         List<AppointmentViewDTO> appointmentsForDate = null;
         try {
-            appointmentsForDate = appointmentService.getAppointmentsForChosenDate(navigateToDate);
+            appointmentsForDate = appointmentService.getAppointmentsForChosenRecordDate(navigateToDate);
         } catch (ServiceException se) {
             Alert errorAlert = Alert.Templates.processFailed("Randevuların Yüklenmesi", se.getMessage());
             popUpAlert(errorAlert);

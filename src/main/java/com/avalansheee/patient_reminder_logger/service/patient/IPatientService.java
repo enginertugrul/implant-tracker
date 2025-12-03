@@ -13,5 +13,5 @@ public interface IPatientService {
     Long getNumberOfPatients();
     long getSearchResultCountForPagination(String search, boolean searchForFullName);
     List<PatientViewDTO> search(int pageIndex, int pageSize, String search, boolean searchForFullName);
-    int getPatientId(Long citizenNumber);
+    int getPatientIdByCitizenNumber(Long citizenNumber);
 }

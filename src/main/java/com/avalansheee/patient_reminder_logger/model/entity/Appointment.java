@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
+
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
@@ -61,7 +62,7 @@ public class Appointment {
         if (recordDate == null) {
             throw new IllegalArgumentException("Randevu tarihi seçilmedi.");
         }
-        if(this.status == Boolean.TRUE && recordDate.isAfter(LocalDate.now())) {
+        if(this.status == true && recordDate.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("Henüz kayıt tarihine ulaşılmamış bir randevu için, 'Randevu Bilgisi Verildi' işaretlenemez.");
         }
         return recordDate;
@@ -93,7 +94,7 @@ public class Appointment {
             throw new IllegalArgumentException("Planlanan tarih boş bırakılamaz !");
         }
 
-        if( !(scheduledDate.isAfter(this.recordDate)) && this.status == false) {
+        if( !(scheduledDate.isAfter(this.recordDate)) && this.status == false ) {
             throw new IllegalArgumentException("Planladığınız tarih, randevu eklenme tarihinden sonra olmalıdır!");
         }
 

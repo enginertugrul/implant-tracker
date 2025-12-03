@@ -1,6 +1,8 @@
 package com.avalansheee.patient_reminder_logger.model.dto.appointment;
 
 import lombok.Getter;
+
+
 import java.time.LocalDate;
 
 

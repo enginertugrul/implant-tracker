@@ -100,7 +100,7 @@
                                maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
                                mnemonicParsing="false" prefHeight="25.0" prefWidth="75.0" text="Ekle - Çıkar"/>
                     <Label layoutX="35.0" layoutY="270.0" text="Alarm Süresi(Gün) :"/>
-                    <TextField fx:id="daysToAddField" layoutX="150.0" layoutY="266.0" maxHeight="-Infinity"
+                    <TextField fx:id="daysToAlarmField" layoutX="150.0" layoutY="266.0" maxHeight="-Infinity"
                                maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0"
                                prefWidth="55.0" styleClass="initial-text-input">
                         <font>

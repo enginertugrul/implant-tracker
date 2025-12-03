@@ -134,7 +134,7 @@ public class HistoryController extends InteractiveController implements Appointm
 
     private void setNotifiedAppointmentCount() {
         try {
-            this.notifiedAppointmentCount = appointmentService.getNumberOfAppointments(true);
+            this.notifiedAppointmentCount = appointmentService.getNumberOfAppointmentsByStatus(true);
 
             Platform.runLater(()->{
                 notifiedAppointmentsCountLabel.setText("Toplam Tamamlanan Randevu Sayısı: " + notifiedAppointmentCount);
@@ -259,8 +259,8 @@ public class HistoryController extends InteractiveController implements Appointm
         try {
             List<AppointmentViewDTO> firstPage = appointmentService.getNotifiedAppointments(pageIndex, historyTableEntriesPerPage);
             historyTable.setItems(FXCollections.observableArrayList(firstPage));
-        } catch (ServiceException se) {
-            Alert errorAlert = Alert.Templates.processFailed("Randevu Okuma",se.getMessage());
+        } catch (ServiceException | IllegalArgumentException e) {
+            Alert errorAlert = Alert.Templates.processFailed("Randevu Okuma",e.getMessage());
             popUpAlert(errorAlert);
         }
 

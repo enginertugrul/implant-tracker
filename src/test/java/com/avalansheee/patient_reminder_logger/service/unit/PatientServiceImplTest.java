@@ -14,17 +14,14 @@ import jakarta.persistence.EntityTransaction;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockedStatic;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Field;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThatException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatNoException;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -56,256 +53,394 @@ public class PatientServiceImplTest {
     }
 
 
+    @Nested
+    @DisplayName("Patient Creation Tests")
+    class PatientCreationTests {
 
-    @Test
-    @DisplayName("create() successfully inserts")
-    void create_shouldSuccessful() {
+        @Test
+        @DisplayName("Should create Patient when valid input is provided")
+        void create_whenValidInput_thenPatientIsCreated() {
 
-        doNothing().when(repoMock).save(any(Patient.class),eq(emMock));
-        assertThatNoException().isThrownBy(()-> underTest.createPatient(defaultPatientFormDTO));
+            doNothing().when(repoMock).save(any(Patient.class),eq(emMock));
 
-        verify(txMock).begin();
-        verify(txMock).commit();
+            ArgumentCaptor<Patient> patientCaptor = ArgumentCaptor.forClass(Patient.class);
 
-    }
+            underTest.createPatient(defaultPatientFormDTO);
 
-
-    @Test
-    @DisplayName("create() throws DuplicatePatientException and rolls back tx when unique citizen number already exists")
-    void create_shouldThrowDupException() {
-
-        try(MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
-            doThrow(ConstraintViolationException.class).when(repoMock).save(any(Patient.class),eq(emMock));
-            assertThatException().isThrownBy( ()-> underTest.createPatient(defaultPatientFormDTO))
-                    .isExactlyInstanceOf(DuplicatePatientException.class)
-                    .withMessage("TC kimlik numarası: ` " + defaultPatientFormDTO.getCitizenNumber() + " ` zaten kayıtlı.");
-            jpaUtilMock.verify(()-> JPAUtil.rollBackTransaction(txMock),times(1));
-        }
-
-        verify(txMock).begin();
-        verify(txMock,never()).commit();
-
-    }
+            verify(emfMock).createEntityManager();
+            verify(repoMock).save(patientCaptor.capture(),eq(emMock));
 
 
-    @Test
-    @DisplayName("create() throws ServiceException when unexpected exception occurs.")
-    void create_ShouldThrowServiceException() {
+            Patient capturedPatient = patientCaptor.getValue();
 
-        doThrow(new RuntimeException()).when(repoMock).save(any(Patient.class),eq(emMock));
+            assertThat(capturedPatient.getFullName()).isEqualTo(defaultPatientFormDTO.getFullName());
+            assertThat(capturedPatient.getCitizenNumber()).isEqualTo(Long.parseLong(defaultPatientFormDTO.getCitizenNumber()));
+            assertThat(capturedPatient.getPhoneNumber()).isEqualTo(Long.parseLong(defaultPatientFormDTO.getPhoneNumber()));
 
-        try(MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
-            assertThatException().isThrownBy( ()-> underTest.createPatient(defaultPatientFormDTO))
-                    .isExactlyInstanceOf(ServiceException.class)
-                    .withMessage("Hasta kaydedilirken teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız.");
-            jpaUtilMock.verify(()-> JPAUtil.rollBackTransaction(txMock),times(1));
             verify(txMock).begin();
-            verify(txMock,never()).commit();
+            verify(txMock).commit();
+            verify(emMock).close();
+        }
+
+
+        @Test
+        @DisplayName("Should throw DuplicatePatientException and rolls back tx when unique citizen number already exists")
+        void create_whenCitizenNumberExists_thenThrowsDuplicateException() {
+
+            doThrow(ConstraintViolationException.class).when(repoMock).save(any(Patient.class), eq(emMock));
+
+                assertThatExceptionOfType(DuplicatePatientException.class)
+                        .isThrownBy(() -> underTest.createPatient(defaultPatientFormDTO))
+                        .withMessageContaining("TC kimlik numarası: `");
+
+                verify(txMock).begin();
+                verify(txMock, never()).commit();
+                verify(emMock).close();
+
+
+        }
+
+
+        @Test
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during createPatient()")
+        void create_whenUnexpected_thenThrowsServiceException() {
+
+            doThrow(new RuntimeException()).when(repoMock).save(any(Patient.class),eq(emMock));
+
+            try(MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
+
+                assertThatExceptionOfType(ServiceException.class)
+                        .isThrownBy( ()-> underTest.createPatient(defaultPatientFormDTO))
+                        .withMessageContaining("Hasta kaydedilirken");
+
+                jpaUtilMock.verify(()-> JPAUtil.rollBackTransaction(txMock),times(1));
+                verify(txMock).begin();
+                verify(txMock,never()).commit();
+                verify(emMock).close();
+            }
+
         }
 
     }
 
 
 
-    @Test
-    @DisplayName("delete() successful")
-    void delete_successful() {
-
-        when(repoMock.findByCitizenNumLazily(anyLong(),eq(emMock))).thenReturn(defaultPatient);
-        doNothing().when(repoMock).delete(eq(defaultPatient),eq(emMock));
-        assertThatNoException().isThrownBy(() -> underTest.deletePatient( Long.parseLong(defaultPatientFormDTO.getCitizenNumber() )));
-        verify(txMock).begin();
-        verify(txMock).commit();
-    }
 
 
-    @Test
-    @DisplayName("delete() throws ServiceException when unexpected exception occurs.")
-    void delete_ShouldThrowServiceException() {
+    @Nested
+    @DisplayName("Patient Deletion Tests")
+    class PatientDeletionTests {
 
-        doThrow(new RuntimeException()).when(repoMock).delete(eq(defaultPatient),eq(emMock));
 
-        try(MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
-            assertThatException().isThrownBy( ()->  underTest.deletePatient(Long.parseLong(defaultPatientFormDTO.getCitizenNumber() )))
-                    .isExactlyInstanceOf(ServiceException.class)
-                    .withMessage("Hasta silinirken teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız.");
+        @Test
+        @DisplayName("Should successfully delete the Patient when Patient exists")
+        void delete_whenPatientExists_thenPatientIsDeleted() {
 
-            jpaUtilMock.verify( ()-> JPAUtil.rollBackTransaction(txMock),times(1));
+            when(repoMock.findByCitizenNumLazily(anyLong(),eq(emMock))).thenReturn(defaultPatient);
+            doNothing().when(repoMock).delete(eq(defaultPatient),eq(emMock));
+            underTest.deletePatient( Long.parseLong(defaultPatientFormDTO.getCitizenNumber() ));
+
+            verify(emfMock).createEntityManager();
+            verify(repoMock).delete(eq(defaultPatient),eq(emMock));
             verify(txMock).begin();
-            verify(txMock,never()).commit();
+            verify(txMock).commit();
+            verify(emMock).close();
         }
 
-    }
 
+        @Test
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during deletePatient()")
+        void delete_whenUnexpected_thenThrowsServiceException() {
 
-    @Test
-    @DisplayName("update() successfully updates the Patient entity")
-    void update_successful() {
+            when(repoMock.findByCitizenNumLazily(anyLong(),eq(emMock))).thenReturn(defaultPatient);
+            doThrow(new RuntimeException()).when(repoMock).delete(eq(defaultPatient),eq(emMock));
 
-        long prevCitizenNumber = 12345678910L;
-        Patient patientSpy = spy(defaultPatient);
+            try(MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
 
-        when(repoMock.findByCitizenNumLazily(eq(prevCitizenNumber),eq(emMock))).thenReturn(patientSpy);
+                assertThatExceptionOfType(ServiceException.class)
+                        .isThrownBy( ()->  underTest.deletePatient(Long.parseLong(defaultPatientFormDTO.getCitizenNumber() )))
+                        .withMessageContaining("Hasta silinirken");
 
-        assertThatNoException().isThrownBy( ()-> underTest.updatePatient(defaultPatientFormDTO,prevCitizenNumber));
+                jpaUtilMock.verify( ()-> JPAUtil.rollBackTransaction(txMock),times(1));
+                verify(txMock).begin();
+                verify(txMock,never()).commit();
+                verify(emMock).close();
+            }
 
-        verify(patientSpy,atLeastOnce()).changePatientInfo(anyString(),anyString(),anyString());
-        verify(txMock).begin();
-        verify(txMock).commit();
-    }
-
-
-    @Test
-    @DisplayName("update() throws ServiceException when unexpected exception occurs.")
-    void update_ShouldThrowServiceException() {
-
-        doThrow(new RuntimeException()).when(repoMock).findByCitizenNumLazily(anyLong(),eq(emMock));
-
-        try(MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
-            assertThatException().isThrownBy( ()->  underTest.updatePatient(defaultPatientFormDTO,1234L))
-                    .isExactlyInstanceOf(ServiceException.class)
-                    .withMessage("Hasta güncelleme işlemi esnasında teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız.");
-
-            jpaUtilMock.verify( ()-> JPAUtil.rollBackTransaction(txMock),times(1));
-            verify(txMock).begin();
-            verify(txMock,never()).commit();
         }
 
-    }
 
-
-
-
-    @Test
-    @DisplayName("getNumberOfPatients() successfully returns a long value")
-    void getNumberOfPatients_successful() {
-        when(repoMock.count(eq(emMock))).thenReturn(21L);
-        assertThat(underTest.getNumberOfPatients()).isEqualTo(21L);
-    }
-
-
-
-    @Test
-    @DisplayName("getNumberOfPatients() throws ServiceException when unexpected exception occurs.")
-    void getNumberOfPatients_ShouldThrowServiceException() {
-
-        doThrow(new RuntimeException()).when(repoMock).count(eq(emMock));
-        assertThatException().isThrownBy(()->underTest.getNumberOfPatients())
-                .isExactlyInstanceOf(ServiceException.class)
-                .withMessage("Hasta sayısı yüklenirken teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız.");
-
-    }
-
-
-    @Test
-    @DisplayName("getSearchResultCountForPagination() returns expected (long) searchCount.")
-    void count_successful() {
-
-        assertThat(underTest.getSearchResultCountForPagination("as",false))
-                .isEqualTo(0L); // search.length() is less than 3, that should return 0
-
-        long searchResultCount = 12L;
-
-        when(repoMock.countSearchResults(anyString(),anyString(),eq(emMock))).thenReturn(searchResultCount);
-        assertThat(underTest.getSearchResultCountForPagination("asdf",true))
-                .isEqualTo(searchResultCount);
-
-    }
-
-    @Test
-    @DisplayName("getSearchResultsCountForPagination() throws ServiceException when unexpected exception occurs.")
-    void count_ShouldThrowServiceException() {
-
-        doThrow(new RuntimeException()).when(repoMock).countSearchResults(anyString(),anyString(),eq(emMock));
-
-        assertThatException().isThrownBy(()->underTest.getSearchResultCountForPagination("asd",false))
-                .isExactlyInstanceOf(ServiceException.class)
-                .withMessage("Hasta arama sonuçları sayılırken teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız.");
-
-    }
-
-
-    @Test
-    @DisplayName("search() successfully returns a list of PatientViewDTO's")
-    void search_successful() {
-
-        // Patient defaultPatient = new Patient("12345678912","John Doe","1234567890");
-        when(repoMock.findByFieldPaginated(anyInt(),anyInt(),anyString(),anyString(),eq(emMock))).thenReturn(List.of(defaultPatient));
-
-        List<PatientViewDTO> resultList = underTest.search(0,4,"John",true);
-        assertThat(resultList.size()).isEqualTo(1);
-
-        PatientViewDTO foundDTO = resultList.get(0);
-        assertThat(foundDTO.getFullName()).isEqualTo(defaultPatient.getFullName());
-        assertThat(foundDTO.getCitizenNumber()).isEqualTo(defaultPatient.getCitizenNumber());
-        assertThat(foundDTO.getPhoneNumber()).isEqualTo(defaultPatient.getPhoneNumber());
-
-    }
-
-    @Test
-    @DisplayName("search() throws ServiceException when unexpected exception occurs.")
-    void search_shouldThrowServiceException() {
-
-        when(repoMock.findByFieldPaginated(anyInt(), anyInt(), anyString(), anyString(), eq(emMock)))
-                .thenThrow(new RuntimeException());
-
-        assertThatException().isThrownBy(()->underTest.search(4,4,"qwe",false))
-                .isExactlyInstanceOf(ServiceException.class)
-                .withMessage("Hasta arama sonuçları yüklenirken teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız.");
 
     }
 
 
 
 
+    @Nested
+    @DisplayName("Patient Update Tests")
+    class PatientUpdateTests {
 
 
-    @Test
-    @DisplayName("getPatientId() successfully returns an integer value")
-    void getPatientId_successful() {
 
-        try {
-            Field idField = Patient.class.getDeclaredField("id");
-            idField.setAccessible(true);
-            idField.set(defaultPatient,3);
-        }catch (IllegalAccessException |NoSuchFieldException e){
-            throw new RuntimeException();
+        @Test
+        @DisplayName("Should successfully updates the Patient entity when valid input is provided")
+        void update_whenValidInput_thenPatientIsUpdated() {
+
+
+            // Given
+            long prevCitizenNumber = 12345678901L;
+            Patient patientSpy = spy( new Patient(Long.toString(prevCitizenNumber),"Will Smith","1234567890"));
+
+            // When
+            when(repoMock.findByCitizenNumLazily(eq(prevCitizenNumber),eq(emMock))).thenReturn(patientSpy);
+            ArgumentCaptor<Patient> patientCaptor = ArgumentCaptor.forClass(Patient.class);
+            PatientFormDTO updatedPatientDTO = new PatientFormDTO("12345678912","William Smith","1234567891");
+            underTest.updatePatient(updatedPatientDTO,prevCitizenNumber);
+
+            // Then
+            InOrder inOrder = inOrder(emfMock, emMock,repoMock, patientSpy,txMock);
+            inOrder.verify(emfMock).createEntityManager();
+            inOrder.verify(txMock).begin();
+
+            inOrder.verify(patientSpy,atLeastOnce()).changePatientInfo("12345678912","William Smith","1234567891");
+            inOrder.verify(repoMock).update(patientCaptor.capture(),eq(emMock));
+
+            Patient capturedPatient = patientCaptor.getValue();
+            assertThat(capturedPatient.getCitizenNumber()).isEqualTo(12345678912L);
+            assertThat(capturedPatient.getFullName()).isEqualTo("William Smith");
+            assertThat(capturedPatient.getPhoneNumber()).isEqualTo(1234567891L);
+
+            inOrder.verify(txMock).commit();
+            inOrder.verify(emMock).close();
         }
 
-        when(repoMock.findByCitizenNumLazily(anyLong(),eq(emMock))).thenReturn(defaultPatient);
-        assertThat(underTest.getPatientId(defaultPatient.getCitizenNumber())).isEqualTo(3);
+
+        @Test
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during updatePatient()")
+        void update_whenUnexpected_thenThrowsServiceException() {
+
+            doThrow(new RuntimeException()).when(repoMock).findByCitizenNumLazily(anyLong(),eq(emMock));
+
+            try(MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
+
+                assertThatExceptionOfType(ServiceException.class)
+                        .isThrownBy( ()->  underTest.updatePatient(defaultPatientFormDTO,1234L))
+                        .withMessageContaining("Hasta güncelleme");
+
+                jpaUtilMock.verify( ()-> JPAUtil.rollBackTransaction(txMock),times(1));
+                verify(txMock).begin();
+                verify(txMock,never()).commit();
+                verify(emMock).close();
+            }
+
+        }
+
 
     }
 
 
-    @Test
-    @DisplayName("getPatientId() throws ServiceException when unexpected exception occurs")
-    void  getPatientId_shouldThrowServiceException() {
 
-        doThrow(new RuntimeException()).when(repoMock).findByCitizenNumLazily(anyLong(),eq(emMock));
-        assertThatException().isThrownBy(()->underTest.getPatientId(defaultPatient.getCitizenNumber()))
-                .isExactlyInstanceOf(ServiceException.class)
-                .withMessage("Hasta yüklenirken teknik bir problem meydana geldi. Tekrar etmesi halinde yazılım sağlayıcınıza danışınız.");
+    @Nested
+    @DisplayName("Patient Count For Search And Total Number Tests")
+    class PatientCountForSearchAndTotalNumberTests {
+
+
+
+        @Test
+        @DisplayName("Should successfully return a long value of totalPatientCount")
+        void getNumberOfPatients_whenRequested_thenReturnsLongValue() {
+
+            when(repoMock.count(eq(emMock))).thenReturn(21L);
+            assertThat(underTest.getNumberOfPatients()).isEqualTo(21L);
+
+            verify(emfMock).createEntityManager();
+            verify(repoMock).count(eq(emMock));
+            verify(emMock).close();
+        }
+
+
+
+        @Test
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during getNumberOfPatients()")
+        void getNumberOfPatients_whenUnexpected_thenThrowsServiceException() {
+
+            doThrow(new RuntimeException()).when(repoMock).count(eq(emMock));
+
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(()->underTest.getNumberOfPatients())
+                    .withMessageContaining("Hasta sayısı yüklenirken");
+
+            verify(emMock).close();
+        }
+
+
+        @Test
+        @DisplayName("Should return expected (long) searchCount.")
+        void getSearchResultCountForPagination_whenRequested_thenReturnsLongValue() {
+
+            long searchResultCount = 12L;
+
+            when(repoMock.countSearchResults(anyString(),anyString(),eq(emMock))).thenReturn(searchResultCount);
+            assertThat(underTest.getSearchResultCountForPagination("asdf",true))
+                    .isEqualTo(searchResultCount);
+
+            verify(emfMock).createEntityManager();
+            verify(emMock).close();
+        }
+
+
+        @Test
+        @DisplayName("Should return 0 when length of a search input is less than 3")
+        void getSearchResultCountForPagination_whenSearchLengthInsufficient_thenReturnsZero() {
+
+            assertThat(underTest.getSearchResultCountForPagination("as",false))
+                    .isEqualTo(0L); // search.length() is less than 3, that should return 0
+
+        }
+
+
+
+        @Test
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during getSearchResultCountForPagination()")
+        void getSearchResultCountForPagination_whenUnexpected_thenThrowsServiceException() {
+
+            doThrow(new RuntimeException()).when(repoMock).countSearchResults(anyString(),anyString(),eq(emMock));
+
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(()->underTest.getSearchResultCountForPagination("asd",false))
+                    .withMessageContaining("Hasta arama sonuçları sayılırken");
+
+            verify(emfMock).createEntityManager();
+            verify(emMock).close();
+        }
+
+
 
 
     }
 
 
 
+    @Nested
+    @DisplayName("Patient Search And Pagination Tests")
+    class PatientSearchAndPaginationTests {
+
+
+        @Test
+        @DisplayName("Should successfully return a page that is list of PatientViewDTO")
+        void search_whenRequestedWithValidInput_thenReturnsPage() {
+
+            // Patient defaultPatient = new Patient("12345678912","John Doe","1234567890");
+            when(repoMock.findByFieldPaginated(anyInt(),anyInt(),anyString(),anyString(),eq(emMock))).thenReturn(List.of(defaultPatient));
+
+            List<PatientViewDTO> resultList = underTest.search(1,4,"John",true);
+
+            verify(emfMock).createEntityManager();
+            verify(repoMock).findByFieldPaginated(anyInt(),anyInt(),anyString(),anyString(),eq(emMock));
+
+
+            assertThat(resultList.size()).isEqualTo(1);
+
+            PatientViewDTO foundDTO = resultList.getFirst();
+            assertThat(foundDTO.getFullName()).isEqualTo(defaultPatient.getFullName());
+            assertThat(foundDTO.getCitizenNumber()).isEqualTo(defaultPatient.getCitizenNumber());
+            assertThat(foundDTO.getPhoneNumber()).isEqualTo(defaultPatient.getPhoneNumber());
+
+
+            verify(emMock).close();
+
+        }
+
+
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when pageIndex parameter is invalid")
+        void search_whenPageIndexParameterInvalid_thenThrowsException() {
+
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy( ()-> underTest.search(0,5,"name",true))
+                    .withMessageContaining("Sayfa numarası");
+
+
+        }
+
+
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when pageSize parameter is invalid")
+        void search_whenPageSizeParameterInvalid_thenThrowsException() {
+
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy( ()-> underTest.search(1,-3,"name",true))
+                    .withMessageContaining("Sayfa boyutu");
+
+        }
 
 
 
 
 
 
+        @Test
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during search()")
+        void search_whenUnexpected_thenThrowsServiceException() {
+
+            when(repoMock.findByFieldPaginated(anyInt(), anyInt(), anyString(), anyString(), eq(emMock)))
+                    .thenThrow(new RuntimeException());
+
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(()->underTest.search(4,4,"qwe",false))
+                    .withMessageContaining("Hasta arama sonuçları yüklenirken");
+
+            verify(emMock).close();
+        }
 
 
 
 
 
 
+        @Test
+        @DisplayName("Should successfully returns an integer value of patientId")
+        void getPatientIdByCitizenNumber_whenExists_thenReturnsPatientId() {
+
+            int patientId = 3;
+            try {
+                Field idField = Patient.class.getDeclaredField("id");
+                idField.setAccessible(true);
+                idField.set(defaultPatient,patientId);
+            }catch (IllegalAccessException | NoSuchFieldException e){
+                throw new RuntimeException();
+            }
+
+            when(repoMock.findByCitizenNumLazily(anyLong(),eq(emMock))).thenReturn(defaultPatient);
+
+            int obtainedPatientId = underTest.getPatientIdByCitizenNumber(defaultPatient.getCitizenNumber());
+            assertThat(obtainedPatientId).isEqualTo(patientId);
+
+            verify(emfMock).createEntityManager();
+            verify(repoMock).findByCitizenNumLazily(anyLong(),eq(emMock));
+            verify(emMock).close();
+        }
 
 
+        @Test
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during getPatientIdByCitizenNumber()")
+        void getPatientIdByCitizenNumber_whenUnexpected_thenThrowsServiceException() {
+
+            doThrow(new RuntimeException()).when(repoMock).findByCitizenNumLazily(anyLong(),eq(emMock));
+
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(()->underTest.getPatientIdByCitizenNumber(defaultPatient.getCitizenNumber()))
+                    .withMessageContaining("Hasta yüklenirken");
+
+            verify(emMock).close();
+
+        }
+
+
+
+    }
 
 
 

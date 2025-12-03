@@ -10,7 +10,6 @@ import com.avalansheee.patient_reminder_logger.repository.admin.IAdminRepository
 import com.avalansheee.patient_reminder_logger.security.JBCryptPasswordHasher;
 import com.avalansheee.patient_reminder_logger.security.PasswordHasher;
 import com.avalansheee.patient_reminder_logger.service.admin.AdminServiceImpl;
-import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
@@ -19,165 +18,325 @@ import org.junit.jupiter.api.*;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThatException;
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.*;
 
-public class AdminServiceImplIT {
+class AdminServiceImplIT {
 
     private static EntityManagerFactory emf;
+    private static IAdminRepository adminRepository;
+    private static PasswordHasher passwordHasher;
 
-    private static IAdminRepository adminRepo;
-    private static PasswordHasher pwHasher;
-    private static IAdminService adminService;
+    private static AdminServiceImpl underTest;
+    private AdminServiceImpl brokenService;
 
     @BeforeAll
-    static void init() {
+    static void setUpBeforeClass() {
         emf = Persistence.createEntityManagerFactory("test");
-        adminRepo = new AdminRepositoryImpl();
-        pwHasher = new JBCryptPasswordHasher();
-        adminService = new AdminServiceImpl(emf,adminRepo,pwHasher);
+        adminRepository = new AdminRepositoryImpl();
+        passwordHasher = new JBCryptPasswordHasher();
+        underTest = new AdminServiceImpl(emf, adminRepository, passwordHasher);
     }
 
     @AfterAll
-    static void destroy() {
-        if(emf != null) {
+    static void tearDownAfterClass() {
+        if (emf != null && emf.isOpen()) {
             emf.close();
         }
     }
 
-
-
-
-    @BeforeEach
-    void cleanDB() {
+    @AfterEach
+    void tearDown() {
         EntityTransaction tx = null;
         try (EntityManager em = emf.createEntityManager()) {
             tx = em.getTransaction();
             tx.begin();
-            em.createQuery("DELETE FROM Admin ").executeUpdate();
+            em.createQuery("DELETE FROM Admin a").executeUpdate();
             tx.commit();
         } catch (RuntimeException re) {
-            if(tx != null && tx.isActive()) {
+            if (tx != null && tx.isActive()) {
                 tx.rollback();
             }
             throw re;
         }
     }
 
-    @Test
-    void register_login_and_getAdmins() {
+    @Nested
+    @DisplayName("Register Admin Tests")
+    class RegisterAdminTests {
 
-        AdminFormDTO adminFormDTO = new AdminFormDTO("admin","admin123");
-        assertThatNoException().isThrownBy( ()-> adminService.register(adminFormDTO));
+        @Test
+        @DisplayName("Should register admin with valid data")
+        void shouldRegisterAdmin() {
+            // Given
+            AdminFormDTO dto = new AdminFormDTO("admin1", "secret1");
 
-        List<AdminViewDTO> admins = adminService.getAdmins();
-        assertThat(admins.stream().anyMatch(adminViewDTO -> adminViewDTO.getUsername().equals("admin"))).isTrue();
+            // When
+            underTest.register(dto);
 
+            // Then
+            assertThat(underTest.getAdminCount()).isEqualTo(1L);
+        }
 
-        assertThatNoException().isThrownBy( ()-> adminService.login(adminFormDTO));
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when password is null or blank")
+        void shouldThrowIllegalArgument_whenPasswordInvalid() {
+            AdminFormDTO nullPassword = new AdminFormDTO("admin1", null);
+            AdminFormDTO blankPassword = new AdminFormDTO("admin2", "  ");
 
-        assertThat(adminService.getAdmins().size()).isEqualTo(1);
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy(() -> underTest.register(nullPassword));
 
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy(() -> underTest.register(blankPassword));
+        }
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when password is shorter than 5 characters")
+        void shouldThrowIllegalArgument_whenPasswordTooShort() {
+            AdminFormDTO shortPassword = new AdminFormDTO("admin1", "1234");
+
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy(() -> underTest.register(shortPassword));
+        }
+
+        @Test
+        @DisplayName("Should throw DuplicateAdminException when username already exists")
+        void shouldThrowDuplicateAdminException() {
+            // Given
+            AdminFormDTO dto1 = new AdminFormDTO("admin1", "secret1");
+            AdminFormDTO dto2 = new AdminFormDTO("admin1", "secret2");
+
+            // When
+            underTest.register(dto1);
+
+            // Then
+            assertThatExceptionOfType(DuplicateAdminException.class)
+                    .isThrownBy(() -> underTest.register(dto2));
+        }
+
+        @Test
+        @DisplayName("Should throw ServiceException when database error occurs during registration")
+        void shouldThrowServiceException_onRegister() {
+            // Given
+            AdminFormDTO dto = new AdminFormDTO("admin1", "secret1");
+            brokenService = createBrokenService();
+
+            // Then
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(() -> brokenService.register(dto));
+        }
     }
 
+    @Nested
+    @DisplayName("Login Admin Tests")
+    class LoginAdminTests {
 
+        @Test
+        @DisplayName("Should login successfully with correct credentials")
+        void shouldLoginSuccessfully() {
+            // Given
+            AdminFormDTO registerDto = new AdminFormDTO("admin1", "secret1");
+            underTest.register(registerDto);
 
-    @Test
-    void register_count_delete() {
+            AdminFormDTO loginDto = new AdminFormDTO("admin1", "secret1");
 
-        AdminFormDTO adminFormDTO = new AdminFormDTO("Admin","admin123");
-        assertThatNoException().isThrownBy( ()-> adminService.register(adminFormDTO));
+            // When
+            boolean result = underTest.login(loginDto);
 
+            // Then
+            assertThat(result).isTrue();
+        }
 
-        assertThat(adminService.getAdminCount()).isEqualTo(1);
+        @Test
+        @DisplayName("Should normalize username on login")
+        void shouldNormalizeUsernameOnLogin() {
+            // Given
+            AdminFormDTO registerDto = new AdminFormDTO("AdminUser", "secret1");
+            underTest.register(registerDto);
 
-        adminService.deleteAdmin(adminFormDTO.getUsername());
-        assertThat(adminService.getAdminCount()).isEqualTo(0);
+            AdminFormDTO loginDto = new AdminFormDTO("  adminuser  ", "secret1");
 
+            // When
+            boolean result = underTest.login(loginDto);
+
+            // Then
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        @DisplayName("Should throw AuthenticationException when username does not exist")
+        void shouldThrowAuthentication_whenUsernameNotFound() {
+            AdminFormDTO loginDto = new AdminFormDTO("nonexistent", "secret1");
+
+            assertThatExceptionOfType(AuthenticationException.class)
+                    .isThrownBy(() -> underTest.login(loginDto));
+        }
+
+        @Test
+        @DisplayName("Should throw AuthenticationException when password is incorrect")
+        void shouldThrowAuthentication_whenPasswordIncorrect() {
+            // Given
+            AdminFormDTO registerDto = new AdminFormDTO("admin1", "secret1");
+            underTest.register(registerDto);
+
+            AdminFormDTO loginDto = new AdminFormDTO("admin1", "wrongpass");
+
+            // Then
+            assertThatExceptionOfType(AuthenticationException.class)
+                    .isThrownBy(() -> underTest.login(loginDto));
+        }
+
+        @Test
+        @DisplayName("Should throw ServiceException when database error occurs during login")
+        void shouldThrowServiceException_onLogin() {
+            // Given
+            AdminFormDTO dto = new AdminFormDTO("admin1", "secret1");
+            brokenService = createBrokenService();
+
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(() -> brokenService.login(dto));
+        }
     }
 
+    @Nested
+    @DisplayName("Get Admins Tests")
+    class GetAdminsTests {
 
+        @Test
+        @DisplayName("Should return all admins as AdminViewDTO")
+        void shouldReturnAllAdmins() {
+            // Given
+            underTest.register(new AdminFormDTO("admin1", "secret1"));
+            underTest.register(new AdminFormDTO("admin2", "secret2"));
+            underTest.register(new AdminFormDTO("admin3", "secret3"));
 
-    @Test
-    void register_wrongInputs() {
+            // When
+            List<AdminViewDTO> admins = underTest.getAdmins();
 
-        AdminFormDTO nullPswFormDTO = new AdminFormDTO("nullPsw", null);
-        assertThatException().isThrownBy(() -> adminService.register(nullPswFormDTO))
-                .isExactlyInstanceOf(IllegalArgumentException.class)
-                .withMessage("Şifre boş bırakılamaz!");
+            // Then
+            assertThat(admins).hasSize(3);
+            assertThat(admins).extracting(AdminViewDTO::getUsername)
+                    .containsExactlyInAnyOrder("admin1", "admin2", "admin3");
+        }
 
-        AdminFormDTO blankPswFormDTO = new AdminFormDTO("blankPsw", "   ");
-        assertThatException().isThrownBy(()-> adminService.register(blankPswFormDTO))
-                .isExactlyInstanceOf(IllegalArgumentException.class)
-                .withMessage("Şifre boş bırakılamaz!");
+        @Test
+        @DisplayName("Should return empty list when there is no admin")
+        void shouldReturnEmptyList_whenNoAdmins() {
+            List<AdminViewDTO> admins = underTest.getAdmins();
+            assertThat(admins).isEmpty();
+        }
 
-        AdminFormDTO weakPswFormDTO = new AdminFormDTO("weakPsw", "1234");
-        assertThatException().isThrownBy(() -> adminService.register(weakPswFormDTO))
-                .isExactlyInstanceOf(IllegalArgumentException.class)
-                .withMessage("Güvenlik için şifre en az 5 karakter olmalıdır!");
+        @Test
+        @DisplayName("Should throw ServiceException when database error occurs on getAdmins")
+        void shouldThrowServiceException_onGetAdmins() {
+            brokenService = createBrokenService();
 
-
-        // duplicate admin check
-        AdminFormDTO adminFormDTO = new AdminFormDTO("Admin", "admin123");
-        adminService.register(adminFormDTO);
-
-        AdminFormDTO dupAdminFormDTO = new AdminFormDTO("AdmiN", "adminPassw");
-        assertThatException().isThrownBy(() -> adminService.register(dupAdminFormDTO))
-                .isExactlyInstanceOf(DuplicateAdminException.class);
-
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(() -> brokenService.getAdmins());
+        }
     }
 
-    @Test
-    void login_delete_wrongInputs() {
+    @Nested
+    @DisplayName("Delete Admin Tests")
+    class DeleteAdminTests {
 
-        AdminFormDTO adminFormDTO = new AdminFormDTO("Admin","admin123");
-        assertThatNoException().isThrownBy( ()-> adminService.register(adminFormDTO));
+        @Test
+        @DisplayName("Should delete an existing admin")
+        void shouldDeleteAdmin() {
+            // Given
+            underTest.register(new AdminFormDTO("admin1", "secret1"));
 
-        AdminFormDTO nonExistentDTO = new AdminFormDTO("nonExistent", "nonExistent123");
-        assertThatException().isThrownBy(() -> adminService.login(nonExistentDTO))
-                .isExactlyInstanceOf(AuthenticationException.class);
+            // When
+            underTest.deleteAdmin("admin1");
 
-        AdminFormDTO wrongPswDTO = new AdminFormDTO("admin", "wrongPsw123");
-        assertThatException().isThrownBy(() -> adminService.login(wrongPswDTO))
-                .isExactlyInstanceOf(AuthenticationException.class);
+            // Then
+            assertThat(underTest.getAdminCount()).isZero();
+        }
 
-        assertThatException().isThrownBy( ()-> adminService.deleteAdmin(nonExistentDTO.getUsername()) )
-                .isExactlyInstanceOf(IllegalArgumentException.class)
-                .withMessage("Silmek istediğiniz admin bulunamadı!");
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when deleting non-existing admin")
+        void shouldThrowIllegalArgument_whenAdminNotFound() {
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy(() -> underTest.deleteAdmin("nonexistent"));
+        }
+
+        @Test
+        @DisplayName("Should throw ServiceException when database error occurs during deletion")
+        void shouldThrowServiceException_onDelete() {
+            // Given
+            underTest.register(new AdminFormDTO("admin1", "secret1"));
+
+            brokenService = createBrokenService();
+
+            // Then
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(() -> brokenService.deleteAdmin("admin1"));
+
+            assertThat(underTest.getAdminCount()).isEqualTo(1L);
+        }
     }
 
-    @Test
-    void unexpectedExceptions() {
+    @Nested
+    @DisplayName("Admin Count Tests")
+    class AdminCountTests {
 
-        AdminFormDTO dto = new AdminFormDTO("WillThrow", "ServiceException");
+        @Test
+        @DisplayName("Should return correct number of admins")
+        void shouldCountAdmins() {
+            underTest.register(new AdminFormDTO("admin1", "secret1"));
+            underTest.register(new AdminFormDTO("admin2", "secret2"));
+            underTest.register(new AdminFormDTO("admin3", "secret3"));
+
+            assertThat(underTest.getAdminCount()).isEqualTo(3L);
+        }
+
+        @Test
+        @DisplayName("Should return 0 when there is no admin on DB")
+        void shouldReturnZero_whenNoAdmins() {
+            assertThat(underTest.getAdminCount()).isZero();
+        }
+
+        @Test
+        @DisplayName("Should throw ServiceException when database error occurs during counting")
+        void shouldThrowServiceException_onCount() {
+            brokenService = createBrokenService();
+
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(() -> brokenService.getAdminCount());
+        }
+    }
+
+    @Nested
+    @DisplayName("Integration Scenario Tests")
+    class IntegrationScenarioTests {
+
+        @Test
+        @DisplayName("Complete flow for admin")
+        void shouldHandleFlowForAdmin() {
+            // Register a few admins
+            underTest.register(new AdminFormDTO("admin1", "secret1"));
+            underTest.register(new AdminFormDTO("admin2", "secret2"));
+            underTest.register(new AdminFormDTO("admin3", "secret3"));
+
+            assertThat(underTest.getAdminCount()).isEqualTo(3L);
+
+            // Login one of them
+            boolean loginResult = underTest.login(new AdminFormDTO("admin1", "secret1"));
+            assertThat(loginResult).isTrue();
+
+            // List admins
+            List<AdminViewDTO> admins = underTest.getAdmins();
+            assertThat(admins).hasSize(3);
+
+            // Delete one
+            underTest.deleteAdmin("admin2");
+            assertThat(underTest.getAdminCount()).isEqualTo(2L);
+        }
+    }
+
+    AdminServiceImpl createBrokenService() {
         EntityManagerFactory brokenEmf = Persistence.createEntityManagerFactory("broken");
-        IAdminService brokenService = new AdminServiceImpl(brokenEmf,adminRepo,pwHasher);
-         // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ //
-        // simulating a technical problem //
-
         brokenEmf.close();
-
-        assertThatException().isThrownBy(() -> brokenService.register(dto))
-                .isExactlyInstanceOf(ServiceException.class);
-
-        assertThatException().isThrownBy(brokenService::getAdmins)
-                .isExactlyInstanceOf(ServiceException.class);
-
-        assertThatException().isThrownBy(() -> brokenService.deleteAdmin(dto.getUsername()))
-                .isExactlyInstanceOf(ServiceException.class);
-
-        assertThatException().isThrownBy(brokenService::getAdminCount)
-                .isExactlyInstanceOf(ServiceException.class);
-
-        assertThatException().isThrownBy(() -> brokenService.login(dto))
-                .isExactlyInstanceOf(ServiceException.class);
-
+        return new AdminServiceImpl(brokenEmf, adminRepository, passwordHasher);
     }
-
-
-
-
-
-
 }

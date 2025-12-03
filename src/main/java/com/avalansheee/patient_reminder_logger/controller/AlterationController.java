@@ -6,9 +6,9 @@ import com.avalansheee.patient_reminder_logger.*;
 import com.avalansheee.patient_reminder_logger.Alert;
 import com.avalansheee.patient_reminder_logger.di.aware.AppointmentServiceAware;
 import com.avalansheee.patient_reminder_logger.di.aware.PatientServiceAware;
+import com.avalansheee.patient_reminder_logger.exceptions.DuplicatePatientException;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentFormDTO;
-import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentOverlapInfo;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientFormDTO;
 import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
@@ -307,10 +307,10 @@ public class AlterationController extends InteractiveController implements Appoi
             LocalDate scheduledDate = appointmentService.calculateScheduledDate(appointmentViewDTO.getRecordDate(),recordDate,appointmentViewDTO.getScheduledDate(),daysToAdd);
 
             if (!status) { // appointment can only overlap when its alarm is ongoing
-                AppointmentOverlapInfo overlappedDTO = appointmentService.getOverlapOnScheduledDate(scheduledDate,doctorName);
-                if( overlappedDTO != null) {
-                    String contextMsg = "Planlanan tarihte (" + overlappedDTO.getScheduledDate() + ") '"+ doctorName+ "' adlı doktorun "
-                            + overlappedDTO.getOverlapCount()+" adet implant randevusu tespit edildi." + "\n"
+                int overlapCount = appointmentService.getOverlapCountOnScheduledDate(scheduledDate,doctorName);
+                if( overlapCount > 0) {
+                    String contextMsg =  "(" + DateUtil.formatDateWithText(scheduledDate) + ") Planlanan tarihte " + "' " + doctorName+ "' adlı doktorun "
+                            + overlapCount+" adet implant randevusu tespit edildi." + "\n"
                             + "Randevuyu aynı güne eklemek istediğinize emin misiniz ?";
 
                     Alert confirmationAlert = new Alert.Builder(AlertType.CONFIRMATION)
@@ -321,6 +321,21 @@ public class AlterationController extends InteractiveController implements Appoi
                     boolean adminIsSure = popUpAlert(confirmationAlert);
                     if(!adminIsSure) { return; }
                 }
+
+                if (DateUtil.isHoliday(scheduledDate)) {
+
+                    String contextMsg = "(" + DateUtil.formatDateWithText(scheduledDate) + ") Planlanan tarih '"+ DateUtil.getHoliday(scheduledDate) + "' olması sebebiyle tatil olabilir." +"\n"
+                            + "Randevuyu eklemek istediğinize emin misiniz ?";
+
+                    Alert confirmationAlert = new Alert.Builder(AlertType.CONFIRMATION)
+                            .title("")
+                            .header("Tatil Günü")
+                            .content(contextMsg)
+                            .build();
+                    boolean adminIsSure = popUpAlert(confirmationAlert);
+                    if(!adminIsSure) { return; }
+                }
+
             }
 
             AppointmentFormDTO updatedAppointmentForm = new AppointmentFormDTO(recordDate, description, doctorName, implantBrand, scheduledDate, status);
@@ -355,7 +370,7 @@ public class AlterationController extends InteractiveController implements Appoi
 
             refreshPage();
 
-        }catch (ServiceException | IllegalArgumentException e){
+        }catch (ServiceException | IllegalArgumentException | DuplicatePatientException e){
             Alert errorAlert = Alert.Templates.processFailed("Hasta Güncelleme",e.getMessage());
             popUpAlert(errorAlert);
         }

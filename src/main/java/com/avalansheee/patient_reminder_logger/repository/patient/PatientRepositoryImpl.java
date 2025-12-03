@@ -25,6 +25,11 @@ public class PatientRepositoryImpl implements IPatientRepository {
     }
 
     @Override
+    public void update(Patient patient, EntityManager em) {
+        em.merge(patient);
+    }
+
+    @Override
     public Long count(EntityManager em) {
         TypedQuery<Long> countQuery = em.createQuery("""
                         SELECT COUNT(p) FROM Patient p""",

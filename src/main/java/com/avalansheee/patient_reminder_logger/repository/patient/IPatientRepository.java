@@ -9,6 +9,7 @@ public interface IPatientRepository {
 
     void save(Patient patient, EntityManager em);
     void delete(Patient patient, EntityManager em);
+    void update (Patient patient, EntityManager em);
     Long count(EntityManager em);
     Patient findByCitizenNumLazily(Long citizenNumber, EntityManager em);
     long countSearchResults(String search,String searchedField ,EntityManager em);

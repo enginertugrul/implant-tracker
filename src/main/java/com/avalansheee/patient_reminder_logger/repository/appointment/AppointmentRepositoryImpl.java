@@ -40,7 +40,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public Long count(Boolean status, EntityManager em) {
+    public Long countByStatus(Boolean status, EntityManager em) {
 
         TypedQuery<Long> typedQuery = em.createQuery("""
                 SELECT COUNT(a) FROM Appointment a WHERE a.status =:status
@@ -60,15 +60,15 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public List<Appointment> getAppointmentsForDate(LocalDate date, EntityManager em) {
+    public List<Appointment> getAppointmentsForRecordDate(LocalDate recordDate, EntityManager em) {
 
         TypedQuery<Appointment> typedQuery = em.createQuery("""
                     SELECT a FROM Appointment a
                     JOIN FETCH a.patient
-                    WHERE a.recordDate =:date
+                    WHERE a.recordDate =:recordDate
                     AND a.status = false
                 """, Appointment.class);
-        typedQuery.setParameter("date", date);
+        typedQuery.setParameter("recordDate", recordDate);
         return typedQuery.getResultList();
     }
 
@@ -100,7 +100,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
         return em.createQuery("""
                         SELECT a FROM Appointment a
-                        WHERE patient.citizenNumber =: citizenNumber
+                        WHERE patient.citizenNumber = :citizenNumber
                         AND a.status = :status
                         """, Appointment.class)
                 .setHint("jakarta.persistence.loadgraph",entityGraph)
@@ -144,7 +144,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public Long isOverlapped(LocalDate scheduledDate,String doctorName, EntityManager em) {
+    public Long getOverlapCount(LocalDate scheduledDate, String doctorName, EntityManager em) {
 
         TypedQuery<Long> overlappedQuery = em.createQuery("""
         SELECT COUNT(a) FROM Appointment a

@@ -8,11 +8,11 @@ import com.avalansheee.patient_reminder_logger.di.aware.PatientServiceAware;
 import com.avalansheee.patient_reminder_logger.exceptions.DuplicatePatientException;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentFormDTO;
-import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentOverlapInfo;
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientFormDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
 import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
+import com.avalansheee.patient_reminder_logger.util.DateUtil;
 import com.avalansheee.patient_reminder_logger.util.FileUtil;
 import com.avalansheee.patient_reminder_logger.util.JavaFXUtil;
 import io.github.palexdev.materialfx.controls.*;
@@ -67,7 +67,7 @@ public class InsertionController extends InteractiveController implements Appoin
     @FXML private TextField phoneNumberField;
     @FXML private TextField citizenNumberField;
     @FXML private MFXComboBox<String> doctorChoiceBox;
-    @FXML private TextField daysToAddField;
+    @FXML private TextField daysToAlarmField;
     @FXML private MFXComboBox<String> implantBrandChoiceBox;
     @FXML private CheckBox statusCheckBox;
 
@@ -150,7 +150,7 @@ public class InsertionController extends InteractiveController implements Appoin
         }
 
 
-        JavaFXUtil.setNumericTextFormatter(daysToAddField,3,false);
+        JavaFXUtil.setNumericTextFormatter(daysToAlarmField,3,false);
         JavaFXUtil.setNumericTextFormatter(citizenNumberField,11,true);
         JavaFXUtil.setPhoneNumberFormatter(phoneNumberField);
 
@@ -222,7 +222,7 @@ public class InsertionController extends InteractiveController implements Appoin
         validationDataMap.put(descriptionField,new JavaFXUtil.ValidationData(descriptionPredicate,Optional.empty()));
         validationDataMap.put(doctorChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.empty()));
         validationDataMap.put(implantBrandChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.empty()));
-        validationDataMap.put(daysToAddField,new JavaFXUtil.ValidationData(daysToAddPredicate,Optional.empty()));
+        validationDataMap.put(daysToAlarmField,new JavaFXUtil.ValidationData(daysToAddPredicate,Optional.empty()));
 
         eventHandlerRemovers.addAll(JavaFXUtil.highlightInputForPredicates(validationDataMap)); // assigns listeners to the ui components and adding returned garbage collector list elements to local list
 
@@ -397,7 +397,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
             phoneNumberField.setText(selectedPatientDTO.getPhoneNumber().toString());
             setAdditionPhaseThree();
 
-            patientId = patientService.getPatientId(selectedPatientDTO.getCitizenNumber());
+            patientId = patientService.getPatientIdByCitizenNumber(selectedPatientDTO.getCitizenNumber());
         }
     }
 
@@ -432,11 +432,11 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
 
         try {
             LocalDate recordDate = recordDatePicker.getValue();
-            String daysAfterString = daysToAddField.getText();
+            String daysToAlarm = daysToAlarmField.getText();
             String doctorName = doctorChoiceBox.getValue();
             boolean status = statusCheckBox.isSelected();
 
-            LocalDate scheduledDate = appointmentService.calculateScheduledDate(null,recordDate,null, daysAfterString);
+            LocalDate scheduledDate = appointmentService.calculateScheduledDate(null,recordDate,null, daysToAlarm);
 
             AppointmentFormDTO appointmentFormDTO = new AppointmentFormDTO(
                     recordDate,
@@ -448,12 +448,13 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
             );
 
             if (!status) {
-                AppointmentOverlapInfo overlappedDTO = appointmentService.getOverlapOnScheduledDate(scheduledDate,doctorName);
 
-                if( overlappedDTO != null) {
+                int overlapCount = appointmentService.getOverlapCountOnScheduledDate(scheduledDate,doctorName);
+                if( overlapCount > 0) {
 
-                    String contextMsg = "Planlanan tarihte (" + overlappedDTO.getScheduledDate() + ") '"+ doctorName+ "' adlı doktorun "
-                            + overlappedDTO.getOverlapCount()+" adet implant randevusu tespit edildi." + "\n"
+
+                    String contextMsg =  "(" + DateUtil.formatDateWithText(scheduledDate) + ") Planlanan tarihte " + "' " + doctorName+ "' adlı doktorun "
+                            + overlapCount+" adet implant randevusu tespit edildi." + "\n"
                             + "Randevuyu aynı güne eklemek istediğinize emin misiniz ?";
 
 
@@ -466,6 +467,21 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
                     if(!adminIsSure) { return; }
 
                 }
+
+                if (DateUtil.isHoliday(scheduledDate)) {
+
+                    String contextMsg = "(" + DateUtil.formatDateWithText(scheduledDate) + ") Planlanan tarih '"+ DateUtil.getHoliday(scheduledDate) + "' olması sebebiyle tatil olabilir." +"\n"
+                            + "Randevuyu eklemek istediğinize emin misiniz ?";
+
+                    Alert confirmationAlert = new Alert.Builder(AlertType.CONFIRMATION)
+                            .title("")
+                            .header("Tatil Günü")
+                            .content(contextMsg)
+                            .build();
+                    boolean adminIsSure = popUpAlert(confirmationAlert);
+                    if(!adminIsSure) { return; }
+                }
+
             }
 
             appointmentService.createAppointment(appointmentFormDTO, this.patientId);
@@ -512,7 +528,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
         descriptionField.clear();
         doctorChoiceBox.setValue(null);
         implantBrandChoiceBox.setValue(null);
-        daysToAddField.clear();
+        daysToAlarmField.clear();
         statusCheckBox.setSelected(false);
     }
 
