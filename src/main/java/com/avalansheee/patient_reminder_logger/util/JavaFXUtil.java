@@ -1,20 +1,24 @@
 package com.avalansheee.patient_reminder_logger.util;
 
+import com.avalansheee.patient_reminder_logger.DatabaseConfig;
 import javafx.beans.value.ChangeListener;
+import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputControl;
 import lombok.Getter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 public class JavaFXUtil {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(JavaFXUtil.class);
 
     @Getter
     public static class ValidationData {
@@ -35,7 +39,7 @@ public class JavaFXUtil {
 
         for (TextInputControl key : inputControlValidationMap.keySet()) {
 
-            ChangeListener<String> listener = (observable, oldValue, newValue) -> {
+            ChangeListener<String> listener = (_, _, newValue) -> {
 
                 key.getStyleClass().removeLast();
 
@@ -179,6 +183,30 @@ public class JavaFXUtil {
         }
         // If N exceeds digit count, caret goes to end
         return formatted.length();
+    }
+
+
+    public static void popAppCrashAlert() {
+        String crashMessage = "Uygulama beklenmedik bir hatayla karşılaştı. Lütfen yazılım sağlayıcınızla iletişime geçiniz.";
+        String contactEmail = "";
+
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("");
+        alert.setHeaderText("Hata");
+
+
+        try(InputStream input = DatabaseConfig.class.getClassLoader().getResourceAsStream("config.properties")) {
+            Properties prop = new Properties();
+            prop.load(input);
+            contactEmail = prop.getProperty("dev.email");
+        } catch (IOException ioe) {
+            LOGGER.error("Unable to load config.properties", ioe);
+            alert.setContentText(crashMessage);
+            alert.showAndWait();
+        }
+
+        alert.setContentText(crashMessage + "\n" + contactEmail);
+        alert.showAndWait();
     }
 
 

@@ -10,6 +10,7 @@ module com.avalansheee.patient_reminder_logger {
     requires fr.brouillard.oss.cssfx;
     requires jbcrypt;
     requires static lombok;
+    requires org.slf4j;
 
     opens com.avalansheee.patient_reminder_logger to javafx.fxml;
     exports com.avalansheee.patient_reminder_logger;

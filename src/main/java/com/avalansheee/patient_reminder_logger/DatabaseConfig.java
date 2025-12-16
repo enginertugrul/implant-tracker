@@ -3,6 +3,8 @@ package com.avalansheee.patient_reminder_logger;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.flywaydb.core.Flyway;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -11,6 +13,7 @@ import java.util.Properties;
 
 public class DatabaseConfig {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(DatabaseConfig.class);
     private static final Properties props = new Properties();
     private static final HikariDataSource dataSource;
     private static final Flyway flyway;
@@ -21,6 +24,7 @@ public class DatabaseConfig {
             dataSource = createDataSource();
             flyway = createFlyway(dataSource);
         } catch (IOException ex) {
+            LOGGER.error("Failed to load database config", ex);
             throw new RuntimeException("Failed to load database configuration", ex);
         }
     }

@@ -9,6 +9,8 @@ import javafx.scene.Node;
 import javafx.scene.layout.HBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -17,6 +19,8 @@ import java.util.List;
 public abstract class BaseController {
 
     private final List<Runnable> headerBarEventHandlerRemovers = new ArrayList<>();
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(BaseController.class);
 
     protected double xOffset = 0;
     protected double yOffset = 0;
@@ -104,13 +108,16 @@ public abstract class BaseController {
 
     protected void nullifyControllerFields() {
         for (Field field : this.getClass().getDeclaredFields()) {
+            if (field.getType() == Logger.class) {
+                continue;
+            }
             field.setAccessible(true);
             try {
                 if (field.get(this) != null) {
                     field.set(this, null);
                 }
             } catch (IllegalAccessException e) {
-                e.printStackTrace();
+                LOGGER.error("Could not set field {}.", field.getName(), e);
             }
         }
     }

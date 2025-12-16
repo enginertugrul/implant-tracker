@@ -26,8 +26,8 @@ public abstract class InteractiveController extends BaseController {
 
     protected void switchScene(Stage stage, ViewFile viewFile, AppointmentViewDTO appointmentViewDTO) {
 
-            disposeHeaderBarEventHandlers();
-            disposeEventHandlers();
+        disposeHeaderBarEventHandlers();
+        disposeEventHandlers();
 
         try {
 
@@ -60,7 +60,8 @@ public abstract class InteractiveController extends BaseController {
 
 
         } catch (Exception e) {
-            e.printStackTrace();
+            String fullPath = viewFile.getFileName();
+            throw new RuntimeException( "Error during scene switch to " + fullPath.substring(fullPath.lastIndexOf("/")+1), e);
         }
     }
 
@@ -107,11 +108,9 @@ public abstract class InteractiveController extends BaseController {
             return alertController.getResult();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            String fullPath = alert.getAlertType().getFxmlFile();
+            throw new RuntimeException("Error during popping up: " + fullPath.substring(fullPath.lastIndexOf("/") + 1), e);
         }
-
-        return false;
-
     }
 
 

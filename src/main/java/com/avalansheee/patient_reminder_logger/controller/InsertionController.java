@@ -29,6 +29,8 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 import java.time.LocalDate;
@@ -75,7 +77,7 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
 
-
+    private static Logger LOGGER = LoggerFactory.getLogger(InsertionController.class);
 
 
     @FXML private TextField searchField;
@@ -238,7 +240,7 @@ public class InsertionController extends InteractiveController implements Appoin
             setAdditionPhaseOne();
         }
     }
-    
+
 
 
 
@@ -252,21 +254,21 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
     public PatientCellFactory(MFXListView<PatientViewDTO> listView, PatientViewDTO data, Consumer<PatientViewDTO> onSelect) {
         super(listView, data);
 
-        this.onSelectCallback = onSelect;
-        this.userIcon = new MFXFontIcon("fas-user", 13.0F);
-        this.userIcon.getStyleClass().add("user-icon");
+        onSelectCallback = onSelect;
+        userIcon = new MFXFontIcon("fas-user", 13.0F);
+        userIcon.getStyleClass().add("user-icon");
 
-        this.nameLabel = new Label();
-        this.nameLabel.getStyleClass().add("name-label");
+        nameLabel = new Label();
+        nameLabel.getStyleClass().add("name-label");
 
-        this.citizenNumberLabel = new Label();
-        this.citizenNumberLabel.getStyleClass().add("citizen-number-label");
+        citizenNumberLabel = new Label();
+        citizenNumberLabel.getStyleClass().add("citizen-number-label");
 
-        this.selectButton = new MFXButton("Seç");
-        this.selectButton.getStyleClass().add("action-list-button");
-        this.selectButton.setOnAction(_ -> {
-            if (this.onSelectCallback != null && getData() != null) {
-                this.onSelectCallback.accept(getData());
+        selectButton = new MFXButton("Seç");
+        selectButton.getStyleClass().add("action-list-button");
+        selectButton.setOnAction(_ -> {
+            if (onSelectCallback != null && getData() != null) {
+                onSelectCallback.accept(getData());
             }
         });
 
@@ -281,18 +283,18 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
             return;
         }
 
-        this.setPrefHeight(25);
-        this.getChildren().clear();
+        setPrefHeight(25);
+        getChildren().clear();
 
         nameLabel.setText(data != null ? data.getFullName() : "");
         citizenNumberLabel.setText(data != null ? "(" + data.getCitizenNumber().toString() + ")" : "");
 
         HBox cellContent = new HBox();
         cellContent.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-        cellContent.setPrefHeight(this.getPrefHeight());
+        cellContent.setPrefHeight(getPrefHeight());
         cellContent.setSpacing(5);
 
-        cellContent.prefWidthProperty().bind(this.widthProperty().subtract(10));
+        cellContent.prefWidthProperty().bind(widthProperty().subtract(10));
 
         HBox leftContent = new HBox();
         leftContent.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
@@ -306,7 +308,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
         HBox.setHgrow(rightContent, Priority.ALWAYS);
 
         cellContent.getChildren().addAll(leftContent, rightContent);
-        this.getChildren().add(cellContent);
+        getChildren().add(cellContent);
     }
 }
 
@@ -599,45 +601,32 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
     }
 
 
-
     private void handleGoHistory() {
-
-        patientListView.getSelectionModel().clearSelection();
-        patientListView.setItems(null);
-        patientListView.setCellFactory(null);
-
-        try {
-            Thread.sleep(200);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-
-        Platform.runLater(()->{
+        cleanUpListViewCells();
+        Platform.runLater(() -> {
             Stage currentStage = (Stage) appointmentPane.getScene().getWindow();
             switchScene(currentStage, ViewFile.HISTORY_PAGE);
         });
-
     }
 
 
     private void handleGoHome() {
-
-        patientListView.getSelectionModel().clearSelection();
-        patientListView.setItems(null);
-        patientListView.setCellFactory(null);
-
-
-        try {
-            Thread.sleep(200);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-
-        Platform.runLater(()->{
+        cleanUpListViewCells();
+        Platform.runLater(() -> {
             Stage currentStage = (Stage) appointmentPane.getScene().getWindow();
             switchScene(currentStage, ViewFile.HOME_PAGE);
         });
+    }
 
+    private void cleanUpListViewCells() {
+        try {
+            patientListView.getSelectionModel().clearSelection();
+            patientListView.setItems(FXCollections.observableArrayList());
+            patientListView.setCellFactory(null);
+            Thread.sleep(200);
+        } catch (InterruptedException e) {
+            LOGGER.error(e.getMessage());
+        }
     }
 
 

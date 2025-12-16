@@ -5,6 +5,8 @@ import com.avalansheee.patient_reminder_logger.DataFile;
 import javafx.collections.ObservableList;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -18,6 +20,8 @@ import java.util.function.Consumer;
 
 
 public class FileUtil {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(FileUtil.class);
 
 
     public static String getExternalFilePath(String relativePath) {
@@ -46,6 +50,7 @@ public class FileUtil {
             }
             dataFile.getObs().setAll(lines);
         } catch (IOException ioe) {
+            LOGGER.error("Failed to load {} related data" , dataFile.getTitle() , ioe);
             throw new RuntimeException(ioe);
         }
     }
@@ -56,7 +61,8 @@ public class FileUtil {
             Files.createDirectories(filePath.getParent());
             Files.write(filePath, dataFile.getObs());
         } catch (IOException ioe) {
-            throw new RuntimeException(ioe);
+            LOGGER.error("Failed to save {} related data" , dataFile.getTitle() , ioe);
+            throw new RuntimeException();
         }
     }
 
@@ -76,34 +82,26 @@ public class FileUtil {
         optionListView.setPrefHeight(150);
 
         Button addOptionButton = new Button("Ekle");
-        addOptionButton.setOnAction(e -> {
+        addOptionButton.setOnAction(_ -> {
             String newOption = newOptionField.getText().trim();
             if (!newOption.isEmpty() && !options.contains(newOption)) {
                 options.add(newOption);
-                try {
-                    saveOptions(dataFile);
-                }catch (RuntimeException re) {
-                    throw re;
-                }
+
+                saveOptions(dataFile);
 
                 newOptionField.clear();
             } else {
-                Alert alert = Alert.Templates.processFailed(dataFile.getTitle() +" Ekleme", "Lütfen alanı boş bırakmadan tekrar deneyiniz.");
+                Alert alert = Alert.Templates.processFailed(dataFile.getTitle() + " Ekleme", "Lütfen alanı boş bırakmadan tekrar deneyiniz.");
                 popUpAlert.accept(alert);
             }
         });
 
         Button removeOptionButton = new Button("Seçili Olanı Kaldır");
-        removeOptionButton.setOnAction(e -> {
+        removeOptionButton.setOnAction(_ -> {
             String selectedOption = optionListView.getSelectionModel().getSelectedItem();
             if (selectedOption != null) {
                 options.remove(selectedOption);
-                try {
-                    saveOptions(dataFile);
-                } catch (RuntimeException re) {
-                    throw re;
-                }
-
+                saveOptions(dataFile);
             } else {
                 Alert alert = Alert.Templates.selectionError("silme", dataFile.getTitle());
                 popUpAlert.accept(alert);

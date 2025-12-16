@@ -43,6 +43,9 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+
+.todo/*
 /src/main/resources/config.properties
 
 
@@ -50,3 +53,4 @@ build/
 /src/main/java/com/avalansheee/patient_reminder_logger/controller/DemoController.java
 /src/main/java/com/avalansheee/patient_reminder_logger/model/dto/admin/DemoDTO.java
 /src/main/java/com/avalansheee/patient_reminder_logger/util/DemoUtil.java
+/src/main/resources/logback-dev.xml

@@ -6,12 +6,18 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.jpa.HibernatePersistenceProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class JPAUtil {
+
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(JPAUtil.class);
+
     private static EntityManagerFactory emf;
 
     private static EntityManagerFactory buildEntityManagerFactory() {
@@ -39,8 +45,7 @@ public class JPAUtil {
             try {
                 tx.rollback();
             } catch (Exception e) {
-                // There will be a logger to log this exception
-                e.printStackTrace();
+                LOGGER.error("Exception occurred while rolling back transaction");
                 throw new ServiceException("İşlemi geri sararken");
             }
         }

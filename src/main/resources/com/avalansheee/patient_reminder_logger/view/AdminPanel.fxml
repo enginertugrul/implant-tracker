@@ -4,10 +4,13 @@
 <?import io.github.palexdev.materialfx.controls.MFXPasswordField?>
 <?import io.github.palexdev.materialfx.controls.MFXTextField?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Accordion?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.control.ToolBar?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
@@ -19,15 +22,15 @@
     <top>
         <HBox id="headerPane" fx:id="headerPane" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="700.0">
             <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
-                <Image url="@../images/app-bar-logo.png"/>
+                <Image url="@../images/app-bar-logo.png" />
             </ImageView>
-            <Label prefHeight="25.0" prefWidth="150.0" text="Admin Paneli"/>
+            <Label prefHeight="25.0" prefWidth="150.0" text="Admin Paneli" />
             <MFXButton id="toTaskBar" fx:id="toTaskBar" prefHeight="27.0" prefWidth="29.0" text="">
                 <HBox.margin>
-                    <Insets left="450.0" right="5.0"/>
+                    <Insets left="450.0" right="5.0" />
                 </HBox.margin>
          </MFXButton>
-            <MFXButton id="closeButton" fx:id="closeButton" prefHeight="27.0" prefWidth="29.0" text=""/>
+            <MFXButton id="closeButton" fx:id="closeButton" prefHeight="27.0" prefWidth="29.0" text="" />
         </HBox>
     </top>
 
@@ -65,6 +68,62 @@
             </ImageView>
          <MFXButton fx:id="deleteButton" layoutX="534.0" layoutY="274.0" prefHeight="11.0" prefWidth="84.0" text="Admin Sil" />
          <MFXButton fx:id="goHomeButton" layoutX="618.0" layoutY="14.0" text="Anasayfa" />
+         <MFXButton fx:id="openBugReportGuideButton" layoutX="602.0" layoutY="611.0" text="Hata Raporu" />
+            <AnchorPane fx:id="bugReportGuidePane" layoutX="453.0" layoutY="315.0" prefHeight="276.0" prefWidth="223.0"
+                        visible="false">
+                <ToolBar layoutX="-1.0" layoutY="3.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                         minWidth="-Infinity" prefHeight="33.0" prefWidth="223.0" AnchorPane.bottomAnchor="240.0"
+                         AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="3.0">
+                    <HBox prefHeight="23.0" prefWidth="210.0" spacing="28.0">
+                        <padding>
+                            <Insets top="3.0"/>
+                        </padding>
+                        <Label contentDisplay="CENTER" text="Hata Raporu Gönderme Rehberi" wrapText="true">
+                            <HBox.margin>
+                                <Insets/>
+                            </HBox.margin>
+                            <padding>
+                                <Insets top="2.0"/>
+                            </padding>
+                        </Label>
+                        <MFXButton fx:id="closeBugReportGuideButton" contentDisplay="CENTER"
+                                   maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                                   minWidth="-Infinity" prefHeight="20.0" prefWidth="20.0"
+                                   style="-fx-background-color: red;">
+                            <graphic>
+                                <ImageView fitHeight="15.0" fitWidth="15.0" pickOnBounds="true"
+                                           preserveRatio="true">
+                                    <Image url="@../images/close-icon.png"/>
+                                </ImageView>
+                            </graphic>
+                            <HBox.margin>
+                                <Insets bottom="3.0"/>
+                            </HBox.margin>
+                        </MFXButton>
+                    </HBox>
+                </ToolBar>
+                <Accordion layoutY="34.0" prefHeight="243.0" prefWidth="223.0">
+                    <panes>
+                        <TitledPane text="1. Adım">
+                            <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+                                <Label fx:id="firstStepLabel" alignment="TOP_LEFT" layoutX="10.0" layoutY="63.0"
+                                       prefHeight="94.0" prefWidth="203.0" wrapText="true"/>
+                                <MFXButton fx:id="zipLogsToDesktopButton" alignment="CENTER" buttonType="RAISED"
+                                           contentDisplay="CENTER" layoutX="111.0" layoutY="163.0"
+                                           maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                                           minWidth="-Infinity" prefHeight="21.0" prefWidth="99.0"
+                                           text="Kayıtları hazırla" textAlignment="CENTER"/>
+                            </AnchorPane>
+                        </TitledPane>
+                        <TitledPane text="2. Adım">
+                            <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+                                <Label fx:id="secondStepLabel" layoutX="7.0" layoutY="2.0" prefHeight="188.0"
+                                       prefWidth="206.0" wrapText="true"/>
+                            </AnchorPane>
+                        </TitledPane>
+                    </panes>
+                </Accordion>
+            </AnchorPane>
         </AnchorPane>
     </center>
 

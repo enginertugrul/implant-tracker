@@ -17,6 +17,7 @@ import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentS
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.service.patient.PatientServiceImpl;
 import com.avalansheee.patient_reminder_logger.util.JPAUtil;
+import com.avalansheee.patient_reminder_logger.util.JavaFXUtil;
 import io.github.palexdev.materialfx.theming.JavaFXThemes;
 import io.github.palexdev.materialfx.theming.MaterialFXStylesheets;
 import io.github.palexdev.materialfx.theming.UserAgentBuilder;
@@ -31,14 +32,44 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Objects;
 
 public class MainApp extends Application {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(MainApp.class);
+
+
     @Override
     public void start(Stage primaryStage) {
+
+
+        Thread.currentThread().setUncaughtExceptionHandler((t, e) -> {
+                    // Found MaterialFX bug related to MFXComboBox. Shouldn't trigger UncaughtExceptionHandler
+                    if (e instanceof IllegalArgumentException && e.getMessage().contains("Invalid range for values:")) {
+                        return; // Just ignoring the exception that causes no harm to the app.
+                    }
+                    LOGGER.error("FX thread uncaught exception", e);
+
+                    JavaFXUtil.popAppCrashAlert();
+                    Platform.exit();
+                }
+        );
+
+
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+
+                    LOGGER.error("Uncaught exception in thread {}", t.getName(), e);
+                    Platform.runLater(() -> {
+                        JavaFXUtil.popAppCrashAlert();
+                        Platform.exit();
+                    });
+                }
+        );
+
 
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/avalansheee/patient_reminder_logger/view/Launching.fxml"));
         BorderPane launchingPane;
@@ -73,7 +104,7 @@ public class MainApp extends Application {
 
                 IAdminRepository adminRepository = new AdminRepositoryImpl();
                 PasswordHasher passwordHasher = new JBCryptPasswordHasher();
-                IAdminService adminService = new AdminServiceImpl(emf, adminRepository,passwordHasher);
+                IAdminService adminService = new AdminServiceImpl(emf, adminRepository, passwordHasher);
 
                 IAppointmentRepository appointmentRepository = new AppointmentRepositoryImpl();
                 IAppointmentService appointmentService = new AppointmentServiceImpl(emf, appointmentRepository);
@@ -95,8 +126,7 @@ public class MainApp extends Application {
 
                 Platform.runLater(() -> {
                     try {
-
-                        launchingController.switchScene(primaryStage,viewFile);
+                        launchingController.switchScene(primaryStage, viewFile);
 
                         UserAgentBuilder.builder()
                                 .themes(new Theme[]{JavaFXThemes.MODENA})
@@ -107,12 +137,16 @@ public class MainApp extends Application {
                                 .setGlobal();
 
                     } catch (Exception uiEx) {
-                        uiEx.printStackTrace();
+                        LOGGER.error("Failed to switch UI to view during startup", uiEx);
+                        JavaFXUtil.popAppCrashAlert();
+                        Platform.exit();
                     }
                 });
 
             } catch (Exception ex) {
-                ex.printStackTrace();
+                LOGGER.error("Background initialization failed during application startup", ex);
+                JavaFXUtil.popAppCrashAlert();
+                Platform.exit();
             }
         });
     }

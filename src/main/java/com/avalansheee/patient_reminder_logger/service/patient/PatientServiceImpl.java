@@ -13,6 +13,8 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.RollbackException;
 import org.hibernate.exception.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
@@ -25,6 +27,8 @@ public class PatientServiceImpl implements IPatientService {
         this.emf = emf;
         this.patientRepository = patientRepository;
     }
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PatientServiceImpl.class);
 
 
     @Override
@@ -40,11 +44,13 @@ public class PatientServiceImpl implements IPatientService {
 
             patientRepository.save(newPatient, em);
             tx.commit();
+            LOGGER.info("Patient: {} created successfully", patientFormDTO.getFullName());
         }catch(IllegalArgumentException ie){
             throw ie;
         } catch (ConstraintViolationException cve) {
             throw new DuplicatePatientException("TC kimlik numarası: ` " + patientFormDTO.getCitizenNumber() + " ` zaten kayıtlı.");
         }catch (RuntimeException re) {
+            LOGGER.error("Failed to create a patient",re);
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta kaydedilirken");
         }
@@ -62,7 +68,9 @@ public class PatientServiceImpl implements IPatientService {
             Patient patientToBeDeleted = patientRepository.findByCitizenNumLazily(citizenNumber,em);
             patientRepository.delete(patientToBeDeleted,em);
             tx.commit();
+            LOGGER.info("Patient: {} deleted successfully", patientToBeDeleted.getFullName());
         }catch(RuntimeException re){
+            LOGGER.error("Failed to delete patient " , re);
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta silinirken");
         }
@@ -88,6 +96,7 @@ public class PatientServiceImpl implements IPatientService {
         } catch (RollbackException cve) {
             throw new DuplicatePatientException("TC kimlik numarası: ` " + updatedPatientDTO.getCitizenNumber() + " ` zaten kayıtlı.");
         } catch (RuntimeException re) {
+            LOGGER.error("Failed to update patient " , re);
             JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta güncelleme işlemi esnasında");
         }
@@ -99,6 +108,7 @@ public class PatientServiceImpl implements IPatientService {
         try(EntityManager em = emf.createEntityManager()) {
             return patientRepository.count(em);
         }catch (RuntimeException re){
+            LOGGER.error("Failed to count patients " , re);
             throw new ServiceException("Hasta sayısı yüklenirken");
         }
     }
@@ -108,10 +118,12 @@ public class PatientServiceImpl implements IPatientService {
     public List<PatientViewDTO> search(int pageIndex, int pageSize, String search, boolean searchForFullName) {
 
         if(pageIndex < 1) {
+            LOGGER.warn("pageIndex parameter is smaller than 1 while getting patients on search");
             throw new IllegalArgumentException("Sayfa numarası 1'den küçük olamaz!");
         }
 
         if(pageSize < 1) {
+            LOGGER.warn("pageSize parameter is smaller than 1 while getting patients on search");
             throw new IllegalArgumentException("Sayfa boyutu 1'den küçük olamaz!");
         }
 
@@ -122,6 +134,7 @@ public class PatientServiceImpl implements IPatientService {
                             patient.getCitizenNumber(),
                             patient.getPhoneNumber())).toList();
         }catch(RuntimeException re){
+            LOGGER.error("Failed to search patients " , re);
             throw new ServiceException("Hasta arama sonuçları yüklenirken");
         }
 
@@ -136,6 +149,7 @@ public class PatientServiceImpl implements IPatientService {
             String searchedField = searchForFullName ? "fullName" : "citizenNumber";
             return patientRepository.countSearchResults(search, searchedField, em);
         } catch (RuntimeException re) {
+            LOGGER.error("Failed to count searched patients" , re);
             throw new ServiceException("Hasta arama sonuçları sayılırken");
         }
     }
@@ -145,6 +159,7 @@ public class PatientServiceImpl implements IPatientService {
         try (EntityManager em = emf.createEntityManager()) {
             return patientRepository.findByCitizenNumLazily(citizenNumber,em).getId();
         } catch (RuntimeException re) {
+            LOGGER.error("Failed to obtain patientId by CitizenNumber" , re);
             throw new ServiceException("Hasta yüklenirken");
         }
     }

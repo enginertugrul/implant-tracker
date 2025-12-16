@@ -15,15 +15,15 @@
     <top>
         <HBox id="headerPane" fx:id="windowControls" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="496.0">
             <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
-                <Image url="@../images/app-bar-logo.png"/>
+                <Image url="@../images/app-bar-logo.png" />
             </ImageView>
-            <Label prefHeight="25.0" prefWidth="150.0" text="İmplant Hatırlatıcı Giriş"/>
+            <Label prefHeight="25.0" prefWidth="150.0" text="İmplant Hatırlatıcı Giriş" />
             <MFXButton id="toTaskBar" fx:id="toTaskBar" prefHeight="25.0" prefWidth="29.0" text="">
                 <HBox.margin>
-                    <Insets left="245.0" right="5.0"/>
+                    <Insets left="245.0" right="5.0" />
                 </HBox.margin>
          </MFXButton>
-            <MFXButton id="closeButton" fx:id="closeButton" prefHeight="26.0" prefWidth="29.0" text=""/>
+            <MFXButton id="closeButton" fx:id="closeButton" prefHeight="26.0" prefWidth="29.0" text="" />
         </HBox>
     </top>
     <center>
@@ -51,6 +51,7 @@
             <ImageView fitHeight="24.0" fitWidth="24.0" layoutX="324.0" layoutY="611.0" pickOnBounds="true" preserveRatio="true">
                 <Image url="@../images/admins-panel.png" />
             </ImageView>
+         <Label fx:id="countDownLabel" layoutX="76.0" layoutY="128.0" prefHeight="55.0" prefWidth="362.0" text="..." textAlignment="CENTER" textFill="RED" visible="false" wrapText="true" />
         </AnchorPane>
     </center>
 </BorderPane>
