@@ -3,7 +3,7 @@ package com.avalansheee.patient_reminder_logger.controller;
 import com.avalansheee.patient_reminder_logger.Alert;
 import com.avalansheee.patient_reminder_logger.DatabaseConfig;
 import com.avalansheee.patient_reminder_logger.ViewFile;
-import com.avalansheee.patient_reminder_logger.di.aware.AdminServiceAware;
+import com.avalansheee.patient_reminder_logger.di.InjectService;
 import com.avalansheee.patient_reminder_logger.exceptions.DuplicateAdminException;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
@@ -16,6 +16,7 @@ import io.github.palexdev.materialfx.controls.MFXTextField;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -49,7 +50,7 @@ import java.util.zip.ZipOutputStream;
 import static com.avalansheee.patient_reminder_logger.util.FileUtil.getExternalFilePath;
 
 
-public class AdminPanelController extends InteractiveController implements AdminServiceAware {
+public class AdminPanelController extends InteractiveController {
 
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AdminPanelController.class);
@@ -84,14 +85,10 @@ public class AdminPanelController extends InteractiveController implements Admin
     @FXML private TableColumn<AdminViewDTO, LocalDateTime> lastLoginColumn;
 
 
+    @InjectService
     private IAdminService adminService;
 
 
-    @Override
-    public void setAdminService(IAdminService adminService) {
-        this.adminService = adminService;
-        initializeWithAdminService();
-    }
 
     private void initializeWithAdminService() {
         loadAdminsTable();
@@ -109,6 +106,8 @@ public class AdminPanelController extends InteractiveController implements Admin
         setupWindowControls();
         setupAdminsTable();
         prepareFields();
+
+        Platform.runLater( this::initializeWithAdminService);
     }
 
     private void prepareFields() {

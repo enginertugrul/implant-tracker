@@ -1,16 +1,15 @@
 package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.*;
+import com.avalansheee.patient_reminder_logger.di.InjectService;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.Alert;
-import com.avalansheee.patient_reminder_logger.di.aware.PatientServiceAware;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AlarmedAppointmentDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.DailyCheckedAppointmentDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.UpcomingAppointmentDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
 import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
-import com.avalansheee.patient_reminder_logger.di.aware.AppointmentServiceAware;
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.util.DateUtil;
 import com.avalansheee.patient_reminder_logger.util.JavaFXUtil;
@@ -38,7 +37,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 
 
-public class HomeController extends InteractiveController implements AppointmentServiceAware, PatientServiceAware {
+public class HomeController extends InteractiveController {
 
     @FXML private MFXButton minimizeButton;
     @FXML private MFXButton maximizeButton;
@@ -95,22 +94,11 @@ public class HomeController extends InteractiveController implements Appointment
     @FXML private MFXRectangleToggleNode searchModeToggle;
     @FXML private Pagination patientPagination;
 
-
+    @InjectService
     private IAppointmentService appointmentService;
+
+    @InjectService
     private IPatientService patientService;
-
-
-    @Override
-    public void setAppointmentService(IAppointmentService appointmentService) {
-        this.appointmentService = appointmentService;
-        initializeWithAppointmentService();
-    }
-
-    @Override
-    public void setPatientService(IPatientService patientService) {
-        this.patientService = patientService;
-        initializeWithPatientService();
-    }
 
 
 
@@ -161,6 +149,13 @@ public class HomeController extends InteractiveController implements Appointment
         };
         searchField.textProperty().addListener(searchFieldListener);
         eventHandlerRemovers.add( () -> searchField.textProperty().removeListener(searchFieldListener));
+
+
+        Platform.runLater(() -> {
+            initializeWithAppointmentService();
+            initializeWithPatientService();
+        });
+
 
     }
 

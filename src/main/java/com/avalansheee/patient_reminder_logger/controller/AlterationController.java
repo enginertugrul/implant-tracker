@@ -4,8 +4,7 @@ package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.*;
 import com.avalansheee.patient_reminder_logger.Alert;
-import com.avalansheee.patient_reminder_logger.di.aware.AppointmentServiceAware;
-import com.avalansheee.patient_reminder_logger.di.aware.PatientServiceAware;
+import com.avalansheee.patient_reminder_logger.di.InjectService;
 import com.avalansheee.patient_reminder_logger.exceptions.DuplicatePatientException;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentFormDTO;
@@ -34,7 +33,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 
-public class AlterationController extends InteractiveController implements AppointmentServiceAware , PatientServiceAware {
+public class AlterationController extends InteractiveController {
 
     @FXML private MFXButton closeButton;
     @FXML private MFXButton toTaskBar;
@@ -75,7 +74,10 @@ public class AlterationController extends InteractiveController implements Appoi
     @FXML private MFXButton goHomeButton;
 
 
+    @InjectService
     private IAppointmentService appointmentService;
+
+    @InjectService
     private IPatientService patientService;
 
     private AppointmentViewDTO appointmentViewDTO;
@@ -90,11 +92,7 @@ public class AlterationController extends InteractiveController implements Appoi
         updateCheckBoxStyle();
     }
 
-    @Override
-    public void setAppointmentService(IAppointmentService appointmentService) { this.appointmentService = appointmentService; }
 
-    @Override
-    public void setPatientService(IPatientService patientService) { this.patientService = patientService; }
 
     @FXML
     private void initialize() {

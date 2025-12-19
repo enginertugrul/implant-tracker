@@ -5,7 +5,7 @@ import com.avalansheee.patient_reminder_logger.ViewFile;
 import com.avalansheee.patient_reminder_logger.controller.alert.AlertController;
 import com.avalansheee.patient_reminder_logger.controller.alert.AuthenticationAlertController;
 import com.avalansheee.patient_reminder_logger.controller.alert.ConfirmationAlertController;
-import com.avalansheee.patient_reminder_logger.di.DependencyInjector;
+import com.avalansheee.patient_reminder_logger.di.InjectionSupport;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -18,6 +18,9 @@ import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
 import java.net.URL;
+
+import static com.avalansheee.patient_reminder_logger.MainApp.SCREEN_HEIGHT;
+import static com.avalansheee.patient_reminder_logger.MainApp.SCREEN_WIDTH;
 
 
 public abstract class InteractiveController extends BaseController {
@@ -33,7 +36,7 @@ public abstract class InteractiveController extends BaseController {
 
             stage.setScene(null);
 
-            FXMLLoader loader = new FXMLLoader(InteractiveController.class.getResource(viewFile.getFileName()));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(viewFile.getFileName()));
             BorderPane mainPane = loader.load();
 
             InteractiveController controller = loader.getController();
@@ -41,7 +44,7 @@ public abstract class InteractiveController extends BaseController {
                 ((AlterationController) controller).setAppointmentView(appointmentViewDTO);
             }
 
-            Thread.startVirtualThread(() -> DependencyInjector.injectDependencies(controller));
+            Thread.startVirtualThread( () -> InjectionSupport.wire(controller));
 
             if(mainPane.getPrefWidth() == -1.0 && mainPane.getPrefHeight() == -1.0) { // if no preferred size is set on fxml, set fullscreen
                 stage.setWidth(SCREEN_WIDTH);
@@ -78,14 +81,14 @@ public abstract class InteractiveController extends BaseController {
         try {
 
             String fileName = alert.getAlertType().getFxmlFile();
-            FXMLLoader loader = new FXMLLoader(InteractiveController.class.getResource("/com/avalansheee/patient_reminder_logger/view/alert/" + fileName));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/avalansheee/patient_reminder_logger/view/alert/" + fileName));
             BorderPane root = loader.load();
 
             AlertController alertController = loader.getController();
-            alertController.setAlert(alert);
+            alertController.setupAlertLabels(alert);
 
             if (alertController instanceof AuthenticationAlertController) {
-                DependencyInjector.injectDependencies(alertController); // Auth alert requires AdminService.
+                InjectionSupport.wire(alertController); // Auth alert requires AdminService.
             }
 
             playSound(alert.getAlertType().getSoundFile());
@@ -116,7 +119,7 @@ public abstract class InteractiveController extends BaseController {
 
     protected void playSound(String fileName) {
 
-        URL resource = InteractiveController.class.getResource("/" + fileName);
+        URL resource = getClass().getResource("/" + fileName);
         String resourcePath = null;
         if (resource != null) {
             resourcePath = resource.toString();

@@ -11,19 +11,16 @@ public abstract class AlertController extends BaseController {
 
 
     @FXML protected MFXButton okButton;
-    protected Alert alert;
 
     protected abstract Label getTitleLabel();
     protected abstract Label getHeaderLabel();
     protected abstract Label getBodyLabel();
 
 
-    public void setAlert(Alert alert) {
-        this.alert = alert;
+    public void setupAlertLabels(Alert alert) {
         getTitleLabel().setText(alert.getTitle());
         getHeaderLabel().setText(alert.getHeader());
         getBodyLabel().setText(alert.getContent());
-
     }
 
     public Boolean getResult() {

@@ -3,8 +3,7 @@ package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.*;
 import com.avalansheee.patient_reminder_logger.Alert;
-import com.avalansheee.patient_reminder_logger.di.aware.AppointmentServiceAware;
-import com.avalansheee.patient_reminder_logger.di.aware.PatientServiceAware;
+import com.avalansheee.patient_reminder_logger.di.InjectService;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.patient.PatientViewDTO;
@@ -26,7 +25,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HistoryController extends InteractiveController implements AppointmentServiceAware, PatientServiceAware {
+public class HistoryController extends InteractiveController {
 
     @FXML private MFXButton minimizeButton;
     @FXML private MFXButton maximizeButton;
@@ -63,20 +62,14 @@ public class HistoryController extends InteractiveController implements Appointm
 
 
 
+    @InjectService
     private IAppointmentService appointmentService;
+
+    @InjectService
     private IPatientService patientService;
 
 
-    @Override
-    public void setAppointmentService(IAppointmentService appointmentService) {
-        this.appointmentService = appointmentService;
-        initializeWithAppointmentService();
-    }
 
-    @Override
-    public void setPatientService(IPatientService patientService) {
-        this.patientService = patientService;
-    }
 
     private Long notifiedAppointmentCount;
     private final Integer historyTableEntriesPerPage = 10;
@@ -117,6 +110,8 @@ public class HistoryController extends InteractiveController implements Appointm
         };
         historyPagination.currentPageIndexProperty().addListener(historyPaginationListener);
         eventHandlerRemovers.add(()-> historyPagination.currentPageIndexProperty().removeListener(historyPaginationListener) );
+
+        Platform.runLater(this::initializeWithAppointmentService);
 
     }
 

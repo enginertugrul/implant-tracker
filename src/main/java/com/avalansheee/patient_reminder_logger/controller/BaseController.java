@@ -4,10 +4,8 @@ import io.github.palexdev.materialfx.controls.MFXButton;
 
 
 import javafx.fxml.FXML;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;
-import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,19 +14,19 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.avalansheee.patient_reminder_logger.MainApp.SCREEN_HEIGHT;
+import static com.avalansheee.patient_reminder_logger.MainApp.SCREEN_WIDTH;
+
 public abstract class BaseController {
 
     private final List<Runnable> headerBarEventHandlerRemovers = new ArrayList<>();
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BaseController.class);
 
-    protected double xOffset = 0;
-    protected double yOffset = 0;
+    private double xOffset = 0;
+    private double yOffset = 0;
 
 
-    protected Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
-    protected final double SCREEN_WIDTH = screenBounds.getWidth();
-    protected final double SCREEN_HEIGHT = screenBounds.getHeight();
 
     @FXML protected HBox headerPane;
     @FXML protected MFXButton closeButton;

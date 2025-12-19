@@ -2,7 +2,7 @@ package com.avalansheee.patient_reminder_logger.controller;
 
 
 import com.avalansheee.patient_reminder_logger.*;
-import com.avalansheee.patient_reminder_logger.di.aware.AdminServiceAware;
+import com.avalansheee.patient_reminder_logger.di.InjectService;
 import com.avalansheee.patient_reminder_logger.exceptions.AuthenticationException;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
@@ -26,18 +26,15 @@ import java.util.List;
 
 
 
-public class LoginController extends InteractiveController implements AdminServiceAware {
+public class LoginController extends InteractiveController {
 
-
+    @InjectService
     private IAdminService adminService;
+
     private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
     private static final Logger LOGGER = LoggerFactory.getLogger(LoginController.class);
     private Integer attemptCountDown = 5;
 
-    @Override
-    public void setAdminService(IAdminService adminService) {
-        this.adminService = adminService;
-    }
 
     @FXML private MFXPasswordField passwordField;
     @FXML private MFXTextField usernameField;

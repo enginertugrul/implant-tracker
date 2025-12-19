@@ -3,8 +3,7 @@ package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.*;
 import com.avalansheee.patient_reminder_logger.Alert;
-import com.avalansheee.patient_reminder_logger.di.aware.AppointmentServiceAware;
-import com.avalansheee.patient_reminder_logger.di.aware.PatientServiceAware;
+import com.avalansheee.patient_reminder_logger.di.InjectService;
 import com.avalansheee.patient_reminder_logger.exceptions.DuplicatePatientException;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentFormDTO;
@@ -47,7 +46,7 @@ import java.util.function.Predicate;
 
 
 
-public class InsertionController extends InteractiveController implements AppointmentServiceAware, PatientServiceAware {
+public class InsertionController extends InteractiveController{
 
 
 
@@ -77,7 +76,7 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
 
-    private static Logger LOGGER = LoggerFactory.getLogger(InsertionController.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(InsertionController.class);
 
 
     @FXML private TextField searchField;
@@ -101,15 +100,12 @@ public class InsertionController extends InteractiveController implements Appoin
 
 
 
+    @InjectService
     private IAppointmentService appointmentService;
+
+    @InjectService
     private IPatientService patientService;
 
-
-    @Override
-    public void setAppointmentService(IAppointmentService appointmentService) { this.appointmentService = appointmentService; }
-
-    @Override
-    public void setPatientService(IPatientService patientService) { this.patientService = patientService; }
 
 
     private Integer patientId;

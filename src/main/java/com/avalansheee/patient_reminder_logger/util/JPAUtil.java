@@ -25,9 +25,9 @@ public class JPAUtil {
         Map<String, Object> settings = new HashMap<>();
 
         settings.put(AvailableSettings.HBM2DDL_AUTO, "none");
-        settings.put(AvailableSettings.SHOW_SQL, "true");
+//        settings.put(AvailableSettings.SHOW_SQL, "true");
         settings.put(AvailableSettings.FORMAT_SQL, "true");
-        settings.put(AvailableSettings.GENERATE_STATISTICS, "true");
+//        settings.put(AvailableSettings.GENERATE_STATISTICS, "true");
 
 
         return new HibernatePersistenceProvider()

@@ -1,7 +1,7 @@
 package com.avalansheee.patient_reminder_logger.controller.alert;
 
 import com.avalansheee.patient_reminder_logger.Alert;
-import com.avalansheee.patient_reminder_logger.di.aware.AdminServiceAware;
+import com.avalansheee.patient_reminder_logger.di.InjectService;
 import com.avalansheee.patient_reminder_logger.exceptions.AuthenticationException;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
 import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
@@ -13,8 +13,9 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
-public class AuthenticationAlertController extends AlertController implements AdminServiceAware {
+public class AuthenticationAlertController extends AlertController {
 
+    @InjectService
     private IAdminService adminService;
 
 
@@ -99,8 +100,4 @@ public class AuthenticationAlertController extends AlertController implements Ad
         return getAuthSuccess();
     }
 
-    @Override
-    public void setAdminService(IAdminService adminService) {
-        this.adminService = adminService;
-    }
 }
