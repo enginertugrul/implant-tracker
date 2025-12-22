@@ -7,6 +7,8 @@
 <?import javafx.scene.control.Accordion?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TitledPane?>
@@ -54,9 +56,12 @@
             </ImageView>
          <TableView fx:id="adminsTable" layoutX="199.0" layoutY="114.0" prefHeight="146.0" prefWidth="419.0">
            <columns>
-               <TableColumn fx:id="usernameColumn" prefWidth="139.0" text="Kullanıcı Adı" />
-               <TableColumn fx:id="createdAtColumn" prefWidth="139.0" text="Oluşturulduğu Tarih" />
-               <TableColumn fx:id="lastLoginColumn" prefWidth="139.0" text="Son Giriş Tarihi" />
+               <TableColumn fx:id="usernameColumn" prefWidth="139.0" text="Kullanıcı Adı" reorderable="false" resizable="false"
+                            sortable="false" />
+               <TableColumn fx:id="createdAtColumn" prefWidth="139.0" text="Oluşturulduğu Tarih"  reorderable="false" resizable="false"
+                            sortable="false"/>
+               <TableColumn fx:id="lastLoginColumn" prefWidth="139.0" text="Son Giriş Tarihi" reorderable="false" resizable="false"
+                            sortable="false"/>
            </columns>
              <placeholder>
                  <Label text="Sistemde henüz admin yok." />
@@ -69,35 +74,28 @@
          <MFXButton fx:id="deleteButton" layoutX="534.0" layoutY="274.0" prefHeight="11.0" prefWidth="84.0" text="Admin Sil" />
          <MFXButton fx:id="goHomeButton" layoutX="618.0" layoutY="14.0" text="Anasayfa" />
          <MFXButton fx:id="openBugReportGuideButton" layoutX="602.0" layoutY="611.0" text="Hata Raporu" />
-            <AnchorPane fx:id="bugReportGuidePane" layoutX="453.0" layoutY="315.0" prefHeight="276.0" prefWidth="223.0"
-                        visible="false">
-                <ToolBar layoutX="-1.0" layoutY="3.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
-                         minWidth="-Infinity" prefHeight="33.0" prefWidth="223.0" AnchorPane.bottomAnchor="240.0"
-                         AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="3.0">
+            <AnchorPane fx:id="bugReportGuidePane" layoutX="453.0" layoutY="315.0" prefHeight="276.0" prefWidth="223.0" visible="false">
+                <ToolBar layoutX="-1.0" layoutY="3.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="33.0" prefWidth="223.0" AnchorPane.bottomAnchor="240.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="3.0">
                     <HBox prefHeight="23.0" prefWidth="210.0" spacing="28.0">
                         <padding>
-                            <Insets top="3.0"/>
+                            <Insets top="3.0" />
                         </padding>
                         <Label contentDisplay="CENTER" text="Hata Raporu Gönderme Rehberi" wrapText="true">
                             <HBox.margin>
-                                <Insets/>
+                                <Insets />
                             </HBox.margin>
                             <padding>
-                                <Insets top="2.0"/>
+                                <Insets top="2.0" />
                             </padding>
                         </Label>
-                        <MFXButton fx:id="closeBugReportGuideButton" contentDisplay="CENTER"
-                                   maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
-                                   minWidth="-Infinity" prefHeight="20.0" prefWidth="20.0"
-                                   style="-fx-background-color: red;">
+                        <MFXButton fx:id="closeBugReportGuideButton" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="20.0" prefWidth="20.0" style="-fx-background-color: red;">
                             <graphic>
-                                <ImageView fitHeight="15.0" fitWidth="15.0" pickOnBounds="true"
-                                           preserveRatio="true">
-                                    <Image url="@../images/close-icon.png"/>
+                                <ImageView fitHeight="15.0" fitWidth="15.0" pickOnBounds="true" preserveRatio="true">
+                                    <Image url="@../images/close-icon.png" />
                                 </ImageView>
                             </graphic>
                             <HBox.margin>
-                                <Insets bottom="3.0"/>
+                                <Insets bottom="3.0" />
                             </HBox.margin>
                         </MFXButton>
                     </HBox>
@@ -106,23 +104,68 @@
                     <panes>
                         <TitledPane text="1. Adım">
                             <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-                                <Label fx:id="firstStepLabel" alignment="TOP_LEFT" layoutX="10.0" layoutY="63.0"
-                                       prefHeight="94.0" prefWidth="203.0" wrapText="true"/>
-                                <MFXButton fx:id="zipLogsToDesktopButton" alignment="CENTER" buttonType="RAISED"
-                                           contentDisplay="CENTER" layoutX="111.0" layoutY="163.0"
-                                           maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
-                                           minWidth="-Infinity" prefHeight="21.0" prefWidth="99.0"
-                                           text="Kayıtları hazırla" textAlignment="CENTER"/>
+                                <Label fx:id="bugReportFirstStepLabel" alignment="TOP_LEFT" layoutX="10.0" layoutY="26.0" prefHeight="89.0" prefWidth="203.0" style="-fx-font-size: 13px;" text="Uygulamada karşılaştığınız hataları toplayıp zip dosyası halinde masaüstüne getirmek için aşağıdaki butona tıklayınız." wrapText="true" />
+                                <MFXButton fx:id="zipLogsToDesktopButton" alignment="CENTER" buttonType="RAISED" contentDisplay="CENTER" layoutX="112.0" layoutY="126.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="21.0" prefWidth="99.0" text="Kayıtları hazırla" textAlignment="CENTER" />
                             </AnchorPane>
                         </TitledPane>
                         <TitledPane text="2. Adım">
                             <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-                                <Label fx:id="secondStepLabel" layoutX="7.0" layoutY="2.0" prefHeight="188.0"
-                                       prefWidth="206.0" wrapText="true"/>
+                                <Label fx:id="bugReportSecondStepLabel" layoutX="7.0" layoutY="2.0" prefHeight="188.0" prefWidth="206.0" wrapText="true" />
                             </AnchorPane>
                         </TitledPane>
                     </panes>
                 </Accordion>
+            </AnchorPane>
+         <MFXButton fx:id="openBackupGuideButton" layoutX="14.0" layoutY="611.0" prefHeight="25.0" prefWidth="109.0" text="Verileri Yedekle" />
+            <AnchorPane fx:id="backupGuidePane" layoutX="14.0" layoutY="315.0" prefHeight="276.0" prefWidth="223.0" visible="false">
+                <ToolBar layoutX="-1.0" layoutY="3.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="33.0" prefWidth="223.0" style="-fx-background-radius: 15 15 0 0;" AnchorPane.bottomAnchor="240.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="3.0">
+                    <HBox prefHeight="23.0" prefWidth="210.0" spacing="25.0">
+                        <padding>
+                            <Insets top="3.0" />
+                        </padding>
+                        <Label contentDisplay="CENTER" style="-fx-font-weight: BOLD; -fx-font-size: 13;" text="Verileri Yedekleme Rehberi" wrapText="true">
+                            <HBox.margin>
+                                <Insets left="8.0" />
+                            </HBox.margin>
+                            <padding>
+                                <Insets top="2.0" />
+                            </padding>
+                        </Label>
+                        <MFXButton fx:id="closeBackupGuideButton" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="20.0" prefWidth="20.0" style="-fx-background-color: red;">
+                            <graphic>
+                                <ImageView fitHeight="15.0" fitWidth="15.0" pickOnBounds="true" preserveRatio="true">
+                                    <Image url="@../images/close-icon.png" />
+                                </ImageView>
+                            </graphic>
+                            <HBox.margin>
+                                <Insets bottom="3.0" />
+                            </HBox.margin>
+                        </MFXButton>
+                    </HBox>
+                </ToolBar>
+                <TabPane layoutY="35.0" prefHeight="240.0" prefWidth="223.0" tabClosingPolicy="UNAVAILABLE">
+                    <Tab closable="false" text="Adım 1">
+                        <AnchorPane focusTraversable="true" minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" style="-fx-background-color: #f4f4f4; -fx-background-radius: 0 0 22 22;">
+                            <Label alignment="TOP_LEFT" layoutX="14.0" layoutY="35.0" prefHeight="88.0" prefWidth="197.0" style="-fx-font-size: 13px;" text="Uygulamadaki tüm veriyi yedeklemek için; aşağıdaki butona bastıktan sonra, kaydetmek istediğiniz dosya konumunu seçiniz." wrapText="true" />
+                            <MFXButton fx:id="backupButton" layoutX="55.0" layoutY="144.0" text="Tüm Verileri Yedekle" />
+                        </AnchorPane>
+                    </Tab>
+                    <Tab text="Adım 2">
+                        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" style="-fx-background-color: #f4f4f4; -fx-background-radius: 0 0 22 22;">
+                            <Label alignment="TOP_LEFT" layoutX="5.0" layoutY="6.0" prefHeight="17.0" prefWidth="188.0" style="-fx-font-weight: BOLD; -fx-text-fill: blue;" text="Yedeklediğiniz dosyayı; " wrapText="true" />
+                            <Label layoutX="5.0" layoutY="23.0" prefHeight="35.0" prefWidth="201.0" text="# Google Drive , Microsoft Outlook gibi bulut platformlarına veya," wrapText="true" />
+                            <Label layoutX="5.0" layoutY="66.0" text="# USB gibi harici depolama aygıtınıza veya," wrapText="true" />
+                            <Label layoutX="5.0" layoutY="91.0" prefHeight="35.0" prefWidth="209.0" text="# Eğer dosya boyutu düşükse, whatsapp veya email aracılığıyla" wrapText="true" />
+                            <Label layoutX="5.0" layoutY="131.0" prefHeight="14.0" prefWidth="200.0" style="-fx-font-weight: BOLD; -fx-text-fill: blue;" text="kopyalamanız gerekmektedir. " wrapText="true" />
+                            <Label alignment="CENTER" layoutX="5.0" layoutY="160.0" prefHeight="26.0" prefWidth="212.0" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: red;" text="Dosyayı kimseyle paylaşmayınız !" />
+                        </AnchorPane>
+                    </Tab>
+                    <Tab text="Adım 3">
+                        <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" style="-fx-background-color: #f4f4f4; -fx-background-radius: 0 0 22 22;">
+                            <Label fx:id="backupThirdStepLabel" alignment="TOP_LEFT" layoutX="11.0" layoutY="14.0" prefHeight="186.0" prefWidth="202.0" text="Label" wrapText="true" />
+                        </AnchorPane>
+                    </Tab>
+                </TabPane>
             </AnchorPane>
         </AnchorPane>
     </center>

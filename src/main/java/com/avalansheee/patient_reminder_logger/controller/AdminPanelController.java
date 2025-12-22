@@ -1,13 +1,13 @@
 package com.avalansheee.patient_reminder_logger.controller;
 
 import com.avalansheee.patient_reminder_logger.Alert;
-import com.avalansheee.patient_reminder_logger.DatabaseConfig;
 import com.avalansheee.patient_reminder_logger.ViewFile;
 import com.avalansheee.patient_reminder_logger.di.InjectService;
 import com.avalansheee.patient_reminder_logger.exceptions.DuplicateAdminException;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminFormDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.admin.AdminViewDTO;
+import com.avalansheee.patient_reminder_logger.service.DatabaseBackupService;
 import com.avalansheee.patient_reminder_logger.service.admin.IAdminService;
 import com.avalansheee.patient_reminder_logger.util.DateUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
@@ -27,12 +27,14 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.DirectoryStream;
@@ -71,12 +73,17 @@ public class AdminPanelController extends InteractiveController {
 
 
     @FXML private AnchorPane bugReportGuidePane;
-
     @FXML private MFXButton openBugReportGuideButton;
     @FXML private MFXButton closeBugReportGuideButton;
-    @FXML private Label firstStepLabel;
-    @FXML private Label secondStepLabel;
+    @FXML private Label bugReportFirstStepLabel;
+    @FXML private Label bugReportSecondStepLabel;
     @FXML private MFXButton zipLogsToDesktopButton;
+
+    @FXML private AnchorPane backupGuidePane;
+    @FXML private MFXButton openBackupGuideButton;
+    @FXML private MFXButton closeBackupGuideButton;
+    @FXML private Label backupThirdStepLabel;
+    @FXML private MFXButton backupButton;
 
 
     @FXML private TableView<AdminViewDTO> adminsTable;
@@ -117,8 +124,8 @@ public class AdminPanelController extends InteractiveController {
         saveButton.setOnAction(_ -> handleSave());
         passwordField.setOnAction(_ -> handleSave());
 
-        openBugReportGuideButton.setOnAction(_ -> handleOpenBugReport());
-
+        openBugReportGuideButton.setOnAction(_ -> openWithSlideAnimation(bugReportGuidePane,200,0));
+        closeBugReportGuideButton.setOnAction(_ -> closeWithSlideAnimation(bugReportGuidePane,0,200));
         zipLogsToDesktopButton.setOnAction(_ -> {
             try {
                 handleZipLogsToDesktop();
@@ -134,12 +141,17 @@ public class AdminPanelController extends InteractiveController {
 
         });
 
-        closeBugReportGuideButton.setOnAction(_ -> handleCloseBugReport());
 
-        firstStepLabel.setText("Uygulamada karşılaştığınız hataları toplayıp zip dosyası halinde masaüstüne getirmek için aşağıdaki butona tıklayınız.");
+
+
+
+        openBackupGuideButton.setOnAction(_ -> openWithSlideAnimation(backupGuidePane,-40,30));
+        closeBackupGuideButton.setOnAction(_ -> closeWithSlideAnimation(backupGuidePane,30,-40));
+        backupButton.setOnAction( _ -> handleBackupDatabase());
+
 
         String contactEmail = "";
-        try(InputStream input = DatabaseConfig.class.getClassLoader().getResourceAsStream("config.properties")) {
+        try(InputStream input = getClass().getClassLoader().getResourceAsStream("config.properties")) {
             Properties prop = new Properties();
             prop.load(input);
             contactEmail = prop.getProperty("dev.email");
@@ -147,8 +159,15 @@ public class AdminPanelController extends InteractiveController {
             LOGGER.error("Failed to get contact email from config.properties", ioe);
         }
 
-        secondStepLabel.setText(("Masaüstünde oluşturulan Hata_Kayıtları.zip adlı dosyayı %s adresine ekleyerek email göndererek raporlama işlemini tamamlayabilirsiniz." +
+        bugReportSecondStepLabel.setText(("Masaüstünde oluşturulan Hata_Kayıtları.zip adlı dosyayı %s adresine ekleyerek mail göndererek raporlama işlemini tamamlayabilirsiniz." +
                 " Sizinle en kısa zamanda iletişime geçilecektir.")
+                .formatted(contactEmail));
+
+
+        backupThirdStepLabel.setText(("Yedekleri tekrar yüklemek için; \n\n"
+                + "# Daha önceden yedeklemiş olduğunuz .sql uzantılı dosyayı hazırlamanız \n" +
+                "# %s adresine \"Yedeklediğim verileri yüklemem gerekiyor.\" şeklinde mail atmanız yeterlidir.\n" +
+                "Sizinle en kısa zamanda iletişime geçilecektir.")
                 .formatted(contactEmail));
 
 
@@ -157,8 +176,57 @@ public class AdminPanelController extends InteractiveController {
         eventHandlerRemovers.add(()->deleteButton.setOnAction(null));
         eventHandlerRemovers.add(()->saveButton.setOnAction(null));
         eventHandlerRemovers.add(()-> passwordField.setOnAction(null));
+
         eventHandlerRemovers.add(()-> zipLogsToDesktopButton.setOnAction(null));
         eventHandlerRemovers.add( ()-> closeBugReportGuideButton.setOnAction(null));
+        eventHandlerRemovers.add( ()-> openBugReportGuideButton.setOnAction(null));
+
+        eventHandlerRemovers.add( ()-> openBackupGuideButton.setOnAction(null));
+        eventHandlerRemovers.add( ()-> closeBackupGuideButton.setOnAction(null));
+        eventHandlerRemovers.add( ()-> backupButton.setOnAction(null));
+
+    }
+
+
+
+    private void handleBackupDatabase() {
+        Stage stage = (Stage) closeButton.getScene().getWindow();
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Veritabanı Yedeğini Kaydet");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("SQL Dosyası", "*.sql"));
+
+        // Set initial filename with timestamp
+        String timestamp = java.time.LocalDateTime.now()
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+        chooser.setInitialFileName("implantlar_yedek_" + timestamp + ".sql");
+
+        File selected = chooser.showSaveDialog(stage);
+        if (selected == null) {
+            return; // User cancelled
+        }
+
+        Path targetPath = selected.toPath();
+
+        try {
+            DatabaseBackupService.backupDB(targetPath);
+
+            Alert successAlert = Alert.Templates.processSucceed(
+                    "Veritabanı Yedeği",
+                    "Yedek başarıyla oluşturuldu:\n" + targetPath
+            );
+            popUpAlert(successAlert);
+            LOGGER.info("Database backup created successfully at: {}", targetPath);
+
+        }catch (Exception e) {
+            Alert errorAlert = Alert.Templates.processFailed(
+                    "Veritabanı Yedeği",
+                    "Veritabanı yedeği alınırken beklenmeyen bir hata oluştu. Lütfen sistem sağlayıcınızla iletişime geçiniz."
+            );
+            popUpAlert(errorAlert);
+
+            LOGGER.error("Unexpected error during database backup", e);
+        }
     }
 
 
@@ -268,15 +336,15 @@ public class AdminPanelController extends InteractiveController {
     }
 
 
-    private void handleOpenBugReport() {
+    private void openWithSlideAnimation(AnchorPane guidePane, double fromX, double toX) {
 
-            bugReportGuidePane.setVisible(true);
+            guidePane.setVisible(true);
 
-            TranslateTransition slide = new TranslateTransition(Duration.millis(300), bugReportGuidePane);
-            slide.setFromX(200);   // move right or off-screen
-            slide.setToX(0);
+            TranslateTransition slide = new TranslateTransition(Duration.millis(300), guidePane);
+            slide.setFromX(fromX);
+            slide.setToX(toX);
 
-            FadeTransition fade = new FadeTransition(Duration.millis(300), bugReportGuidePane);
+            FadeTransition fade = new FadeTransition(Duration.millis(300), guidePane);
             fade.setFromValue(0);
             fade.setToValue(1);
 
@@ -286,18 +354,18 @@ public class AdminPanelController extends InteractiveController {
     }
 
 
-    private void handleCloseBugReport() {
+    private void closeWithSlideAnimation(AnchorPane guidePane, double fromX, double toX) {
 
-        TranslateTransition slide = new TranslateTransition(Duration.millis(300), bugReportGuidePane);
-        slide.setFromX(0);
-        slide.setToX(200);
+        TranslateTransition slide = new TranslateTransition(Duration.millis(300), guidePane);
+        slide.setFromX(fromX);
+        slide.setToX(toX);
 
-        FadeTransition fade = new FadeTransition(Duration.millis(300), bugReportGuidePane);
+        FadeTransition fade = new FadeTransition(Duration.millis(300), guidePane);
         fade.setFromValue(1);
         fade.setToValue(0);
 
         ParallelTransition anim = new ParallelTransition(slide, fade);
-        anim.setOnFinished(_ -> bugReportGuidePane.setVisible(false));
+        anim.setOnFinished(_ -> guidePane.setVisible(false));
         anim.play();
 
     }
