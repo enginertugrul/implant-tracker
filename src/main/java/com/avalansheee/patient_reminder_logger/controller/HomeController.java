@@ -42,7 +42,8 @@ public class HomeController extends InteractiveController {
     @FXML private MFXButton minimizeButton;
     @FXML private MFXButton maximizeButton;
     @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
+    @FXML private MFXButton toTaskBarButton;
+    @FXML private MFXButton toTrayButton;
     @FXML private HBox headerPane;
 
 
@@ -120,7 +121,8 @@ public class HomeController extends InteractiveController {
         super.closeButton = closeButton;
         super.minimizeButton = minimizeButton;
         super.maximizeButton = maximizeButton;
-        super.toTaskBar = toTaskBar;
+        super.toTaskBarButton = toTaskBarButton;
+        super.toTrayButton = toTrayButton;
         setupWindowControls();
 
         selectedDate = LocalDate.now();

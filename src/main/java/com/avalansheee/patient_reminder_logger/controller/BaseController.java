@@ -1,11 +1,13 @@
 package com.avalansheee.patient_reminder_logger.controller;
 
+import com.avalansheee.patient_reminder_logger.util.SystemTrayManager;
 import io.github.palexdev.materialfx.controls.MFXButton;
 
 
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.layout.HBox;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,8 +16,6 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.avalansheee.patient_reminder_logger.MainApp.SCREEN_HEIGHT;
-import static com.avalansheee.patient_reminder_logger.MainApp.SCREEN_WIDTH;
 
 public abstract class BaseController {
 
@@ -26,13 +26,17 @@ public abstract class BaseController {
     private double xOffset = 0;
     private double yOffset = 0;
 
+    public final double SCREEN_WIDTH = Screen.getPrimary().getVisualBounds().getWidth();
+    public final double SCREEN_HEIGHT = Screen.getPrimary().getVisualBounds().getHeight();
+
 
 
     @FXML protected HBox headerPane;
     @FXML protected MFXButton closeButton;
     @FXML protected MFXButton minimizeButton;
     @FXML protected MFXButton maximizeButton;
-    @FXML protected MFXButton toTaskBar;
+    @FXML protected MFXButton toTaskBarButton;
+    @FXML protected MFXButton toTrayButton;
 
 
 
@@ -55,12 +59,12 @@ public abstract class BaseController {
         }
 
 
-        if (toTaskBar != null) {
-            toTaskBar.setOnAction(_ -> {
-                Stage stage = (Stage) toTaskBar.getScene().getWindow();
+        if (toTaskBarButton != null) {
+            toTaskBarButton.setOnAction(_ -> {
+                Stage stage = (Stage) toTaskBarButton.getScene().getWindow();
                 stage.setIconified(true);
             });
-            headerBarEventHandlerRemovers.add(()-> toTaskBar.setOnAction(null));
+            headerBarEventHandlerRemovers.add(()-> toTaskBarButton.setOnAction(null));
         }
 
         if (maximizeButton != null) {
@@ -87,6 +91,16 @@ public abstract class BaseController {
             });
             headerBarEventHandlerRemovers.add(()-> minimizeButton.setOnAction(null));
         }
+
+        if (toTrayButton != null) {
+            toTrayButton.setOnAction(_ -> {
+                Stage stage = (Stage) toTrayButton.getScene().getWindow();
+                SystemTrayManager.setup(stage, "İmplant Takibi", "/com/avalansheee/patient_reminder_logger/images/app-logo.png");
+                SystemTrayManager.hideToTray(stage);
+            });
+            headerBarEventHandlerRemovers.add(() -> toTrayButton.setOnAction(null));
+        }
+
 
         if (closeButton != null) {
             closeButton.setOnAction(_ -> {

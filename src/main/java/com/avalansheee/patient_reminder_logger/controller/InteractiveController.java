@@ -19,8 +19,6 @@ import javafx.stage.StageStyle;
 
 import java.net.URL;
 
-import static com.avalansheee.patient_reminder_logger.MainApp.SCREEN_HEIGHT;
-import static com.avalansheee.patient_reminder_logger.MainApp.SCREEN_WIDTH;
 
 
 public abstract class InteractiveController extends BaseController {

@@ -30,7 +30,8 @@ public class HistoryController extends InteractiveController {
     @FXML private MFXButton minimizeButton;
     @FXML private MFXButton maximizeButton;
     @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
+    @FXML private MFXButton toTaskBarButton;
+    @FXML private MFXButton toTrayButton;
     @FXML private HBox headerPane;
 
 
@@ -86,7 +87,8 @@ public class HistoryController extends InteractiveController {
         super.closeButton = closeButton;
         super.minimizeButton = minimizeButton;
         super.maximizeButton = maximizeButton;
-        super.toTaskBar = toTaskBar;
+        super.toTrayButton = toTrayButton;
+        super.toTaskBarButton = toTaskBarButton;
         setupWindowControls();
         setupPatientTable();
         historyPagination.setMaxPageIndicatorCount(historyTableEntriesPerPage);

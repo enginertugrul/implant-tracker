@@ -18,12 +18,17 @@
                 <Image url="@../images/app-bar-logo.png" />
             </ImageView>
             <Label prefHeight="25.0" prefWidth="150.0" text="İmplant Hatırlatıcı Giriş" />
-            <MFXButton id="toTaskBar" fx:id="toTaskBar" prefHeight="25.0" prefWidth="29.0" text="">
+         <MFXButton fx:id="toTrayButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" styleClass="header-pane-buttons">
+            <HBox.margin>
+               <Insets left="220.0" right="5.0" />
+            </HBox.margin>
+         </MFXButton>
+            <MFXButton fx:id="toTaskBarButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" styleClass="header-pane-buttons" text="">
                 <HBox.margin>
-                    <Insets left="245.0" right="5.0" />
+                    <Insets right="5.0" />
                 </HBox.margin>
          </MFXButton>
-            <MFXButton id="closeButton" fx:id="closeButton" prefHeight="26.0" prefWidth="29.0" text="" />
+            <MFXButton id="closeButton" fx:id="closeButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" />
         </HBox>
     </top>
     <center>

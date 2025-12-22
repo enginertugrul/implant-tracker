@@ -13,7 +13,6 @@
 }
 
 #headerPane > .label {
-
     -fx-text-fill: white;
     -fx-font-weight: 900;
     -fx-font-size: 14px;
@@ -23,6 +22,31 @@
 #headerPane:pressed {
     -fx-opacity: 0.7;
 }
+
+
+
+.header-pane-buttons{
+    -fx-background-color: linear-gradient(to bottom, mediumpurple, deeppink)!important;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 20px!important;
+}
+
+.header-pane-buttons:hover {
+    -fx-background-color: linear-gradient(to bottom, mediumpurple, lightcoral)!important;
+}
+
+#toTaskBarButton {
+    -fx-background-image : url('../images/to-task-bar-icon.png');
+    -fx-background-size: 16px 16px;
+}
+
+#toTrayButton {
+    -fx-background-image : url('../images/to-system-tray-icon.png');
+    -fx-background-size: 16px 16px;
+}
+
+
 
 #closeButton {
     -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
@@ -38,36 +62,9 @@
     -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
 }
 
-#closeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
-}
 
 
-
-
-#toTaskBar {
-    -fx-background-color: linear-gradient(to bottom, mediumpurple, deeppink);
-    -fx-background-image : url('../images/to-task-bar-icon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
-}
-
-#toTaskBar:hover {
-    -fx-background-color: linear-gradient(to bottom, mediumpurple, lightcoral);
-}
-
-#toTaskBar:pressed {
-    -fx-background-color: linear-gradient(to bottom, #8A2BE2, #FF1493);
-}
-
-
-
-
-
-
-/*   textfieild - passwordfield   */
+/*   textfield - passwordfield   */
 
 
 .mfx-text-field {

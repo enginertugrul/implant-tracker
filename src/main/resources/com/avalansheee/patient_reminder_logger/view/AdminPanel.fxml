@@ -22,17 +22,23 @@
 <BorderPane prefHeight="680" prefWidth="700.0" stylesheets="@../styles/AdminPanel.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.AdminPanelController">
 
     <top>
-        <HBox id="headerPane" fx:id="headerPane" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="700.0">
-            <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
-                <Image url="@../images/app-bar-logo.png" />
-            </ImageView>
-            <Label prefHeight="25.0" prefWidth="150.0" text="Admin Paneli" />
-            <MFXButton id="toTaskBar" fx:id="toTaskBar" prefHeight="27.0" prefWidth="29.0" text="">
-                <HBox.margin>
-                    <Insets left="450.0" right="5.0" />
-                </HBox.margin>
-         </MFXButton>
-            <MFXButton id="closeButton" fx:id="closeButton" prefHeight="27.0" prefWidth="29.0" text="" />
+        <HBox id="headerPane" fx:id="headerPane" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="700.0" spacing="415.0">
+            <HBox spacing="5.0">
+                <ImageView fitHeight="29.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../images/app-bar-logo.png"/>
+                </ImageView>
+                <Label prefHeight="25.0" prefWidth="150.0" text="Admin Paneli"/>
+            </HBox>
+            <HBox spacing="5.0" translateY="1.0">
+                <MFXButton fx:id="toTrayButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                           minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" styleClass="header-pane-buttons"
+                           text=""/>
+                <MFXButton fx:id="toTaskBarButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+                           minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" styleClass="header-pane-buttons"
+                           text=""/>
+                <MFXButton id="closeButton" fx:id="closeButton" maxHeight="-Infinity" maxWidth="-Infinity"
+                           minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text=""/>
+            </HBox>
         </HBox>
     </top>
 
@@ -56,12 +62,9 @@
             </ImageView>
          <TableView fx:id="adminsTable" layoutX="199.0" layoutY="114.0" prefHeight="146.0" prefWidth="419.0">
            <columns>
-               <TableColumn fx:id="usernameColumn" prefWidth="139.0" text="Kullanıcı Adı" reorderable="false" resizable="false"
-                            sortable="false" />
-               <TableColumn fx:id="createdAtColumn" prefWidth="139.0" text="Oluşturulduğu Tarih"  reorderable="false" resizable="false"
-                            sortable="false"/>
-               <TableColumn fx:id="lastLoginColumn" prefWidth="139.0" text="Son Giriş Tarihi" reorderable="false" resizable="false"
-                            sortable="false"/>
+               <TableColumn fx:id="usernameColumn" prefWidth="139.0" reorderable="false" resizable="false" sortable="false" text="Kullanıcı Adı" />
+               <TableColumn fx:id="createdAtColumn" prefWidth="139.0" reorderable="false" resizable="false" sortable="false" text="Oluşturulduğu Tarih" />
+               <TableColumn fx:id="lastLoginColumn" prefWidth="139.0" reorderable="false" resizable="false" sortable="false" text="Son Giriş Tarihi" />
            </columns>
              <placeholder>
                  <Label text="Sistemde henüz admin yok." />

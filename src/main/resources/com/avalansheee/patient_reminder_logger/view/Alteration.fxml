@@ -4,7 +4,6 @@
 <?import io.github.palexdev.materialfx.controls.MFXComboBox?>
 <?import io.github.palexdev.materialfx.controls.MFXDatePicker?>
 <?import io.github.palexdev.materialfx.controls.MFXToggleButton?>
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
@@ -22,25 +21,24 @@
 <BorderPane prefHeight="700.0" prefWidth="900.0" stylesheets="@../styles/Alteration.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.AlterationController">
     <top>
         <VBox BorderPane.alignment="CENTER">
-            <HBox id="headerPane" fx:id="headerPane">
-                <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
-                    <Image url="@../images/app-bar-logo.png" />
-                </ImageView>
-                <Label prefHeight="27.0" prefWidth="108.0" text="Randevu Güncelle">
-                    <HBox.margin>
-                        <Insets top="1.0" />
-                    </HBox.margin>
-                </Label>
-                <MFXButton id="toTaskBar" fx:id="toTaskBar" buttonType="RAISED" prefHeight="26.0" prefWidth="27.0" text="">
-                    <HBox.margin>
-                        <Insets left="690.0" right="5.0" top="1.0" />
-                    </HBox.margin>
-                </MFXButton>
-                <MFXButton id="closeButton" fx:id="closeButton" buttonType="RAISED" prefHeight="26.0" prefWidth="27.0" text="">
-                    <HBox.margin>
-                        <Insets top="1.0" />
-                    </HBox.margin>
-                </MFXButton>
+            <HBox id="headerPane" fx:id="headerPane" spacing="655.0">
+                <HBox spacing="5.0">
+                    <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
+                        <Image url="@../images/app-bar-logo.png"/>
+                    </ImageView>
+                    <Label prefHeight="27.0" prefWidth="108.0" text="Randevu Güncelle"/>
+                </HBox>
+                <HBox spacing="5.0" translateY="1.0">
+                    <MFXButton id="toTrayButton" fx:id="toTrayButton" maxHeight="-Infinity" maxWidth="-Infinity"
+                               minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0"
+                               styleClass="header-pane-buttons" text=""/>
+                    <MFXButton fx:id="toTaskBarButton" buttonType="RAISED" maxHeight="-Infinity" maxWidth="-Infinity"
+                               minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0"
+                               styleClass="header-pane-buttons" text=""/>
+                    <MFXButton id="closeButton" fx:id="closeButton" buttonType="RAISED" maxHeight="-Infinity"
+                               maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0"
+                               prefWidth="26.0" text=""/>
+                </HBox>
             </HBox>
             <Separator prefWidth="200.0" />
         </VBox>

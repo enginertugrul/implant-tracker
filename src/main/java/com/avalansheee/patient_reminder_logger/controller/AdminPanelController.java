@@ -63,7 +63,8 @@ public class AdminPanelController extends InteractiveController {
 
 
     @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
+    @FXML private MFXButton toTaskBarButton;
+    @FXML private MFXButton toTrayButton;
     @FXML private HBox headerPane;
 
     @FXML private MFXButton logOutButton;
@@ -109,7 +110,8 @@ public class AdminPanelController extends InteractiveController {
 
         super.headerPane = headerPane;
         super.closeButton = closeButton;
-        super.toTaskBar = toTaskBar;
+        super.toTaskBarButton = toTaskBarButton;
+        super.toTrayButton = toTrayButton;
         setupWindowControls();
         setupAdminsTable();
         prepareFields();

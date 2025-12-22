@@ -36,7 +36,8 @@ import java.util.function.Predicate;
 public class AlterationController extends InteractiveController {
 
     @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
+    @FXML private MFXButton toTaskBarButton;
+    @FXML private MFXButton toTrayButton;
     @FXML private HBox headerPane;
 
 
@@ -98,7 +99,8 @@ public class AlterationController extends InteractiveController {
     private void initialize() {
         super.headerPane = headerPane;
         super.closeButton = closeButton;
-        super.toTaskBar = toTaskBar;
+        super.toTaskBarButton = toTaskBarButton;
+        super.toTrayButton = toTrayButton;
         setupWindowControls();
 
 

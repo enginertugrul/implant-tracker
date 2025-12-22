@@ -30,7 +30,6 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
-import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import org.slf4j.Logger;
@@ -41,8 +40,7 @@ import java.util.Objects;
 
 public class MainApp extends Application {
 
-    public static final double SCREEN_WIDTH = Screen.getPrimary().getVisualBounds().getWidth();
-    public static final double SCREEN_HEIGHT = Screen.getPrimary().getVisualBounds().getHeight();
+
     private static final Logger LOGGER = LoggerFactory.getLogger(MainApp.class);
 
 
@@ -138,6 +136,10 @@ public class MainApp extends Application {
                                 .setResolveAssets(true)
                                 .build()
                                 .setGlobal();
+
+                        // For development environment.
+                        // Applies CSS to ui components while app is running by IDE.
+//                        CSSFX.start();
 
                     } catch (Exception uiEx) {
                         LOGGER.error("Failed to switch UI to view during startup", uiEx);

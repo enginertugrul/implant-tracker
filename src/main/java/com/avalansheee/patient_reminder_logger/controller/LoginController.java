@@ -45,7 +45,8 @@ public class LoginController extends InteractiveController {
 
 
     @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
+    @FXML private MFXButton toTaskBarButton;
+    @FXML private MFXButton toTrayButton;
     @FXML private HBox windowControls;
 
 
@@ -54,7 +55,8 @@ public class LoginController extends InteractiveController {
     public void initialize() {
         super.headerPane = windowControls;
         super.closeButton = closeButton;
-        super.toTaskBar = toTaskBar;
+        super.toTaskBarButton = toTaskBarButton;
+        super.toTrayButton = toTrayButton;
         setupWindowControls();
 
         prepareFields();

@@ -11,8 +11,6 @@
 
 /*   toolbar components   */
 
-
-
 #headerPane {
     -fx-background-image: url('../images/home-bar.jpg');
     -fx-background-size: contain;
@@ -30,73 +28,50 @@
     -fx-effect: dropshadow(three-pass-box, beige, 10, 0, 0, 0);
 }
 
-.split-pane:vertical > .split-pane-divider {
-    -fx-background-color: linear-gradient(to right, powderblue, dodgerblue);
-    -fx-padding: 0.5;
-    -fx-opacity: 0.5;
-}
-#maximizeButton {
+
+.header-pane-buttons {
     -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
-    -fx-background-image : url('../images/maximize-icon.png');
-    -fx-background-size: 16px 16px;
     -fx-background-repeat: no-repeat;
     -fx-background-position: center;
     -fx-background-radius: 20px;
 }
-#maximizeButton:hover {
+
+.header-pane-buttons:hover {
     -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
 }
-#maximizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
+
+#maximizeButton {
+    -fx-background-image : url('../images/maximize-icon.png');
+    -fx-background-size: 16px 16px;
 }
 
 #minimizeButton {
-    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
     -fx-background-image : url('../images/minimize-icon.png');
     -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
-
-}
-#minimizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
-}
-#minimizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
 }
 
+
+#toTaskBarButton {
+    -fx-background-image : url('../images/to-task-bar-icon.png');
+    -fx-background-size: 16px 16px;
+}
+
+
+#toTrayButton {
+    -fx-background-image : url('../images/to-system-tray-icon.png');
+    -fx-background-size: 16px 16px;
+}
 
 #closeButton {
     -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
     -fx-background-image : url('../images/close-icon.png');
-    -fx-background-size: 15px 15px;
+    -fx-background-size: 16px 16px;
     -fx-background-repeat: no-repeat;
     -fx-background-position: center;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
     -fx-background-radius: 20px;
 }
-#closeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
-}
-#closeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
-}
 
-#toTaskBar {
-    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
-    -fx-background-image : url('../images/to-task-bar-icon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 24px;
-}
-#toTaskBar:hover {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
-}
-#toTaskBar:pressed {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
-}
 
 
 

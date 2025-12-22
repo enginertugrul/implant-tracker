@@ -23,6 +23,15 @@
 }
 
 
+.header-pane-buttons {
+    -fx-background-color: linear-gradient(to right, #004A2C, #0078BD);
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 20px!important;
+}
+
+
+
 #closeButton {
     -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
     -fx-background-image : url('../images/close-icon.png');
@@ -30,26 +39,23 @@
     -fx-background-repeat: no-repeat;
     -fx-background-position: center;
     -fx-background-radius: 20px;
-
 }
 
 #closeButton:hover {
     -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
 }
 
-#closeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
-}
 
-#toTaskBar {
-    -fx-background-color: linear-gradient(to right, #004A2C, #0078BD);
+#toTaskBarButton {
     -fx-background-image : url('../images/to-task-bar-icon.png');
     -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
 }
 
+
+#toTrayButton {
+    -fx-background-image : url('../images/to-system-tray-icon.png');
+    -fx-background-size: 16px 16px;
+}
 
 
 

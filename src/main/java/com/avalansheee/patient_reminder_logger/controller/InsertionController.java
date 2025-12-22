@@ -51,7 +51,8 @@ public class InsertionController extends InteractiveController{
 
 
     @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBar;
+    @FXML private MFXButton toTaskBarButton;
+    @FXML private MFXButton toTrayButton;
     @FXML private HBox headerPane;
 
     @FXML private AnchorPane patientPaneContainer;
@@ -122,7 +123,8 @@ public class InsertionController extends InteractiveController{
 
         super.headerPane = headerPane;
         super.closeButton = closeButton;
-        super.toTaskBar = toTaskBar;
+        super.toTaskBarButton = toTaskBarButton;
+        super.toTrayButton = toTrayButton;
         setupWindowControls();
 
         prepareButtons();

@@ -24,43 +24,39 @@
     -fx-font-size: 13px;
 }
 
-.separator:horizontal {
-    -fx-background-color: darkgoldenrod;
-    -fx-padding: 0.5;
+
+.header-pane-buttons {
+    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 20px;
+}
+
+.header-pane-buttons:hover {
+    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
 }
 
 
 #maximizeButton {
-    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
     -fx-background-image : url('../images/maximize-icon.png');
     -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
 }
-#maximizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
-}
-#maximizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
-}
-
 
 
 #minimizeButton {
-    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
     -fx-background-image : url('../images/minimize-icon.png');
     -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 20px;
+}
 
+
+#toTaskBarButton {
+    -fx-background-image : url('../images/to-task-bar-icon.png');
+    -fx-background-size: 16px 16px;
 }
-#minimizeButton:hover {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
-}
-#minimizeButton:pressed {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
+
+#toTrayButton {
+    -fx-background-image : url('../images/to-system-tray-icon.png');
+    -fx-background-size: 16px 16px;
 }
 
 
@@ -81,21 +77,10 @@
 }
 
 
-#toTaskBar {
-    -fx-background-color: linear-gradient(to bottom, lightseagreen, mediumblue);
-    -fx-background-image : url('../images/to-task-bar-icon.png');
-    -fx-background-size: 16px 16px;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-radius: 24px;
+.separator:horizontal {
+    -fx-background-color: darkgoldenrod;
+    -fx-padding: 0.5;
 }
-#toTaskBar:hover {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
-}
-#toTaskBar:pressed {
-    -fx-background-color: linear-gradient(to bottom, lightskyblue, dodgerblue);
-}
-
 
 
 
