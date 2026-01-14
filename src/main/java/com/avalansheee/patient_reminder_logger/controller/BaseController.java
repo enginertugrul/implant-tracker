@@ -60,7 +60,7 @@ public abstract class BaseController {
 
 
         if (toTaskBarButton != null) {
-            toTaskBarButton.setOnAction(_ -> {
+            toTaskBarButton.setOnAction(e -> {
                 Stage stage = (Stage) toTaskBarButton.getScene().getWindow();
                 stage.setIconified(true);
             });
@@ -68,7 +68,7 @@ public abstract class BaseController {
         }
 
         if (maximizeButton != null) {
-            maximizeButton.setOnAction(_ -> {
+            maximizeButton.setOnAction(e -> {
                 Stage stage = (Stage) maximizeButton.getScene().getWindow();
                 if (!stage.isMaximized()) {
                     stage.setWidth(SCREEN_WIDTH);
@@ -82,7 +82,7 @@ public abstract class BaseController {
         }
 
         if (minimizeButton != null) {
-            minimizeButton.setOnAction(_ -> {
+            minimizeButton.setOnAction(e -> {
                 Stage stage = (Stage) minimizeButton.getScene().getWindow();
                 stage.sizeToScene();
                 stage.centerOnScreen();
@@ -93,7 +93,7 @@ public abstract class BaseController {
         }
 
         if (toTrayButton != null) {
-            toTrayButton.setOnAction(_ -> {
+            toTrayButton.setOnAction(e -> {
                 Stage stage = (Stage) toTrayButton.getScene().getWindow();
                 SystemTrayManager.setup(stage, "İmplant Takibi", "/com/avalansheee/patient_reminder_logger/images/app-logo.png");
                 SystemTrayManager.hideToTray(stage);
@@ -103,7 +103,7 @@ public abstract class BaseController {
 
 
         if (closeButton != null) {
-            closeButton.setOnAction(_ -> {
+            closeButton.setOnAction(e -> {
                 Stage stage = (Stage) closeButton.getScene().getWindow();
                 stage.close();
             });

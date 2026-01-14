@@ -20,7 +20,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="700.0" prefWidth="900.0" stylesheets="@../styles/Insertion.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.InsertionController">
+<BorderPane prefHeight="700.0" prefWidth="900.0" stylesheets="@../styles/Insertion.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.InsertionController">
     <top>
         <VBox>
             <HBox id="headerPane" fx:id="headerPane" spacing="690.0">

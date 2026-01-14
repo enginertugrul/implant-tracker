@@ -1345,7 +1345,7 @@ class AppointmentServiceImplIT {
             // When/Then
             assertThatThrownBy(() -> brokenService.getDailyAppointments(7))
                     .isInstanceOf(ServiceException.class)
-                    .hasMessageContaining("Günlük randevular kontrol edilirken");
+                    .hasMessageContaining("Günlük kontrol edilen randevular yüklenirken");
         }
 
         @Test
@@ -1360,7 +1360,7 @@ class AppointmentServiceImplIT {
                     "Dr. Test"
             ))
                     .isInstanceOf(ServiceException.class)
-                    .hasMessageContaining("Hasta çakışması kontrol edilirken");
+                    .hasMessageContaining("Randevu çakışması kontrol edilirken");
         }
 
         @Test

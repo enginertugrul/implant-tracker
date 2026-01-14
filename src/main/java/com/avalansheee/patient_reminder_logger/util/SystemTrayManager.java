@@ -17,7 +17,7 @@ public class SystemTrayManager {
     public static void setup(Stage stage, String tooltip, String iconPath) {
         if (!SystemTray.isSupported()) return;
 
-        if (trayIcon != null) return; // already set up
+        if (trayIcon != null) return;
 
         try (InputStream is = SystemTrayManager.class.getResourceAsStream(iconPath)) {
 
@@ -33,9 +33,9 @@ public class SystemTrayManager {
 
             PopupMenu menu = new PopupMenu();
             MenuItem showItem = new MenuItem("Göster");
-            showItem.addActionListener(_ -> Platform.runLater(() -> restoreAndRemoveTray(stage)));
+            showItem.addActionListener(e -> Platform.runLater(() -> restoreAndRemoveTray(stage)));
             MenuItem exitItem = new MenuItem("Sonlandır");
-            exitItem.addActionListener(_ -> Platform.runLater(() -> {
+            exitItem.addActionListener(e -> Platform.runLater(() -> {
                 removeTrayIcon();
                 Platform.exit();
             }));

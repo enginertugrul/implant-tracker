@@ -95,7 +95,7 @@ public class Appointment {
         }
 
         if( !(scheduledDate.isAfter(this.recordDate)) && this.status == false ) {
-            throw new IllegalArgumentException("Planladığınız tarih, randevu eklenme tarihinden sonra olmalıdır!");
+            throw new IllegalArgumentException("Alarmlı randevular için; planladığınız tarih, randevu eklenme tarihinden sonra olmalıdır!");
         }
 
         if(scheduledDate.isAfter(LocalDate.now()) && status == true) {

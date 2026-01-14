@@ -30,7 +30,7 @@ public class LaunchingController extends InteractiveController{
         launchLabel.setText(baseText + " " + ".".repeat(dots));
 
 
-        dotsTimeline = new Timeline(new KeyFrame(Duration.millis(400), _ -> updateDots()));
+        dotsTimeline = new Timeline(new KeyFrame(Duration.millis(400), e -> updateDots()));
         dotsTimeline.setCycleCount(Timeline.INDEFINITE);
         dotsTimeline.play();
     }

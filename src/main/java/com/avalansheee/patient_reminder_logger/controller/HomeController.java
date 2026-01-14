@@ -130,7 +130,7 @@ public class HomeController extends InteractiveController {
 
         patientPagination.setMaxPageIndicatorCount(patientTableEntriesPerPage);
 
-        ChangeListener<Number> patientPaginationListener = (_, _, newValue) ->
+        ChangeListener<Number> patientPaginationListener = (observableValue, oldValue, newValue) ->
                 updatePatientTable(newValue.intValue() + 1, searchField.getText());
 
         patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
@@ -144,7 +144,7 @@ public class HomeController extends InteractiveController {
         setupCalendarColumns();
         setupCalendarCellFactory();
 
-        ChangeListener<String> searchFieldListener = (_, _, newValue) -> {
+        ChangeListener<String> searchFieldListener = (observableValue, oldValue, newValue) -> {
             searchButton.setDisable(newValue.length() < 3);
             patientPagination.setDisable(true);
             patientTable.setItems(FXCollections.observableArrayList());
@@ -289,7 +289,7 @@ public class HomeController extends InteractiveController {
         };
         for (TableColumn<List<String>, String> column : columns) {
 
-            column.setCellFactory(_ -> new TableCell<>() {
+            column.setCellFactory(tableColumn -> new TableCell<>() {
 
                 @Override
                 protected void updateItem(String item, boolean empty) {
@@ -327,7 +327,7 @@ public class HomeController extends InteractiveController {
 
                         setStyle(getCellStyle(isRegistered, isSelected));
 
-                        setOnMouseClicked(_ -> {
+                        setOnMouseClicked(e -> {
                             searchField.clear();
                             alarmedTable.getSelectionModel().clearSelection();
                             upcomingAppointmentsTable.getSelectionModel().clearSelection();
@@ -402,7 +402,7 @@ public class HomeController extends InteractiveController {
         scheduledDateColumn.setCellValueFactory(new PropertyValueFactory<>("scheduledDate"));
 
 
-        recordDateColumn.setCellFactory(_ -> new TableCell<>() {
+        recordDateColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -420,7 +420,7 @@ public class HomeController extends InteractiveController {
         });
         eventHandlerRemovers.add( ()-> recordDateColumn.setCellFactory(null));
 
-        citizenNumberColumn.setCellFactory(_ -> new TableCell<>() {
+        citizenNumberColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(Long item, boolean empty) {
                 super.updateItem(item, empty);
@@ -437,7 +437,7 @@ public class HomeController extends InteractiveController {
         });
         eventHandlerRemovers.add( ()-> citizenNumberColumn.setCellFactory(null));
 
-        fullNameColumn.setCellFactory(_ -> new TableCell<>() {
+        fullNameColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -454,7 +454,7 @@ public class HomeController extends InteractiveController {
         });
         eventHandlerRemovers.add( ()-> fullNameColumn.setCellFactory(null));
 
-        phoneNumberColumn.setCellFactory(_ -> new TableCell<>() {
+        phoneNumberColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(Long item, boolean empty) {
                 super.updateItem(item, empty);
@@ -473,7 +473,7 @@ public class HomeController extends InteractiveController {
 
 
 
-        scheduledDateColumn.setCellFactory(_ -> new TableCell<>() {
+        scheduledDateColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -496,7 +496,7 @@ public class HomeController extends InteractiveController {
         upcomingPatientNameColumn.setCellValueFactory(new PropertyValueFactory<>("patientName"));
         upcomingDaysLeftColumn.setCellValueFactory(new PropertyValueFactory<>("daysLeft"));
 
-        upcomingAppointmentsTable.setOnMouseClicked(_ -> {
+        upcomingAppointmentsTable.setOnMouseClicked(event -> {
             try {
                 UpcomingAppointmentDTO upcomingAppointmentDTO = upcomingAppointmentsTable.getSelectionModel().getSelectedItem();
                 handleDayCellClick(upcomingAppointmentDTO.getRecordDate());
@@ -525,7 +525,7 @@ public class HomeController extends InteractiveController {
         patientTable.setTooltip(tooltip);
 
         patientNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
-        patientNameColumn.setCellFactory(_ -> new TableCell<>() {
+        patientNameColumn.setCellFactory(column -> new TableCell<>() {
             private final MFXFontIcon userIcon =
                     new MFXFontIcon("fas-user", 13.0);
             private final Label nameLabel = new Label();
@@ -553,7 +553,7 @@ public class HomeController extends InteractiveController {
 
         patientCitizenNumberColumn.setCellValueFactory(new PropertyValueFactory<>("citizenNumber"));
 
-        patientDeleteColumn.setCellFactory(_ -> new TableCell<>() {
+        patientDeleteColumn.setCellFactory(column -> new TableCell<>() {
             private final MFXButton deletePatientButton = new MFXButton("Sil");
 
             {
@@ -561,7 +561,7 @@ public class HomeController extends InteractiveController {
                 deletePatientButton.getStyleClass().add("delete-patient-button");
                 deletePatientButton.setDepthLevel(DepthLevel.LEVEL3);
 
-                deletePatientButton.setOnAction(_ -> {
+                deletePatientButton.setOnAction(e -> {
 
                     PatientViewDTO patient = getTableView().getItems().get(getIndex());
                     Alert confirmationAlert = Alert.Templates.deleteConfirmation("Hasta",
@@ -596,7 +596,7 @@ public class HomeController extends InteractiveController {
         });
         eventHandlerRemovers.add( ()->patientDeleteColumn.setCellFactory(null));
 
-        patientTable.setOnMouseClicked(_ -> {
+        patientTable.setOnMouseClicked(e -> {
             PatientViewDTO selectedPatientDto = patientTable.getSelectionModel().getSelectedItem();
             if(selectedPatientDto != null) {
                 upcomingAppointmentsTable.getSelectionModel().clearSelection();
@@ -682,7 +682,7 @@ public class HomeController extends InteractiveController {
         alarmedPhoneNumberColumn.setCellValueFactory(new PropertyValueFactory<>("patientPhoneNumber"));
         alarmedDaysLeftColumn.setCellValueFactory(new PropertyValueFactory<>("daysLeft"));
 
-        alarmedPhoneNumberColumn.setCellFactory(_ -> new TableCell<>() {
+        alarmedPhoneNumberColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(Long item, boolean empty) {
                 super.updateItem(item, empty);
@@ -697,7 +697,7 @@ public class HomeController extends InteractiveController {
         eventHandlerRemovers.add( ()->alarmedPhoneNumberColumn.setCellFactory(null));
 
 
-        alarmedDaysLeftColumn.setCellFactory(_ -> new TableCell<>() {
+        alarmedDaysLeftColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(Long item, boolean empty) {
                 super.updateItem(item, empty);
@@ -719,7 +719,7 @@ public class HomeController extends InteractiveController {
         });
         eventHandlerRemovers.add( ()->alarmedDaysLeftColumn.setCellFactory(null));
 
-        alarmedUpdateColumn.setCellFactory(_ -> new TableCell<>() {
+        alarmedUpdateColumn.setCellFactory(column -> new TableCell<>() {
             private final MFXButton updateButton = new MFXButton("Güncelle");
 
             {
@@ -727,7 +727,7 @@ public class HomeController extends InteractiveController {
                 updateButton.getStyleClass().add("update-alarmed-button");
                 updateButton.setDepthLevel(DepthLevel.LEVEL3);
 
-                updateButton.setOnAction(_ -> {
+                updateButton.setOnAction(e -> {
 
                     AlarmedAppointmentDTO alarmedDTO = getTableView().getItems().get(getIndex());
                     try {
@@ -755,7 +755,7 @@ public class HomeController extends InteractiveController {
 
         eventHandlerRemovers.add(()->alarmedUpdateColumn.setCellFactory(null));
 
-        alarmedTable.setOnMouseClicked(_ -> {
+        alarmedTable.setOnMouseClicked(e -> {
 
             AlarmedAppointmentDTO alarmedDTO = alarmedTable.getSelectionModel().getSelectedItem();
             if(alarmedDTO != null) {

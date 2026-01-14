@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.HBox?>
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0"
-            prefWidth="458.0" stylesheets="@../../styles/Alerts.css" xmlns="http://javafx.com/javafx/23.0.1"
+            prefWidth="458.0" stylesheets="@../../styles/Alerts.css" xmlns="http://javafx.com/javafx/21.0.9"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.avalansheee.patient_reminder_logger.controller.alert.ConfirmationAlertController">
 

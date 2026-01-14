@@ -131,7 +131,7 @@ public class InsertionController extends InteractiveController{
 
         patientPagination.setMaxPageIndicatorCount(patientListEntriesPerPage);
         ChangeListener<Number> patientPaginationListener =
-                ( (_, _, newValue) ->updatePatientList(newValue.intValue() + 1, searchField.getText()) );
+                ( (observableValue, oldValue, newValue) ->updatePatientList(newValue.intValue() + 1, searchField.getText()) );
         patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
         eventHandlerRemovers.add( ()-> patientPagination.currentPageIndexProperty().removeListener(patientPaginationListener) );
 
@@ -170,19 +170,19 @@ public class InsertionController extends InteractiveController{
 
     private void prepareButtons() {
 
-        addAppointmentButton.setOnAction(_ -> handleAddAppointment());
-        addPatientButton.setOnAction(_ -> handleAddPatient());
-        patientToggle.setOnAction(_ -> setupPatientToggle());
-        configureBrandButton.setOnAction(_ -> handleConfigureBrands());
-        configureDoctorButton.setOnAction(_ -> handleConfigureDoctors());
-        clearAppointmentFieldsButton.setOnAction(_ -> clearAppointmentFields());
-        searchButton.setOnAction(_ -> handleSearch());
-        searchModeToggle.setOnAction(_ -> handleSearchModeToggle());
-        resetPatientChoiceButton.setOnAction(_ -> setAdditionPhaseTwo());
-        goHomeButton.setOnAction(_ -> handleGoHome());
-        goHistoryButton.setOnAction(_ -> handleGoHistory());
-        statusCheckBox.setOnAction(_ -> updateCheckBoxStyle());
-        searchField.setOnAction(_ -> handleSearch());
+        addAppointmentButton.setOnAction(e -> handleAddAppointment());
+        addPatientButton.setOnAction(e -> handleAddPatient());
+        patientToggle.setOnAction(e -> setupPatientToggle());
+        configureBrandButton.setOnAction(e -> handleConfigureBrands());
+        configureDoctorButton.setOnAction(e -> handleConfigureDoctors());
+        clearAppointmentFieldsButton.setOnAction(e -> clearAppointmentFields());
+        searchButton.setOnAction(e -> handleSearch());
+        searchModeToggle.setOnAction(e -> handleSearchModeToggle());
+        resetPatientChoiceButton.setOnAction(e -> setAdditionPhaseTwo());
+        goHomeButton.setOnAction(e -> handleGoHome());
+        goHistoryButton.setOnAction(e -> handleGoHistory());
+        statusCheckBox.setOnAction(e -> updateCheckBoxStyle());
+        searchField.setOnAction(e -> handleSearch());
 
         eventHandlerRemovers.add(()-> addAppointmentButton.setOnAction(null));
         eventHandlerRemovers.add(()-> addPatientButton.setOnAction(null));
@@ -264,7 +264,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
 
         selectButton = new MFXButton("Seç");
         selectButton.getStyleClass().add("action-list-button");
-        selectButton.setOnAction(_ -> {
+        selectButton.setOnAction(e -> {
             if (onSelectCallback != null && getData() != null) {
                 onSelectCallback.accept(getData());
             }
@@ -360,7 +360,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
 
     private void setupSearchBar() {
 
-        ChangeListener<String> searchFieldListener = (_, _, newValue) -> {
+        ChangeListener<String> searchFieldListener = (observableValue, oldValue, newValue) -> {
             searchButton.setDisable(newValue.length() < 3);
             patientPagination.setDisable(true);
             patientListView.setItems(FXCollections.observableArrayList()); // clear the patientsList
@@ -573,6 +573,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
 
         clearPatientFields();
         clearAppointmentFields();
+        patientListView.getSelectionModel().clearSelection();
 
         resetPatientChoiceButton.setDisable(true);
         clearAppointmentFieldsButton.setDisable(true);
@@ -621,6 +622,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
             patientListView.getSelectionModel().clearSelection();
             patientListView.setItems(FXCollections.observableArrayList());
             patientListView.setCellFactory(null);
+
             Thread.sleep(200);
         } catch (InterruptedException e) {
             LOGGER.error(e.getMessage());

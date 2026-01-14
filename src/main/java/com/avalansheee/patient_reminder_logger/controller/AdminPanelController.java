@@ -120,15 +120,15 @@ public class AdminPanelController extends InteractiveController {
     }
 
     private void prepareFields() {
-        logOutButton.setOnAction(_ -> handleLogout());
-        goHomeButton.setOnAction(_ -> handleGoHome());
-        deleteButton.setOnAction(_ -> handleDelete());
-        saveButton.setOnAction(_ -> handleSave());
-        passwordField.setOnAction(_ -> handleSave());
+        logOutButton.setOnAction(e -> handleLogout());
+        goHomeButton.setOnAction(e -> handleGoHome());
+        deleteButton.setOnAction(e -> handleDelete());
+        saveButton.setOnAction(e -> handleSave());
+        passwordField.setOnAction(e -> handleSave());
 
-        openBugReportGuideButton.setOnAction(_ -> openWithSlideAnimation(bugReportGuidePane,200,0));
-        closeBugReportGuideButton.setOnAction(_ -> closeWithSlideAnimation(bugReportGuidePane,0,200));
-        zipLogsToDesktopButton.setOnAction(_ -> {
+        openBugReportGuideButton.setOnAction(e -> openWithSlideAnimation(bugReportGuidePane,200,0));
+        closeBugReportGuideButton.setOnAction(e -> closeWithSlideAnimation(bugReportGuidePane,0,200));
+        zipLogsToDesktopButton.setOnAction(e -> {
             try {
                 handleZipLogsToDesktop();
                 Alert successAlert = Alert.Templates.processSucceed("Kayıt Toplama",
@@ -147,9 +147,9 @@ public class AdminPanelController extends InteractiveController {
 
 
 
-        openBackupGuideButton.setOnAction(_ -> openWithSlideAnimation(backupGuidePane,-40,30));
-        closeBackupGuideButton.setOnAction(_ -> closeWithSlideAnimation(backupGuidePane,30,-40));
-        backupButton.setOnAction( _ -> handleBackupDatabase());
+        openBackupGuideButton.setOnAction(e -> openWithSlideAnimation(backupGuidePane,-40,30));
+        closeBackupGuideButton.setOnAction(e -> closeWithSlideAnimation(backupGuidePane,30,-40));
+        backupButton.setOnAction( e -> handleBackupDatabase());
 
 
         String contactEmail = "";
@@ -254,7 +254,7 @@ public class AdminPanelController extends InteractiveController {
         createdAtColumn.setCellValueFactory(new PropertyValueFactory<>("createdAt"));
         lastLoginColumn.setCellValueFactory(new PropertyValueFactory<>("lastLogin"));
 
-        createdAtColumn.setCellFactory(_ -> new TableCell<>() {
+        createdAtColumn.setCellFactory(e -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -263,7 +263,7 @@ public class AdminPanelController extends InteractiveController {
         });
         eventHandlerRemovers.add(()->createdAtColumn.setCellFactory(null));
 
-        lastLoginColumn.setCellFactory(_ -> new TableCell<>() {
+        lastLoginColumn.setCellFactory(e -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDateTime item, boolean empty) {
                 super.updateItem(item, empty);
@@ -367,7 +367,7 @@ public class AdminPanelController extends InteractiveController {
         fade.setToValue(0);
 
         ParallelTransition anim = new ParallelTransition(slide, fade);
-        anim.setOnFinished(_ -> guidePane.setVisible(false));
+        anim.setOnFinished(e -> guidePane.setVisible(false));
         anim.play();
 
     }

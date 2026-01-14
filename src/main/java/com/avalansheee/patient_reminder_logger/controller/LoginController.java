@@ -65,9 +65,9 @@ public class LoginController extends InteractiveController {
 
 
     private void prepareFields() {
-        passwordField.setOnAction(_ -> handleLogin());
-        loginButton.setOnAction(_ -> handleLogin());
-        goAdminPanelButton.setOnAction(_ -> handleGoAdminPanel());
+        passwordField.setOnAction(e -> handleLogin());
+        loginButton.setOnAction(e -> handleLogin());
+        goAdminPanelButton.setOnAction(e -> handleGoAdminPanel());
 
         eventHandlerRemovers.add(()-> passwordField.setOnAction(null));
         eventHandlerRemovers.add(()-> loginButton.setOnAction(null));

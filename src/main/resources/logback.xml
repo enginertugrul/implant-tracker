@@ -2,13 +2,10 @@
 <configuration>
 
 
-    <!-- app version -->
     <property name="APP_VERSION" value="v1.0.0"/>
 
-    <!-- default log dir -->
-    <property name="LOG_DIR" value="${LOG_DIR:-${user.home}/prl_app/logs}"/>
+    <property name="LOG_DIR" value="${LOG_DIR:-${user.home}/implant-takibi/logs}"/>
 
-    <!-- encoder pattern -->
     <property name="PATTERN" value="%d{dd-MM-yyyy HH:mm:ss.SSS} [%thread] %-5level - ${APP_VERSION} - %logger{36} - %msg%n%n%ex{full}%n%n%n"/>
 
 
@@ -36,7 +33,6 @@
 
 
 
-    <!-- root -->
     <root level="INFO">
         <appender-ref ref="FILE"/>
     </root>

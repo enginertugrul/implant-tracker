@@ -138,15 +138,15 @@ public class AlterationController extends InteractiveController {
     }
 
     private void prepareButtons() {
-        configureDoctorButton.setOnAction(_ -> handleConfigureDoctors());
-        configureBrandButton.setOnAction(_ -> handleConfigureBrands());
-        statusCheckBox.setOnAction(_ -> updateCheckBoxStyle());
-        alterAppointmentButton.setOnAction(_ -> handleAlterAppointment());
-        alterPatientButton.setOnAction(_ -> handleAlterPatient());
-        goHistoryButton.setOnAction(_ -> handleGoHistory());
-        goHomeButton.setOnAction(_ -> handleGoHome());
-        alterationModeSwitch.setOnMouseClicked(_ -> switchModes());
-        signSwitch.setOnMouseClicked(_ -> updateSignSwitchText());
+        configureDoctorButton.setOnAction(e -> handleConfigureDoctors());
+        configureBrandButton.setOnAction(e -> handleConfigureBrands());
+        statusCheckBox.setOnAction(e -> updateCheckBoxStyle());
+        alterAppointmentButton.setOnAction(e -> handleAlterAppointment());
+        alterPatientButton.setOnAction(e -> handleAlterPatient());
+        goHistoryButton.setOnAction(e -> handleGoHistory());
+        goHomeButton.setOnAction(e -> handleGoHome());
+        alterationModeSwitch.setOnMouseClicked(e -> switchModes());
+        signSwitch.setOnMouseClicked(e -> updateSignSwitchText());
 
 
         eventHandlerRemovers.add(()->configureBrandButton.setOnAction(null));

@@ -39,7 +39,7 @@ public class JavaFXUtil {
 
         for (TextInputControl key : inputControlValidationMap.keySet()) {
 
-            ChangeListener<String> listener = (_, _, newValue) -> {
+            ChangeListener<String> listener = (observableValue,oldValue , newValue) -> {
 
                 key.getStyleClass().removeLast();
 

@@ -304,7 +304,7 @@ class AppointmentServiceImplTest {
 
             assertThatExceptionOfType(ServiceException.class)
                     .isThrownBy( ()-> underTest.getDailyAppointments(5))
-                    .withMessageContaining("Günlük randevular kontrol edilirken");
+                    .withMessageContaining("Günlük kontrol edilen randevular yüklenirken");
 
 
         }

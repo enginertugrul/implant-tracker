@@ -19,7 +19,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 
-<BorderPane prefHeight="680" prefWidth="700.0" stylesheets="@../styles/AdminPanel.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.AdminPanelController">
+<BorderPane prefHeight="680" prefWidth="700.0" stylesheets="@../styles/AdminPanel.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.AdminPanelController">
 
     <top>
         <HBox id="headerPane" fx:id="headerPane" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="700.0" spacing="415.0">

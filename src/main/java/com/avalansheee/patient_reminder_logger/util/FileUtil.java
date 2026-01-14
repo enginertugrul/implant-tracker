@@ -25,7 +25,7 @@ public class FileUtil {
 
 
     public static String getExternalFilePath(String relativePath) {
-        return Paths.get(System.getProperty("user.home"), "prl_app", relativePath).toString();
+        return Paths.get(System.getProperty("user.home"), "implant-takibi", relativePath).toString();
     }
 
 
@@ -82,7 +82,7 @@ public class FileUtil {
         optionListView.setPrefHeight(150);
 
         Button addOptionButton = new Button("Ekle");
-        addOptionButton.setOnAction(_ -> {
+        addOptionButton.setOnAction(e -> {
             String newOption = newOptionField.getText().trim();
             if (!newOption.isEmpty() && !options.contains(newOption)) {
                 options.add(newOption);
@@ -97,7 +97,7 @@ public class FileUtil {
         });
 
         Button removeOptionButton = new Button("Seçili Olanı Kaldır");
-        removeOptionButton.setOnAction(_ -> {
+        removeOptionButton.setOnAction(e -> {
             String selectedOption = optionListView.getSelectionModel().getSelectedItem();
             if (selectedOption != null) {
                 options.remove(selectedOption);

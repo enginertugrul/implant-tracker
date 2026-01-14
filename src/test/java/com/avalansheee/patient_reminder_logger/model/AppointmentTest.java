@@ -96,7 +96,7 @@ class AppointmentTest {
 
         assertThatExceptionOfType(IllegalArgumentException.class)
                 .isThrownBy( ()-> new Appointment(validDescription, validRecordDate,validDoctorName,validImplantBrand,false,validRecordDate.minusDays(1),validPatient))
-                .withMessageContaining("Planladığınız tarih, randevu eklenme tarihinden sonra olmalıdır!");
+                .withMessageContaining("Alarmlı randevular için; planladığınız tarih, randevu eklenme tarihinden sonra olmalıdır!");
 
 
         assertThatExceptionOfType(IllegalArgumentException.class)

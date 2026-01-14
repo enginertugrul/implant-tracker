@@ -97,7 +97,7 @@ public class HistoryController extends InteractiveController {
         setupSearchBar();
         setupHistoryTable();
 
-        ChangeListener<Number> patientPaginationListener = (_, _, newValue) ->
+        ChangeListener<Number> patientPaginationListener = (observableValue, oldValue, newValue) ->
                 updatePatientTable(newValue.intValue() + 1, searchField.getText());
         patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
         eventHandlerRemovers.add( () -> patientPagination.currentPageIndexProperty().removeListener(patientPaginationListener) );
@@ -106,7 +106,7 @@ public class HistoryController extends InteractiveController {
         resetPatientSelection.setDisable(true);
 
 
-        ChangeListener<Number> historyPaginationListener =  (_, _, newValue) -> {
+        ChangeListener<Number> historyPaginationListener =  (observableValue, oldValue, newValue) -> {
             int pageIndex = newValue.intValue() + 1;
             updateHistoryTable(pageIndex);
         };
@@ -179,7 +179,7 @@ public class HistoryController extends InteractiveController {
 
 
     private void setupSearchBar() {
-        ChangeListener<String> searchListener = (_, _, newValue) -> {
+        ChangeListener<String> searchListener = (observableValue, oldValue, newValue) -> {
             searchButton.setDisable(newValue.length() < 3);
             patientPagination.setDisable(true);
             patientTable.setItems(FXCollections.observableArrayList()); // clearing the patient table
@@ -270,7 +270,7 @@ public class HistoryController extends InteractiveController {
         fullNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
         descriptionColumn.setCellValueFactory(new PropertyValueFactory<>("description"));
         recordDateColumn.setCellValueFactory(new PropertyValueFactory<>("recordDate"));
-        recordDateColumn.setCellFactory(_ -> new TableCell<>() {
+        recordDateColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -283,7 +283,7 @@ public class HistoryController extends InteractiveController {
         doctorNameColumn.setCellValueFactory(new PropertyValueFactory<>("doctorName"));
         implantBrandColumn.setCellValueFactory(new PropertyValueFactory<>("implantBrand"));
         scheduledDateColumn.setCellValueFactory(new PropertyValueFactory<>("scheduledDate"));
-        scheduledDateColumn.setCellFactory(_ -> new TableCell<>() {
+        scheduledDateColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate item, boolean empty) {
                 super.updateItem(item, empty);
@@ -292,7 +292,7 @@ public class HistoryController extends InteractiveController {
         });
         eventHandlerRemovers.add(()-> scheduledDateColumn.setCellFactory(null));
 
-        citizenNumberColumn.setCellFactory(_ -> new TableCell<>() {
+        citizenNumberColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(Long item, boolean empty) {
                 super.updateItem(item, empty);
@@ -309,7 +309,7 @@ public class HistoryController extends InteractiveController {
         });
         eventHandlerRemovers.add(()-> citizenNumberColumn.setCellFactory(null));
 
-        fullNameColumn.setCellFactory(_ -> new TableCell<>() {
+        fullNameColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -326,7 +326,7 @@ public class HistoryController extends InteractiveController {
         });
         eventHandlerRemovers.add(()-> fullNameColumn.setCellFactory(null));
 
-        phoneNumberColumn.setCellFactory(_ -> new TableCell<>() {
+        phoneNumberColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(Long item, boolean empty) {
                 super.updateItem(item, empty);
@@ -351,7 +351,7 @@ public class HistoryController extends InteractiveController {
         patientNameColumn.setCellValueFactory(new PropertyValueFactory<>("fullName"));
         patientCitizenNumberColumn.setCellValueFactory(new PropertyValueFactory<>("citizenNumber"));
 
-        patientTable.setOnMouseClicked(_ -> {
+        patientTable.setOnMouseClicked(e -> {
             PatientViewDTO patientViewDTO = patientTable.getSelectionModel().getSelectedItem();
             if (patientViewDTO != null) {
                 try {
