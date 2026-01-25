@@ -20,7 +20,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="700.0" prefWidth="900.0" stylesheets="@../styles/Insertion.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.InsertionController">
+<BorderPane fx:id="mainPane" prefHeight="700.0" prefWidth="900.0" stylesheets="@../styles/Insertion.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.InsertionController">
     <top>
         <VBox>
             <HBox id="headerPane" fx:id="headerPane" spacing="690.0">
@@ -54,11 +54,11 @@
             <AnchorPane fx:id="patientPaneContainer" layoutX="14.0" layoutY="388.0">
                 <AnchorPane fx:id="patientPane" layoutX="0" layoutY="0">
                     <Label layoutX="68.0" layoutY="18.0" text="Hasta Adı Soyadı :" />
-                    <TextField fx:id="patientNameField" layoutX="177.0" layoutY="15.0" prefHeight="30.0" prefWidth="155.0" styleClass="initial-text-input" />
+                    <TextField fx:id="patientNameField" layoutX="177.0" layoutY="15.0" prefHeight="30.0" prefWidth="155.0"  />
                     <Label layoutX="56.0" layoutY="74.0" text="Hasta TC Kimlik No :" />
-                    <TextField fx:id="citizenNumberField" layoutX="177.0" layoutY="70.0" prefHeight="30.0" prefWidth="156.0" styleClass="initial-text-input" />
+                    <TextField fx:id="citizenNumberField" layoutX="177.0" layoutY="70.0" prefHeight="30.0" prefWidth="156.0"  />
                     <Label layoutX="30.0" layoutY="129.0" text="Hasta Telefon Numarası :" />
-                    <TextField fx:id="phoneNumberField" layoutX="177.0" layoutY="125.0" prefHeight="30.0" prefWidth="155.0" styleClass="initial-text-input" />
+                    <TextField fx:id="phoneNumberField" layoutX="177.0" layoutY="125.0" prefHeight="30.0" prefWidth="155.0"  />
                     <MFXButton fx:id="addPatientButton" buttonType="RAISED" layoutX="276.0" layoutY="185.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="95.0" text="Yeni Hasta Ekle" />
                 </AnchorPane>
             </AnchorPane>
@@ -67,23 +67,23 @@
                 <AnchorPane fx:id="appointmentPane" layoutX="17.0">
                     <Label layoutX="7.0" layoutY="21.0" text="Randevu Eklenme Tarihi :" />
                     <Label layoutX="38.0" layoutY="66.0" text="Randevu Açıklama :" />
-                    <TextArea id="descriptionField" fx:id="descriptionField" layoutX="150.0" layoutY="62.0" prefHeight="66.0" prefWidth="230.0" styleClass="initial-text-input" wrapText="true" />
+                    <TextArea id="descriptionField" fx:id="descriptionField" layoutX="150.0" layoutY="62.0" prefHeight="66.0" prefWidth="230.0"  wrapText="true" />
                     <Label layoutX="91.0" layoutY="163.0" text="Doktoru :" />
-                    <MFXComboBox fx:id="doctorChoiceBox" alignment="CENTER" editable="false" floatMode="DISABLED" layoutX="150.0" layoutY="155.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="34.0" prefWidth="160.0" styleClass="initial-text-input">
+                    <MFXComboBox fx:id="doctorChoiceBox" alignment="CENTER" editable="false" floatMode="DISABLED" layoutX="150.0" layoutY="155.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="34.0" prefWidth="160.0" >
                         <font>
                             <Font name="Corbel" size="12.0" />
                         </font>
                     </MFXComboBox>
                     <MFXButton fx:id="configureDoctorButton" buttonType="RAISED" layoutX="333.0" layoutY="157.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="25.0" prefWidth="75.0" text="Ekle - Çıkar" />
                     <Label layoutX="51.0" layoutY="218.0" text="İmplant Markası :" />
-                    <MFXComboBox fx:id="implantBrandChoiceBox" alignment="CENTER" editable="false" floatMode="DISABLED" layoutX="150.0" layoutY="210.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="34.0" prefWidth="160.0" styleClass="initial-text-input">
+                    <MFXComboBox fx:id="implantBrandChoiceBox" alignment="CENTER" editable="false" floatMode="DISABLED" layoutX="150.0" layoutY="210.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="34.0" prefWidth="160.0" >
                         <font>
                             <Font name="Corbel" size="12.0" />
                         </font>
                     </MFXComboBox>
                     <MFXButton fx:id="configureBrandButton" buttonType="RAISED" layoutX="333.0" layoutY="212.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="25.0" prefWidth="75.0" text="Ekle - Çıkar" />
                     <Label layoutX="35.0" layoutY="270.0" text="Alarm Süresi(Gün) :" />
-                    <TextField fx:id="daysToAlarmField" layoutX="150.0" layoutY="266.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="55.0" styleClass="initial-text-input">
+                    <TextField fx:id="daysToAlarmField" layoutX="150.0" layoutY="266.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="55.0" >
                         <font>
                             <Font name="Corbel Bold" size="14.0" />
                         </font>
@@ -106,7 +106,7 @@
                         </ImageView>
                         <MFXButton fx:id="addAppointmentButton" buttonType="RAISED" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="25.0" prefWidth="110.0" text="Yeni Randevu Ekle" />
                     </HBox>
-                    <MFXDatePicker fx:id="recordDatePicker" allowEdit="false" layoutX="150.0" layoutY="15.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="28.0" prefWidth="150.0" styleClass="initial-text-input" />
+                    <MFXDatePicker fx:id="recordDatePicker" allowEdit="false" layoutX="150.0" layoutY="15.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="28.0" prefWidth="150.0"  />
                 </AnchorPane>
             </AnchorPane>
             <ImageView fitHeight="75.0" fitWidth="227.0" layoutX="312.0" layoutY="16.0" pickOnBounds="true" preserveRatio="true">

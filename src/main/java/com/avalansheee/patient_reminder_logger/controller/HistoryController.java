@@ -19,6 +19,7 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import java.time.LocalDate;
@@ -27,12 +28,15 @@ import java.util.List;
 
 public class HistoryController extends InteractiveController {
 
+
+    @FXML private BorderPane mainPane;
+    @FXML private HBox headerPane;
     @FXML private MFXButton minimizeButton;
     @FXML private MFXButton maximizeButton;
     @FXML private MFXButton closeButton;
     @FXML private MFXButton toTaskBarButton;
     @FXML private MFXButton toTrayButton;
-    @FXML private HBox headerPane;
+
 
 
 
@@ -83,13 +87,13 @@ public class HistoryController extends InteractiveController {
     @FXML
     public void initialize() {
 
-        super.headerPane = headerPane;
-        super.closeButton = closeButton;
-        super.minimizeButton = minimizeButton;
-        super.maximizeButton = maximizeButton;
-        super.toTrayButton = toTrayButton;
-        super.toTaskBarButton = toTaskBarButton;
-        setupWindowControls();
+        curveEdgesOnRegion(mainPane, 25, 20);
+        enableWindowDraggingOnPane(headerPane);
+        enableHideToTrayOnButton(toTrayButton);
+        enableToTaskBarOnButton(toTaskBarButton);
+        enableResizeWindowOnButtons(minimizeButton, maximizeButton);
+        enableCloseOnButton(closeButton);
+
         setupPatientTable();
         historyPagination.setMaxPageIndicatorCount(historyTableEntriesPerPage);
         patientPagination.setMaxPageIndicatorCount(patientTableEntriesPerPage);

@@ -71,6 +71,7 @@
     -fx-text-fill: orangered;
     -fx-font-size: 13px;
     -fx-border-color: linear-gradient(to right, mediumblue, orangered);
+    -mfx-border-gap : 5.0;
 }
 
 
@@ -78,7 +79,8 @@
     -fx-text-fill: linear-gradient(to right, mediumblue, orangered) ;
     -fx-font-size: 12px !important;
     -fx-font-weight: bold;
-    -fx-background-color: linear-gradient(to bottom, #F5F5F5, white);
+    -fx-background-color: transparent;
+    -fx-translate-y: -6;
 }
 
 

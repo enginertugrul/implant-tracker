@@ -10,8 +10,11 @@ import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import lombok.Getter;
+import lombok.Setter;
 
 public class AuthenticationAlertController extends AlertController {
 
@@ -19,6 +22,7 @@ public class AuthenticationAlertController extends AlertController {
     private IAdminService adminService;
 
 
+    @FXML private BorderPane mainPane;
     @FXML private HBox headerPane;
     @FXML private MFXButton closeButton;
 
@@ -31,37 +35,27 @@ public class AuthenticationAlertController extends AlertController {
     @FXML private MFXTextField usernameField;
     @FXML private MFXPasswordField passwordField;
 
+    @FXML private MFXButton cancelButton;
+
     protected Alert alert;
 
-    private Boolean authSuccess = false;
+    @Getter
+    @Setter
+    private Boolean authSuccess = null;
 
 
     @FXML
     public void initialize() {
 
-        super.headerPane = headerPane;
-        super.closeButton = closeButton;
-        setupWindowControls();
+        curveEdgesOnRegion(mainPane , 25 ,25);
+        enableWindowDraggingOnPane(headerPane);
+        enableCloseOnButton(closeButton);
+        enableCloseOnButton(cancelButton);
 
         authBodyLabel.setWrapText(true);
 
     }
 
-
-    public Boolean getAuthSuccess() {
-        return authSuccess;
-    }
-
-    public void setAuthSuccess(Boolean authSuccess) {
-        this.authSuccess = authSuccess;
-    }
-
-    @FXML
-    private void cancelClicked() {
-        setAuthSuccess(null);
-        Stage stage = (Stage) closeButton.getScene().getWindow();
-        stage.close();
-    }
 
     @FXML
     private void authClicked() {

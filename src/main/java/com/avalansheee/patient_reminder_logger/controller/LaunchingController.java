@@ -6,12 +6,14 @@ import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.BorderPane;
 import javafx.util.Duration;
 
 
 
 public class LaunchingController extends InteractiveController{
 
+    @FXML private BorderPane mainPane;
     @FXML private AnchorPane demoPane;
     @FXML private Label launchLabel;
 
@@ -22,6 +24,8 @@ public class LaunchingController extends InteractiveController{
 
     @FXML
     private void initialize(){
+
+        curveEdgesOnRegion(mainPane, 25 ,25);
 
         String full = launchLabel.getText() == null ? baseText : launchLabel.getText().trim();
         baseText = full.replaceAll("\\.+\\s*$", "").trim();

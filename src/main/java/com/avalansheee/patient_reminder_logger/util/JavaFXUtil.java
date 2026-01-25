@@ -1,69 +1,21 @@
 package com.avalansheee.patient_reminder_logger.util;
 
 import com.avalansheee.patient_reminder_logger.DatabaseConfig;
-import javafx.beans.value.ChangeListener;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
-import javafx.scene.control.TextInputControl;
-import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
-import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 public class JavaFXUtil {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JavaFXUtil.class);
 
-    @Getter
-    public static class ValidationData {
-        private final Predicate<String> fieldPredicate;
-        private final Optional<String> originalData;
-
-        public ValidationData(Predicate<String> fieldPredicate, Optional<String> originalData) {
-            this.fieldPredicate = fieldPredicate;
-            this.originalData = originalData;
-        }
-
-    }
-
-
-    public static List<Runnable> highlightInputForPredicates(HashMap<TextInputControl, ValidationData> inputControlValidationMap) {
-
-        List<Runnable> listenersList = new ArrayList<>();
-
-        for (TextInputControl key : inputControlValidationMap.keySet()) {
-
-            ChangeListener<String> listener = (observableValue,oldValue , newValue) -> {
-
-                key.getStyleClass().removeLast();
-
-                if (inputControlValidationMap.get(key).getFieldPredicate().test(newValue)) {
-                    key.getStyleClass().add("invalid-text-input");
-                } else {
-
-                    if (inputControlValidationMap.get(key).getOriginalData().isPresent() && !(inputControlValidationMap.get(key).getOriginalData().get().equals(newValue))) {
-                        key.getStyleClass().add("changed-text-input");
-                        return;
-                    }
-
-                    key.getStyleClass().add("valid-text-input");
-                }
-            };
-
-            key.getStyleClass().removeLast();
-            key.getStyleClass().add("initial-text-input");
-
-            key.textProperty().addListener(listener);
-            listenersList.add(()-> key.textProperty().removeListener(listener));
-        }
-        return listenersList;
-    }
 
 
     public static void setNumericTextFormatter(TextField textField, int maxLength,boolean restrictZeroForInitial) {

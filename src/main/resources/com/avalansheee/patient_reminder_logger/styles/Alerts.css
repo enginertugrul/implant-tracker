@@ -1,7 +1,5 @@
 .root {
     -fx-font-family: "Corbel";
-    -fx-background-radius: 18;
-    -fx-border-radius: 15;
 }
 
 
@@ -27,7 +25,6 @@
 
 #headerAnch {
     -fx-background-color: linear-gradient(to bottom, black, slategrey);
-    -fx-background-radius: 15 15 0 0;
 }
 #headerAnch:pressed {
     -fx-opacity: 0.7;
@@ -60,27 +57,22 @@
 
 #apprCenterAnch {
     -fx-background-color: linear-gradient(to bottom, silver, mediumseagreen);
-    -fx-background-radius: 0 0 15 15;
 }
 
 #errCenterAnch {
     -fx-background-color: linear-gradient(to bottom, silver, #F13A2C);
-    -fx-background-radius: 0 0 15 15;
 }
 
 #warnCenterAnch {
     -fx-background-color: linear-gradient(to bottom, silver, #FFCC00);
-    -fx-background-radius: 0 0 15 15;
 }
 
 #confCenterAnch {
     -fx-background-color: linear-gradient(to bottom, silver, royalblue);
-    -fx-background-radius: 0 0 15 15;
 }
 
 #authCenterAnch {
     -fx-background-color: linear-gradient(to bottom, silver, #5D3FD3);
-    -fx-background-radius: 0 0 15 15;
 }
 
 

@@ -16,7 +16,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane id="mainPane" stylesheets="@../styles/Home.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.HomeController">
+<BorderPane fx:id="mainPane" id="mainPane" stylesheets="@../styles/Home.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.HomeController">
     <top>
         <VBox prefHeight="9.0" prefWidth="1096.0" BorderPane.alignment="CENTER">
             <HBox id="headerPane" fx:id="headerPane" alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 5 10 5 10;">

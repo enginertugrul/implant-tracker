@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0"
+<BorderPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0"
             prefWidth="458.0" stylesheets="@../../styles/Alerts.css" xmlns="http://javafx.com/javafx/21.0.9"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.avalansheee.patient_reminder_logger.controller.alert.ConfirmationAlertController">
@@ -48,7 +48,7 @@
                    prefHeight="70.0" prefWidth="322.0" text="Gövde Metni"/>
             <Separator layoutX="118.0" layoutY="53.0" prefHeight="11.0" prefWidth="297.0"/>
             <MFXButton fx:id="sureButton" layoutX="236.0" layoutY="154.0" onAction="#sureClicked" text="Eminim"/>
-            <MFXButton layoutX="314.0" layoutY="154.0" onAction="#cancelClicked" text="Vazgeç"/>
+            <MFXButton fx:id="cancelButton" layoutX="314.0" layoutY="154.0" text="Vazgeç"/>
         </AnchorPane>
     </center>
 

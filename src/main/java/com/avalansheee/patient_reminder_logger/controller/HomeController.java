@@ -26,6 +26,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -46,6 +47,7 @@ public class HomeController extends InteractiveController {
     @FXML private MFXButton toTrayButton;
     @FXML private HBox headerPane;
 
+    @FXML private BorderPane mainPane;
 
     @FXML private TableView<List<String>> calendarTable;
     @FXML private TableColumn<List<String>,String> mondayColumn;
@@ -117,13 +119,13 @@ public class HomeController extends InteractiveController {
     @FXML
     public void initialize() {
 
-        super.headerPane = headerPane;
-        super.closeButton = closeButton;
-        super.minimizeButton = minimizeButton;
-        super.maximizeButton = maximizeButton;
-        super.toTaskBarButton = toTaskBarButton;
-        super.toTrayButton = toTrayButton;
-        setupWindowControls();
+
+        curveEdgesOnRegion(mainPane, 25 ,20);
+        enableWindowDraggingOnPane(headerPane);
+        enableHideToTrayOnButton(toTrayButton);
+        enableToTaskBarOnButton(toTaskBarButton);
+        enableResizeWindowOnButtons(minimizeButton, maximizeButton);
+        enableCloseOnButton(closeButton);
 
         selectedDate = LocalDate.now();
         displayedMonth = YearMonth.from(selectedDate);

@@ -5,12 +5,13 @@ import com.avalansheee.patient_reminder_logger.Alert;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 
 
 public class ErrorAlertController extends AlertController{
 
-
+    @FXML private BorderPane mainPane;
     @FXML private HBox headerPane;
     @FXML private MFXButton closeButton;
 
@@ -28,12 +29,11 @@ public class ErrorAlertController extends AlertController{
     @FXML
     public void initialize() {
 
-        super.headerPane = headerPane;
-        super.closeButton = closeButton;
-        super.okButton = okButton;
+        curveEdgesOnRegion(mainPane, 25 ,25 );
+        enableWindowDraggingOnPane(headerPane);
+        enableCloseOnButton(okButton);
+        enableCloseOnButton(closeButton);
 
-        setupWindowControls();
-        setOkButtonClick();
         errorBodyLabel.setWrapText(true);
 
     }
@@ -52,12 +52,6 @@ public class ErrorAlertController extends AlertController{
     protected Label getBodyLabel() {
         return errorBodyLabel;
     }
-
-
-
-
-
-
 
 
 }

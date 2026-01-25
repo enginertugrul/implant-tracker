@@ -29,7 +29,7 @@ public class FileUtil {
     }
 
 
-    public static void loadOptions(DataFile dataFile, Class<?> contextClass) {
+    public static void loadOptions(DataFile dataFile, Class<?> contextClass, Consumer<Alert> popUpAlert) {
         try {
             Path filePath = Paths.get(getExternalFilePath(dataFile.getRelativePath()));
             List<String> lines;
@@ -51,7 +51,9 @@ public class FileUtil {
             dataFile.getObs().setAll(lines);
         } catch (IOException ioe) {
             LOGGER.error("Failed to load {} related data" , dataFile.getTitle() , ioe);
-            throw new RuntimeException(ioe);
+            Alert alert = Alert.Templates.processFailed("Dosya Okuma","Gerekli veri dosyaları okunurken hata meydana geldi. " +
+                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
+            popUpAlert.accept(alert);
         }
     }
 
@@ -87,7 +89,13 @@ public class FileUtil {
             if (!newOption.isEmpty() && !options.contains(newOption)) {
                 options.add(newOption);
 
-                saveOptions(dataFile);
+                try {
+                    saveOptions(dataFile);
+                } catch (Exception ex) {
+                    Alert alert = Alert.Templates.processFailed("Dosya Okuma", "Gerekli veri dosyaları okunurken hata meydana geldi. " +
+                            "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
+                    popUpAlert.accept(alert);
+                }
 
                 newOptionField.clear();
             } else {

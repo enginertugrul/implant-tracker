@@ -3,7 +3,7 @@
     -fx-font-weight: bold;
 }
 
-#historyPane {
+#mainPane {
     -fx-background-image: url('../images/history-background.jpg');
     -fx-background-size: cover;
     -fx-background-repeat: no-repeat;

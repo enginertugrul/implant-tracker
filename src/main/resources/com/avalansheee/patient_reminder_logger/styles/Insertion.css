@@ -137,17 +137,17 @@
 
 /*   common text input fields (for initial setup)   */
 
-.initial-text-input {
+.initial-input {
     -fx-focus-color: transparent;
     -fx-effect: dropshadow(three-pass-box, red, 14, 0, 0, 0);
 }
 
-.valid-text-input {
+.valid-input {
     -fx-focus-color: transparent;
     -fx-effect: dropshadow(three-pass-box, springgreen, 14, 0, 0, 0);
 }
 
-.invalid-text-input{
+.invalid-input{
     -fx-focus-color: transparent;
     -fx-border-color: transparent;
     -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);

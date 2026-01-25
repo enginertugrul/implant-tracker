@@ -18,7 +18,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane id="historyPane" stylesheets="@../styles/History.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.HistoryController">
+<BorderPane fx:id="mainPane" id="mainPane" stylesheets="@../styles/History.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.HistoryController">
     <top>
         <VBox prefHeight="33.0" prefWidth="1203.0" BorderPane.alignment="CENTER">
             <HBox id="headerPane" fx:id="headerPane" alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 5 10 5 10;">

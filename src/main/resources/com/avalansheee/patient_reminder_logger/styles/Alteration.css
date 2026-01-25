@@ -196,52 +196,26 @@
 }
 
 
-#modeSwitch{
-    -fx-font-size: 15px;
-    -fx-font-weight: bold;
-    -mfx-main: 	#FF7518;
-    -mfx-secondary: #FF0000;
-}
-
-#modeSwitch .line,
-#modeSwitch .circle{
-    -fx-effect: dropshadow(three-pass-box, #FF0000 , 10,0,0,0);
-}
-
-#modeSwitch:selected .line,
-#modeSwitch:selected .circle{
-    -fx-effect: dropshadow(three-pass-box, #FF5F15 , 10,0,0,0);
-}
-
-#modeSwitch:selected .label {
-    -fx-translate-x: 10;
-}
 
 
 
 /*   common text input fields   */
 
-.initial-text-input {
+
+.default-text-control {
     -fx-focus-color: transparent;
     -fx-border-color: transparent;
+}
+
+.valid-input{
     -fx-effect: dropshadow(three-pass-box, springgreen, 10, 0, 0, 0);
 }
 
-.valid-text-input{
-    -fx-focus-color: transparent;
-    -fx-border-color: transparent;
-    -fx-effect: dropshadow(three-pass-box, springgreen, 10, 0, 0, 0);
-}
-
-.invalid-text-input{
-    -fx-focus-color: transparent;
-    -fx-border-color: transparent;
+.invalid-input{
     -fx-effect: dropshadow(three-pass-box, red, 10, 0, 0, 0);
 }
 
-.changed-text-input{
-    -fx-focus-color: transparent;
-    -fx-border-color: transparent;
+.changed-valid-input{
     -fx-effect: dropshadow(three-pass-box, purple, 10, 0, 0, 0);
 }
 

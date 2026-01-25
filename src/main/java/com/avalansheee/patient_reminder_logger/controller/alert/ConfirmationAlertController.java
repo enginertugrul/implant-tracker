@@ -6,15 +6,18 @@ import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
 public class ConfirmationAlertController extends AlertController {
 
 
+    @FXML private BorderPane mainPane;
     @FXML private HBox headerPane;
     @FXML private MFXButton closeButton;
     @FXML private MFXButton sureButton;
+    @FXML private MFXButton cancelButton;
 
     @FXML private Label conTitleLabel;
     @FXML private Label conHeaderLabel;
@@ -28,44 +31,26 @@ public class ConfirmationAlertController extends AlertController {
 
     @FXML
     public void initialize() {
-
-
-        super.headerPane = headerPane;
-        super.closeButton = closeButton;
-        setupWindowControls();
-
+        curveEdgesOnRegion(mainPane, 25 ,25);
+        enableWindowDraggingOnPane(headerPane);
+        enableCloseOnButton(closeButton);
+        enableCloseOnButton(cancelButton);
 
         conBodyLabel.setWrapText(true);
-
-
     }
 
-
-    public Boolean getSureButtonClicked() {
-        return sureButtonClicked;
-    }
-
-    private void setSureButtonClicked(Boolean okButtonClicked) {
-        this.sureButtonClicked = okButtonClicked;
-    }
 
     @FXML
     private void sureClicked(ActionEvent event) {
-        setSureButtonClicked(true);
+        sureButtonClicked = true;
         Stage stage = (Stage) closeButton.getScene().getWindow();
         stage.close();
     }
 
-    @FXML
-    private void cancelClicked(ActionEvent event) {
-        setSureButtonClicked(false);
-        Stage stage = (Stage) sureButton.getScene().getWindow();
-        stage.close();
-    }
 
     @Override
     public Boolean getResult() {
-        return getSureButtonClicked();
+        return sureButtonClicked;
     }
 
     @Override

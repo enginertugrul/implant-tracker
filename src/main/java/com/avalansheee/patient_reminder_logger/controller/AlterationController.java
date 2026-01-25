@@ -14,31 +14,38 @@ import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentS
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.util.DateUtil;
 import com.avalansheee.patient_reminder_logger.util.FileUtil;
+import com.avalansheee.patient_reminder_logger.util.InputValidator;
 import com.avalansheee.patient_reminder_logger.util.JavaFXUtil;
 import io.github.palexdev.materialfx.controls.*;
 
 
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Predicate;
 
 
 public class AlterationController extends InteractiveController {
 
+
+    @FXML private BorderPane mainPane;
+    @FXML private HBox headerPane;
     @FXML private MFXButton closeButton;
     @FXML private MFXButton toTaskBarButton;
     @FXML private MFXButton toTrayButton;
-    @FXML private HBox headerPane;
 
 
     @FXML private AnchorPane patientPane;
@@ -64,7 +71,8 @@ public class AlterationController extends InteractiveController {
     @FXML private Label currentScheduledDateLabel;
 
 
-    @FXML private MFXToggleButton alterationModeSwitch;
+    @FXML private MFXRadioButton patientSectionRadioBtn;
+    @FXML private MFXRadioButton appointmentSectionRadioBtn;
 
 
     @FXML private MFXButton configureDoctorButton;
@@ -84,83 +92,54 @@ public class AlterationController extends InteractiveController {
     private AppointmentViewDTO appointmentViewDTO;
 
     private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
-    private final List<Runnable> textInputControlListeners = new ArrayList<>();
+    private final List<Runnable> inputControlListenerRemovers = new ArrayList<>();
 
-    public void setAppointmentView(AppointmentViewDTO appointmentViewDTO) {
+
+    protected void setAppointmentView(AppointmentViewDTO appointmentViewDTO) {
         this.appointmentViewDTO = appointmentViewDTO;
-        switchModes();
-        prepareTextInputControls();
-        updateCheckBoxStyle();
     }
 
 
 
     @FXML
     private void initialize() {
-        super.headerPane = headerPane;
-        super.closeButton = closeButton;
-        super.toTaskBarButton = toTaskBarButton;
-        super.toTrayButton = toTrayButton;
-        setupWindowControls();
+
+        curveEdgesOnRegion(mainPane, 25, 25);
+        enableWindowDraggingOnPane(headerPane);
+        enableHideToTrayOnButton(toTrayButton);
+        enableToTaskBarOnButton(toTaskBarButton);
+        enableCloseOnButton(closeButton);
 
 
         JavaFXUtil.setPhoneNumberFormatter(phoneNumberField);
-        JavaFXUtil.setNumericTextFormatter(citizenNumberField,11,true);
-        JavaFXUtil.setNumericTextFormatter(updateScheduledDaysField,3,false);
+        JavaFXUtil.setNumericTextFormatter(citizenNumberField, 11, true);
+        JavaFXUtil.setNumericTextFormatter(updateScheduledDaysField, 3, false);
 
-        try {
-            FileUtil.loadOptions(DataFile.DOCTOR_NAMES, getClass());
-            doctorChoiceBox.setItems(DataFile.DOCTOR_NAMES.getObs());
+        FileUtil.loadOptions(DataFile.DOCTOR_NAMES, getClass(), this::popUpAlert);
+        doctorChoiceBox.setItems(DataFile.DOCTOR_NAMES.getObs());
 
-            FileUtil.loadOptions(DataFile.IMPLANT_BRANDS, getClass());
-            implantBrandChoiceBox.setItems(DataFile.IMPLANT_BRANDS.getObs());
-        } catch (RuntimeException re) {
-            Alert alert = Alert.Templates.processFailed("Dosya Okuma","Gerekli veri dosyaları okunurken hata meydana geldi. " +
-                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
-            popUpAlert(alert);
-        }
+        FileUtil.loadOptions(DataFile.IMPLANT_BRANDS, getClass(), this::popUpAlert);
+        implantBrandChoiceBox.setItems(DataFile.IMPLANT_BRANDS.getObs());
 
-        prepareButtons();
-    }
+        setupButtons();
 
-    private void refreshPage() {
-        try {
-            if (!textInputControlListeners.isEmpty()) {
-                textInputControlListeners.forEach(Runnable::run); // clearing the previous listeners since the predicates might have changed
-                textInputControlListeners.clear();
-            }
-            AppointmentViewDTO newAppointmentViewDTO = appointmentService.getAppointmentDetails(appointmentViewDTO.getId());
-            setAppointmentView(newAppointmentViewDTO);
-        } catch (ServiceException se) {
-            Alert errorAlert = Alert.Templates.processFailed("Randevu Yükleme", se.getMessage());
-            popUpAlert(errorAlert);
-        }
-    }
-
-    private void prepareButtons() {
-        configureDoctorButton.setOnAction(e -> handleConfigureDoctors());
-        configureBrandButton.setOnAction(e -> handleConfigureBrands());
-        statusCheckBox.setOnAction(e -> updateCheckBoxStyle());
-        alterAppointmentButton.setOnAction(e -> handleAlterAppointment());
-        alterPatientButton.setOnAction(e -> handleAlterPatient());
-        goHistoryButton.setOnAction(e -> handleGoHistory());
-        goHomeButton.setOnAction(e -> handleGoHome());
-        alterationModeSwitch.setOnMouseClicked(e -> switchModes());
-        signSwitch.setOnMouseClicked(e -> updateSignSwitchText());
-
-
-        eventHandlerRemovers.add(()->configureBrandButton.setOnAction(null));
-        eventHandlerRemovers.add(()->configureDoctorButton.setOnAction(null));
-        eventHandlerRemovers.add(()-> statusCheckBox.setOnAction(null));
-        eventHandlerRemovers.add(()-> alterAppointmentButton.setOnAction(null));
-        eventHandlerRemovers.add(()-> alterPatientButton.setOnAction(null));
-        eventHandlerRemovers.add(()-> goHistoryButton.setOnAction(null));
-        eventHandlerRemovers.add(()-> goHomeButton.setOnAction(null));
-        eventHandlerRemovers.add(()-> alterationModeSwitch.setOnMouseClicked(null));
-        eventHandlerRemovers.add(()-> signSwitch.setOnMouseClicked(null));
+        Platform.runLater(() -> appointmentSectionRadioBtn.fireEvent(new ActionEvent()));
 
     }
 
+
+    protected void loadPageWithData(AppointmentViewDTO dto) {
+        setAppointmentView(dto);
+        preparePatientFields();
+        prepareAppointmentFields();
+        setupInputControls();
+    }
+
+    private void preparePatientFields() {
+        patientNameField.setText(appointmentViewDTO.getFullName());
+        phoneNumberField.setText(appointmentViewDTO.getPhoneNumber().toString());
+        citizenNumberField.setText(appointmentViewDTO.getCitizenNumber().toString());
+    }
 
 
     private void prepareAppointmentFields() {
@@ -180,96 +159,177 @@ public class AlterationController extends InteractiveController {
     }
 
 
+    private void setupInputControls() {
 
+        inputControlListenerRemovers.add(InputValidator.register(patientNameField,
+                patientName -> patientName.length() < 3 || patientName.length() > 60,
+                patientNameField.getText()  ));
 
-    private void preparePatientFields() {
-        patientNameField.setText(appointmentViewDTO.getFullName());
-        phoneNumberField.setText(appointmentViewDTO.getPhoneNumber().toString());
-        citizenNumberField.setText(appointmentViewDTO.getCitizenNumber().toString());
-    }
+        inputControlListenerRemovers.add(InputValidator.register(phoneNumberField,
+                phoneNumber -> phoneNumber.length() < 13,
+                phoneNumberField.getText()));
 
-
-
-
-
-
-    private void prepareTextInputControls() {
-
-        HashMap<TextInputControl, JavaFXUtil.ValidationData> validationDataMap = new HashMap<>();
-
-        Predicate<String> namePredicate = name -> name.length() < 3 || name.length() > 60;
-        Predicate<String> phoneNumberPredicate = phoneNumber -> phoneNumber.length() < 13;
-        Predicate<String> citizenNumberPredicate = citizenNumber -> citizenNumber.length() < 11;
-
-        validationDataMap.put(patientNameField,new JavaFXUtil.ValidationData(namePredicate, Optional.ofNullable(patientNameField.getText())));
-        validationDataMap.put(phoneNumberField,new JavaFXUtil.ValidationData(phoneNumberPredicate, Optional.ofNullable(phoneNumberField.getText())));
-        validationDataMap.put(citizenNumberField,new JavaFXUtil.ValidationData(citizenNumberPredicate, Optional.ofNullable(citizenNumberField.getText())));
-
-
-
-        Predicate<String> recordDatePredicate = String::isEmpty;
-        Predicate<String> descriptionPredicate = description -> description.length() > 255 || description.isEmpty();
-        Predicate<String> doctorImplantPredicate = doctorImplant -> doctorImplant.length() > 50 || doctorImplant.isEmpty();
-        Predicate<String> updateScheduledDatePredicate = String::isEmpty;
+        inputControlListenerRemovers.add(InputValidator.register(citizenNumberField,
+                citizenNumber -> citizenNumber.length() < 11,
+                citizenNumberField.getText()));
 
         String formattedRecordDate = recordDatePicker.getConverterSupplier().get().toString(appointmentViewDTO.getRecordDate());
+        inputControlListenerRemovers.add(InputValidator.register(recordDatePicker,
+                String::isEmpty,
+                formattedRecordDate));
 
-        validationDataMap.put(recordDatePicker,new JavaFXUtil.ValidationData(recordDatePredicate,Optional.ofNullable(formattedRecordDate)));
-        validationDataMap.put(descriptionField,new JavaFXUtil.ValidationData(descriptionPredicate,Optional.ofNullable(descriptionField.getText())));
-        validationDataMap.put(doctorChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.ofNullable(doctorChoiceBox.getText())));
-        validationDataMap.put(implantBrandChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.ofNullable(implantBrandChoiceBox.getText())));
-        validationDataMap.put(updateScheduledDaysField,new JavaFXUtil.ValidationData(updateScheduledDatePredicate,Optional.ofNullable(updateScheduledDaysField.getText())));
+        inputControlListenerRemovers.add(InputValidator.register(descriptionField,
+                description -> description.length() > 255 || description.isEmpty(),
+                descriptionField.getText()));
 
-        textInputControlListeners.addAll(JavaFXUtil.highlightInputForPredicates(validationDataMap));
-        // ^^ assigns listeners to the ui components and adding returned garbage collector list elements to local list
+        inputControlListenerRemovers.add(InputValidator.register(doctorChoiceBox,
+                doctorName -> doctorName.length() > 50 || doctorName.isEmpty(),
+                doctorChoiceBox.getText()));
 
+        inputControlListenerRemovers.add(InputValidator.register(implantBrandChoiceBox,
+                implantBrand -> implantBrand.length() > 50 || implantBrand.isEmpty(),
+                implantBrandChoiceBox.getText()));
+
+        inputControlListenerRemovers.add(InputValidator.register(updateScheduledDaysField,
+                String::isEmpty,
+                updateScheduledDaysField.getText()));
+
+
+        statusCheckBox.getStyleClass().add(InputValidator.STYLE_VALID);
+        ChangeListener<Boolean> statusCheckBoxListener = (obs, old, newV) -> updateCheckBoxStyle(newV);
+        statusCheckBox.selectedProperty().addListener(statusCheckBoxListener);
+
+        inputControlListenerRemovers.add(() -> statusCheckBox.selectedProperty().removeListener(statusCheckBoxListener));
 
     }
 
 
 
 
-    private void switchModes() {
-        if (alterationModeSwitch.isSelected()) {
-
-            alterationModeSwitch.setText("Randevuyu Düzenle");
-
-            patientPaneContainer.getStyleClass().setAll("section-container", "section-container-inactive");
-            appointmentPaneContainer.getStyleClass().setAll("section-container", "section-container-active");
-
-            patientPane.setDisable(true);
-            appointmentPane.setDisable(false);
-
-        } else {
-            alterationModeSwitch.setText("Hastayı Düzenle");
-
-            patientPaneContainer.getStyleClass().setAll("section-container", "section-container-active");
-            appointmentPaneContainer.getStyleClass().setAll("section-container", "section-container-inactive");
-
-            patientPane.setDisable(false);
-            appointmentPane.setDisable(true);
-
+    private void refreshPage() {
+        try {
+            if (!inputControlListenerRemovers.isEmpty()) {
+                inputControlListenerRemovers.forEach(Runnable::run);
+                inputControlListenerRemovers.clear();
+            }
+            AppointmentViewDTO newAppointmentViewDTO = appointmentService.getAppointmentDetails(appointmentViewDTO.getId());
+            loadPageWithData(newAppointmentViewDTO);
+        } catch (ServiceException se) {
+            Alert errorAlert = Alert.Templates.processFailed("Randevu Yükleme", se.getMessage());
+            popUpAlert(errorAlert);
         }
-        prepareAppointmentFields();
-        preparePatientFields();
+    }
+
+    private void setupButtons() {
+
+        configureDoctorButton.setOnAction(e-> FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES,this::popUpAlert));
+        configureBrandButton.setOnAction(e-> FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert));
+        alterAppointmentButton.setOnAction(e -> handleAlterAppointment());
+        alterPatientButton.setOnAction(e -> handleAlterPatient());
+        goHistoryButton.setOnAction(e -> handleGoHistory());
+        goHomeButton.setOnAction(e -> handleGoHome());
+        signSwitch.setOnMouseClicked(e -> updateSignSwitchText());
+
+
+        final ToggleGroup toggleGroup = new ToggleGroup();
+        patientSectionRadioBtn.toggleGroupProperty().set(toggleGroup);
+        appointmentSectionRadioBtn.toggleGroupProperty().set(toggleGroup);
+
+
+        EventHandler<ActionEvent> patientRadioHandler = e -> {
+
+            if (confirmDiscardIfUnsavedChanges(appointmentPane)) {
+                appointmentSectionRadioBtn.setSelected(false);
+
+                patientPaneContainer.getStyleClass().setAll("section-container", "section-container-active");
+                patientPane.setDisable(false);
+
+                appointmentPaneContainer.getStyleClass().setAll("section-container", "section-container-inactive");
+                appointmentPane.setDisable(true);
+                prepareAppointmentFields();
+
+                return;
+            }
+
+            patientSectionRadioBtn.setSelected(false);
+            appointmentSectionRadioBtn.setSelected(true);
+
+        };
+
+
+        EventHandler<ActionEvent> appointmentRadioHandler = e -> {
+            if (confirmDiscardIfUnsavedChanges(patientPane)) {
+
+                patientSectionRadioBtn.setSelected(false);
+
+                patientPaneContainer.getStyleClass().setAll("section-container", "section-container-inactive");
+                patientPane.setDisable(true);
+
+                appointmentPaneContainer.getStyleClass().setAll("section-container", "section-container-active");
+                appointmentPane.setDisable(false);
+                preparePatientFields();
+                return;
+            }
+
+            patientSectionRadioBtn.setSelected(true);
+            appointmentSectionRadioBtn.setSelected(false);
+        };
+
+
+        patientSectionRadioBtn.addEventHandler(ActionEvent.ACTION, patientRadioHandler);
+        appointmentSectionRadioBtn.addEventHandler(ActionEvent.ACTION, appointmentRadioHandler);
+
+
+        eventHandlerRemovers.add(() -> configureBrandButton.setOnAction(null));
+        eventHandlerRemovers.add(() -> configureDoctorButton.setOnAction(null));
+        eventHandlerRemovers.add(() -> alterAppointmentButton.setOnAction(null));
+        eventHandlerRemovers.add(() -> alterPatientButton.setOnAction(null));
+        eventHandlerRemovers.add(() -> goHistoryButton.setOnAction(null));
+        eventHandlerRemovers.add(() -> goHomeButton.setOnAction(null));
+        eventHandlerRemovers.add(() -> signSwitch.setOnMouseClicked(null));
+        eventHandlerRemovers.add(()-> patientSectionRadioBtn.removeEventHandler(ActionEvent.ACTION,patientRadioHandler));
+        eventHandlerRemovers.add(()-> appointmentSectionRadioBtn.removeEventHandler(ActionEvent.ACTION,appointmentRadioHandler));
+
+
+
     }
 
 
-    private void updateCheckBoxStyle() {
 
-        if(statusCheckBox.isSelected()) {
+
+    private boolean confirmDiscardIfUnsavedChanges(Pane pane) {
+
+        for (Node node : pane.getChildren()) {
+            String styleClass = node.getStyleClass().toString();
+            if (styleClass.contains(InputValidator.STYLE_CHANGED) || styleClass.contains(InputValidator.STYLE_INVALID)) {
+                Alert confirmationAlert = new Alert.Builder(AlertType.CONFIRMATION)
+                        .title("Emin misiniz?")
+                        .header("Değişiklikler Var!")
+                        .content("Yaptığınız değişiklikler kayıt olmayacak! Devam etmek istediğinize emin misiniz ?")
+                        .build();
+                return popUpAlert(confirmationAlert);
+            }
+        }
+        return true;
+    }
+
+
+
+    private void updateCheckBoxStyle(boolean currentStatus) {
+
+        if(currentStatus) {
             statusCheckBox.setText("Verildi.");
-            statusCheckBox.setStyle("-fx-text-fill: green;");
         }else{
             statusCheckBox.setText("Verilmedi.");
-            statusCheckBox.setStyle("-fx-text-fill: red;");
         }
 
-        if (statusCheckBox.isSelected() == appointmentViewDTO.getStatus()) {
-            statusCheckBox.setStyle("-fx-effect: dropshadow(three-pass-box,#00FF40,10,0,0,0);");
-        } else {
-            statusCheckBox.setStyle("-fx-effect: dropshadow(three-pass-box,#720e9e,10,0,0,0);");
-        }
+        statusCheckBox.getStyleClass().removeIf(s-> s.equals(InputValidator.STYLE_CHANGED) || s.equals(InputValidator.STYLE_VALID));
+
+            if (currentStatus == appointmentViewDTO.getStatus()) {
+                statusCheckBox.getStyleClass().add(InputValidator.STYLE_VALID);
+            } else {
+                statusCheckBox.getStyleClass().add(InputValidator.STYLE_CHANGED);
+            }
 
     }
 
@@ -380,47 +440,30 @@ public class AlterationController extends InteractiveController {
 
 
     private void handleGoHistory() {
-        Stage currentStage = (Stage) patientNameField.getScene().getWindow();
-        switchScene(currentStage, ViewFile.HISTORY_PAGE);
-    }
+        if (confirmDiscardIfUnsavedChanges(appointmentPane) && confirmDiscardIfUnsavedChanges(patientPane)) {
+            Stage currentStage = (Stage) patientNameField.getScene().getWindow();
+            switchScene(currentStage, ViewFile.HISTORY_PAGE);
+        }
 
+    }
 
     private void handleGoHome() {
-        Stage currentStage = (Stage) patientNameField.getScene().getWindow();
-        switchScene(currentStage,ViewFile.HOME_PAGE);
-    }
-
-
-
-
-    private void handleConfigureDoctors() {
-        try {
-            FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES, this::popUpAlert);
-        } catch (RuntimeException re) {
-            Alert alert = Alert.Templates.processFailed("Dosya Okuma", "Gerekli veri dosyaları okunurken hata meydana geldi. " +
-                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
-            popUpAlert(alert);
+        if (confirmDiscardIfUnsavedChanges(appointmentPane) && confirmDiscardIfUnsavedChanges(patientPane)) {
+            Stage currentStage = (Stage) patientNameField.getScene().getWindow();
+            switchScene(currentStage,ViewFile.HOME_PAGE);
         }
     }
 
-
-    private void handleConfigureBrands() {
-        try {
-            FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert);
-        } catch (RuntimeException re) {
-            Alert alert = Alert.Templates.processFailed("Dosya Okuma", "Gerekli veri dosyaları okunurken hata meydana geldi. " +
-                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
-            popUpAlert(alert);
-        }
-    }
 
     @Override
     protected void disposeEventHandlers() {
 
         eventHandlerRemovers.forEach(Runnable::run);
         eventHandlerRemovers.clear();
-        textInputControlListeners.forEach(Runnable::run);
-        textInputControlListeners.clear();
+
+        inputControlListenerRemovers.forEach(Runnable::run);
+        inputControlListenerRemovers.clear();
+
         nullifyControllerFields();
     }
 }

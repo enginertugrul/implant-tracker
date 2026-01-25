@@ -3,6 +3,7 @@
 <?import io.github.palexdev.materialfx.controls.MFXButton?>
 <?import io.github.palexdev.materialfx.controls.MFXComboBox?>
 <?import io.github.palexdev.materialfx.controls.MFXDatePicker?>
+<?import io.github.palexdev.materialfx.controls.MFXRadioButton?>
 <?import io.github.palexdev.materialfx.controls.MFXToggleButton?>
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.control.CheckBox?>
@@ -18,26 +19,20 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="700.0" prefWidth="900.0" stylesheets="@../styles/Alteration.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.AlterationController">
+<BorderPane fx:id="mainPane" prefHeight="700.0" prefWidth="900.0" stylesheets="@../styles/Alteration.css" xmlns="http://javafx.com/javafx/21.0.9" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.AlterationController">
     <top>
         <VBox BorderPane.alignment="CENTER">
             <HBox id="headerPane" fx:id="headerPane" spacing="655.0">
                 <HBox spacing="5.0">
                     <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
-                        <Image url="@../images/app-bar-logo.png"/>
+                        <Image url="@../images/app-bar-logo.png" />
                     </ImageView>
-                    <Label prefHeight="27.0" prefWidth="108.0" text="Randevu Güncelle"/>
+                    <Label prefHeight="27.0" prefWidth="108.0" text="Randevu Güncelle" />
                 </HBox>
                 <HBox spacing="5.0" translateY="1.0">
-                    <MFXButton id="toTrayButton" fx:id="toTrayButton" maxHeight="-Infinity" maxWidth="-Infinity"
-                               minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0"
-                               styleClass="header-pane-buttons" text=""/>
-                    <MFXButton fx:id="toTaskBarButton" buttonType="RAISED" maxHeight="-Infinity" maxWidth="-Infinity"
-                               minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0"
-                               styleClass="header-pane-buttons" text=""/>
-                    <MFXButton id="closeButton" fx:id="closeButton" buttonType="RAISED" maxHeight="-Infinity"
-                               maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0"
-                               prefWidth="26.0" text=""/>
+                    <MFXButton id="toTrayButton" fx:id="toTrayButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" styleClass="header-pane-buttons" text="" />
+                    <MFXButton fx:id="toTaskBarButton" buttonType="RAISED" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" styleClass="header-pane-buttons" text="" />
+                    <MFXButton id="closeButton" fx:id="closeButton" buttonType="RAISED" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" />
                 </HBox>
             </HBox>
             <Separator prefWidth="200.0" />
@@ -51,18 +46,18 @@
             <AnchorPane fx:id="patientPaneContainer" layoutX="207.0" layoutY="56.0">
                 <AnchorPane fx:id="patientPane" prefHeight="188.0" prefWidth="487.0">
                     <Label layoutX="58.0" layoutY="34.0" text="Hasta Adı Soyadı :" />
-                    <TextField fx:id="patientNameField" layoutX="155.0" layoutY="30.0" prefHeight="26.0" prefWidth="164.0" styleClass="initial-text-input" />
+                    <TextField fx:id="patientNameField" layoutX="155.0" layoutY="30.0" prefHeight="26.0" prefWidth="164.0" styleClass="default-text-control" />
                     <Label layoutX="45.0" layoutY="79.0" text="Hasta TC Kimlik No :" />
-                    <TextField fx:id="citizenNumberField" layoutX="155.0" layoutY="75.0" prefHeight="25.0" prefWidth="164.0" styleClass="initial-text-input" />
+                    <TextField fx:id="citizenNumberField" layoutX="155.0" layoutY="75.0" prefHeight="25.0" prefWidth="164.0" styleClass="default-text-control" />
                     <Label layoutX="23.0" layoutY="124.0" text="Hasta Telefon Numarası :" />
-                    <TextField fx:id="phoneNumberField" layoutX="155.0" layoutY="120.0" prefHeight="25.0" prefWidth="164.0" styleClass="initial-text-input" />
+                    <TextField fx:id="phoneNumberField" layoutX="155.0" layoutY="120.0" prefHeight="25.0" prefWidth="164.0" styleClass="default-text-control" />
                     <MFXButton fx:id="alterPatientButton" layoutX="383.0" layoutY="133.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="25.0" prefWidth="95.0" text="Hasta Güncelle" />
                 </AnchorPane>
             </AnchorPane>
             <AnchorPane fx:id="appointmentPaneContainer" layoutX="41.0" layoutY="311.0">
                 <AnchorPane fx:id="appointmentPane" prefHeight="270.0" prefWidth="824.0">
                     <Label layoutX="521.0" layoutY="66.0" text="Güncellenecek Gün Sayısı :" />
-                    <TextField id="updateDaysField" fx:id="updateScheduledDaysField" alignment="CENTER" layoutX="740.0" layoutY="63.0" prefHeight="30.0" prefWidth="55.0" promptText="Gün" styleClass="initial-text-input" text="0">
+                    <TextField id="updateDaysField" fx:id="updateScheduledDaysField" alignment="CENTER" layoutX="740.0" layoutY="63.0" prefHeight="30.0" prefWidth="55.0" promptText="Gün" styleClass="default-text-control" text="0">
                         <font>
                             <Font name="Corbel Bold" size="14.0" />
                         </font>
@@ -71,14 +66,14 @@
                     <Label fx:id="currentRecordDateLabel" layoutX="18.0" layoutY="31.0" text="Randevu Eklenme Tarihi :" />
                     <Label layoutX="46.0" layoutY="70.0" text="Randevu Açıklama :" />
                     <Label layoutX="95.0" layoutY="156.0" text="Doktoru :" />
-                    <MFXComboBox fx:id="doctorChoiceBox" floatMode="DISABLED" layoutX="148.0" layoutY="147.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="34.0" prefWidth="160.0" styleClass="initial-text-input" />
+                    <MFXComboBox fx:id="doctorChoiceBox" floatMode="DISABLED" layoutX="148.0" layoutY="147.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="34.0" prefWidth="160.0" styleClass="default-text-control" />
 
                     <MFXButton fx:id="configureDoctorButton" buttonType="RAISED" layoutX="331.0" layoutY="151.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="25.0" prefWidth="75.0" text="Ekle - Çıkar" />
                     <Label layoutX="55.0" layoutY="216.0" text="İmplant Markası :" />
-                    <MFXComboBox fx:id="implantBrandChoiceBox" floatMode="DISABLED" layoutX="148.0" layoutY="207.0" prefHeight="34.0" prefWidth="160.0" styleClass="initial-text-input" />
+                    <MFXComboBox fx:id="implantBrandChoiceBox" floatMode="DISABLED" layoutX="148.0" layoutY="207.0" prefHeight="34.0" prefWidth="160.0" styleClass="default-text-control" />
                     <MFXButton fx:id="configureBrandButton" buttonType="RAISED" layoutX="331.0" layoutY="211.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="25.0" prefWidth="75.0" text="Ekle - Çıkar" />
                     <Label layoutX="536.0" layoutY="126.0" text="Randevu Bilgisi :" />
-                    <CheckBox fx:id="statusCheckBox" layoutX="627.0" layoutY="125.0" mnemonicParsing="false" text="Verilmedi" />
+                    <CheckBox fx:id="statusCheckBox" layoutX="627.0" layoutY="125.0" mnemonicParsing="false" styleClass="initial-input" text="Verilmedi" />
                     <Label layoutX="498.0" layoutY="143.0" prefHeight="17.0" prefWidth="270.0" text="İşaretlemeniz halinde randevu, biten tablosuna geçer." textFill="RED">
                         <font>
                             <Font size="10.0" />
@@ -88,8 +83,8 @@
                         <Image url="@../images/alteration-icon.png" />
                     </ImageView>
                     <MFXButton fx:id="alterAppointmentButton" buttonType="RAISED" layoutX="685.0" layoutY="222.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="25.0" prefWidth="125.0" text="Randevu Güncelle" />
-                    <TextArea fx:id="descriptionField" layoutX="148.0" layoutY="64.0" prefHeight="66.0" prefWidth="230.0" styleClass="initial-text-input" wrapText="true" />
-                    <MFXDatePicker fx:id="recordDatePicker" allowEdit="false" layoutX="148.0" layoutY="26.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="28.0" prefWidth="160.0" styleClass="initial-text-input" />
+                    <TextArea fx:id="descriptionField" layoutX="148.0" layoutY="64.0" prefHeight="66.0" prefWidth="230.0" styleClass="default-text-control" wrapText="true" />
+                    <MFXDatePicker fx:id="recordDatePicker" allowEdit="false" layoutX="148.0" layoutY="26.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="28.0" prefWidth="160.0" styleClass="default-text-control" />
                     <MFXToggleButton id="signSwitch" fx:id="signSwitch" layoutX="657.0" layoutY="54.0" selected="true" text="+">
                         <cursor>
                             <Cursor fx:constant="HAND" />
@@ -110,11 +105,17 @@
 
                 <MFXButton fx:id="goHomeButton" buttonType="RAISED" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="25.0" prefWidth="110.0" text="Ana Sayfaya Dön" />
             </HBox>
-            <MFXToggleButton id="modeSwitch" fx:id="alterationModeSwitch" layoutX="353.0" layoutY="270.0" text="Randevuyu Düzenle">
-                <cursor>
-                    <Cursor fx:constant="HAND" />
-                </cursor>
-            </MFXToggleButton>
+         <MFXRadioButton fx:id="patientSectionRadioBtn" layoutX="65.0" layoutY="220.0" prefHeight="18.0" prefWidth="103.0" text="Hastayı Düzenle">
+             <cursor>
+                 <Cursor fx:constant="HAND" />
+             </cursor>
+         </MFXRadioButton>
+         <MFXRadioButton fx:id="appointmentSectionRadioBtn" layoutX="65.0" layoutY="261.0" prefHeight="18.0" prefWidth="99.0" selected="true" text="Randevuyu Düzenle">
+             <cursor>
+                 <Cursor fx:constant="HAND" />
+             </cursor>
+         </MFXRadioButton>
+
 
 
         </AnchorPane>

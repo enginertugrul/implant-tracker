@@ -38,8 +38,9 @@ public abstract class InteractiveController extends BaseController {
             BorderPane mainPane = loader.load();
 
             InteractiveController controller = loader.getController();
-            if ( appointmentViewDTO != null || controller instanceof AlterationController) {
-                ((AlterationController) controller).setAppointmentView(appointmentViewDTO);
+
+            if ( appointmentViewDTO != null && controller instanceof AlterationController) {
+                ((AlterationController)controller).loadPageWithData(appointmentViewDTO);
             }
 
             Thread.startVirtualThread( () -> InjectionSupport.wire(controller));

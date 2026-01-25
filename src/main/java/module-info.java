@@ -7,7 +7,7 @@ module com.avalansheee.patient_reminder_logger {
     requires jakarta.persistence;
     requires flyway.core;
     requires org.hibernate.orm.core;
-//    requires fr.brouillard.oss.cssfx;
+    requires fr.brouillard.oss.cssfx;
     requires jbcrypt;
     requires static lombok;
     requires org.slf4j;

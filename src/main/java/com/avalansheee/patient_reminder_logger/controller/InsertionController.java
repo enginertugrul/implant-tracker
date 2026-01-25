@@ -13,6 +13,7 @@ import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentS
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.util.DateUtil;
 import com.avalansheee.patient_reminder_logger.util.FileUtil;
+import com.avalansheee.patient_reminder_logger.util.InputValidator;
 import com.avalansheee.patient_reminder_logger.util.JavaFXUtil;
 import io.github.palexdev.materialfx.controls.*;
 import io.github.palexdev.materialfx.controls.cell.MFXListCell;
@@ -24,9 +25,7 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 
 import javafx.scene.control.*;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,24 +35,20 @@ import java.time.LocalDate;
 
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
-
-
-
 
 
 public class InsertionController extends InteractiveController{
 
 
 
+    @FXML private BorderPane mainPane;
+    @FXML private HBox headerPane;
     @FXML private MFXButton closeButton;
     @FXML private MFXButton toTaskBarButton;
     @FXML private MFXButton toTrayButton;
-    @FXML private HBox headerPane;
+
 
     @FXML private AnchorPane patientPaneContainer;
     @FXML private AnchorPane searchPaneContainer;
@@ -121,13 +116,13 @@ public class InsertionController extends InteractiveController{
     @FXML
     private void initialize() {
 
-        super.headerPane = headerPane;
-        super.closeButton = closeButton;
-        super.toTaskBarButton = toTaskBarButton;
-        super.toTrayButton = toTrayButton;
-        setupWindowControls();
+        curveEdgesOnRegion(mainPane,25 ,25);
+        enableWindowDraggingOnPane(headerPane);
+        enableHideToTrayOnButton(toTrayButton);
+        enableToTaskBarOnButton(toTaskBarButton);
+        enableCloseOnButton(closeButton);
 
-        prepareButtons();
+        setupButtons();
 
         patientPagination.setMaxPageIndicatorCount(patientListEntriesPerPage);
         ChangeListener<Number> patientPaginationListener =
@@ -135,32 +130,22 @@ public class InsertionController extends InteractiveController{
         patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
         eventHandlerRemovers.add( ()-> patientPagination.currentPageIndexProperty().removeListener(patientPaginationListener) );
 
+        FileUtil.loadOptions(DataFile.DOCTOR_NAMES, getClass(), this::popUpAlert);
+        doctorChoiceBox.setItems(DataFile.DOCTOR_NAMES.getObs());
 
-
-        try{
-            FileUtil.loadOptions(DataFile.DOCTOR_NAMES, getClass());
-            doctorChoiceBox.setItems(DataFile.DOCTOR_NAMES.getObs());
-
-            FileUtil.loadOptions(DataFile.IMPLANT_BRANDS, getClass());
-            implantBrandChoiceBox.setItems(DataFile.IMPLANT_BRANDS.getObs());
-        } catch (RuntimeException re) {
-            Alert alert = Alert.Templates.processFailed("Dosya Okuma","Gerekli veri dosyaları okunurken hata meydana geldi. " +
-                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
-            popUpAlert(alert);
-        }
-
+        FileUtil.loadOptions(DataFile.IMPLANT_BRANDS, getClass(), this::popUpAlert);
+        implantBrandChoiceBox.setItems(DataFile.IMPLANT_BRANDS.getObs());
 
         JavaFXUtil.setNumericTextFormatter(daysToAlarmField,3,false);
         JavaFXUtil.setNumericTextFormatter(citizenNumberField,11,true);
         JavaFXUtil.setPhoneNumberFormatter(phoneNumberField);
 
-        prepareTextInputControls();
+        setupInputControls();
         updateCheckBoxStyle();
         setupSearchBar();
 
         patientListView.features().enableBounceEffect();
         patientListView.features().enableSmoothScrolling(0.5F);
-
         patientListView.setCellFactory(patient -> new PatientCellFactory(patientListView, patient, this::handlePatientSelection));
 
 
@@ -168,20 +153,19 @@ public class InsertionController extends InteractiveController{
 
     }
 
-    private void prepareButtons() {
+    private void setupButtons() {
 
         addAppointmentButton.setOnAction(e -> handleAddAppointment());
         addPatientButton.setOnAction(e -> handleAddPatient());
         patientToggle.setOnAction(e -> setupPatientToggle());
-        configureBrandButton.setOnAction(e -> handleConfigureBrands());
-        configureDoctorButton.setOnAction(e -> handleConfigureDoctors());
+        configureBrandButton.setOnAction(e-> FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert));
+        configureDoctorButton.setOnAction( e-> FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES, this::popUpAlert));
         clearAppointmentFieldsButton.setOnAction(e -> clearAppointmentFields());
         searchButton.setOnAction(e -> handleSearch());
         searchModeToggle.setOnAction(e -> handleSearchModeToggle());
         resetPatientChoiceButton.setOnAction(e -> setAdditionPhaseTwo());
         goHomeButton.setOnAction(e -> handleGoHome());
         goHistoryButton.setOnAction(e -> handleGoHistory());
-        statusCheckBox.setOnAction(e -> updateCheckBoxStyle());
         searchField.setOnAction(e -> handleSearch());
 
         eventHandlerRemovers.add(()-> addAppointmentButton.setOnAction(null));
@@ -195,37 +179,40 @@ public class InsertionController extends InteractiveController{
         eventHandlerRemovers.add(()-> resetPatientChoiceButton.setOnAction(null));
         eventHandlerRemovers.add(()-> goHomeButton.setOnAction(null));
         eventHandlerRemovers.add(()-> goHistoryButton.setOnAction(null));
-        eventHandlerRemovers.add(()-> statusCheckBox.setOnAction(null));
         eventHandlerRemovers.add(()-> searchField.setOnAction(null));
     }
 
 
 
-    private void prepareTextInputControls() {
+    private void setupInputControls() {
 
-        HashMap<TextInputControl, JavaFXUtil.ValidationData> validationDataMap = new HashMap<>();
+        eventHandlerRemovers.add( InputValidator.register(patientNameField ,
+                name -> name.length() < 3 || name.length() > 60 ));
 
-        Predicate<String> namePredicate = name -> name.length() < 3 || name.length() > 60;
-        Predicate<String> phoneNumberPredicate = phoneNumber -> phoneNumber.length() < 13;
-        Predicate<String> citizenNumberPredicate = citizenNumber -> citizenNumber.length() < 11;
+        eventHandlerRemovers.add( InputValidator.register(phoneNumberField,
+                phoneNumber -> phoneNumber.length() < 13 ));
 
-        validationDataMap.put(patientNameField,new JavaFXUtil.ValidationData(namePredicate, Optional.empty()));
-        validationDataMap.put(phoneNumberField,new JavaFXUtil.ValidationData(phoneNumberPredicate, Optional.empty()));
-        validationDataMap.put(citizenNumberField,new JavaFXUtil.ValidationData(citizenNumberPredicate, Optional.empty()));
+        eventHandlerRemovers.add( InputValidator.register(citizenNumberField,
+                citizenNumber -> citizenNumber.length() < 11));
 
-        Predicate<String> recordDatePredicate = String::isEmpty;
-        Predicate<String> descriptionPredicate = description -> description.length() > 255 || description.isEmpty();
-        Predicate<String> doctorImplantPredicate = doctorImplant -> doctorImplant.length() > 50 || doctorImplant.isEmpty();
-        Predicate<String> daysToAddPredicate = daysToAdd -> daysToAdd.isEmpty() || daysToAdd.equals("0");
+        eventHandlerRemovers.add( InputValidator.register(recordDatePicker,
+                String::isEmpty ));
 
-        validationDataMap.put(recordDatePicker,new JavaFXUtil.ValidationData(recordDatePredicate,Optional.empty()));
-        validationDataMap.put(descriptionField,new JavaFXUtil.ValidationData(descriptionPredicate,Optional.empty()));
-        validationDataMap.put(doctorChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.empty()));
-        validationDataMap.put(implantBrandChoiceBox,new JavaFXUtil.ValidationData(doctorImplantPredicate,Optional.empty()));
-        validationDataMap.put(daysToAlarmField,new JavaFXUtil.ValidationData(daysToAddPredicate,Optional.empty()));
+        eventHandlerRemovers.add( InputValidator.register(descriptionField,
+                description -> description.length() > 255 || description.isEmpty()));
 
-        eventHandlerRemovers.addAll(JavaFXUtil.highlightInputForPredicates(validationDataMap)); // assigns listeners to the ui components and adding returned garbage collector list elements to local list
+        eventHandlerRemovers.add( InputValidator.register(doctorChoiceBox,
+                doctorName -> doctorName.length() > 50 || doctorName.isEmpty()));
 
+        eventHandlerRemovers.add( InputValidator.register(implantBrandChoiceBox,
+                implantBrand -> implantBrand.length() > 50 || implantBrand.isEmpty()));
+
+        eventHandlerRemovers.add( InputValidator.register(daysToAlarmField,
+                daysToAdd -> daysToAdd.isEmpty() || daysToAdd.equals("0") ));
+
+
+        statusCheckBox.setOnAction(e -> updateCheckBoxStyle());
+        eventHandlerRemovers.add(()-> statusCheckBox.setOnAction(null));
     }
 
 
@@ -507,7 +494,7 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
             statusCheckBox.setStyle("-fx-text-fill: green; -fx-mark-color: green;");
         } else {
             statusCheckBox.setText("Verilmedi.");
-            statusCheckBox.setStyle("-fx-text-fill: red; -fx-mark-color: red;");
+            statusCheckBox.setStyle("-fx-text-fill: red;");
         }
     }
 
@@ -626,28 +613,6 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
             Thread.sleep(200);
         } catch (InterruptedException e) {
             LOGGER.error(e.getMessage());
-        }
-    }
-
-
-    private void handleConfigureDoctors() {
-        try {
-            FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES, this::popUpAlert);
-        } catch (RuntimeException re) {
-            Alert alert = Alert.Templates.processFailed("Dosya Okuma", "Gerekli veri dosyaları okunurken hata meydana geldi. " +
-                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
-            popUpAlert(alert);
-        }
-    }
-
-
-    private void handleConfigureBrands() {
-        try {
-            FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert);
-        } catch (RuntimeException re) {
-            Alert alert = Alert.Templates.processFailed("Dosya Okuma", "Gerekli veri dosyaları okunurken hata meydana geldi. " +
-                    "Lütfen yazılım sağlayıcınızla iletişime geçiniz... ");
-            popUpAlert(alert);
         }
     }
 

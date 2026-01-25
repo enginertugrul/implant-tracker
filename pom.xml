@@ -250,12 +250,12 @@
             <version>${javafx.version}</version>
         </dependency>
 
-        <!-- Remove the comment for development environment -->
-<!--        <dependency>-->
-<!--            <groupId>fr.brouillard.oss</groupId>-->
-<!--            <artifactId>cssfx</artifactId>-->
-<!--            <version>11.5.1</version>-->
-<!--        </dependency>-->
+<!--         Remove the comment for development environment -->
+        <dependency>
+            <groupId>fr.brouillard.oss</groupId>
+            <artifactId>cssfx</artifactId>
+            <version>11.5.1</version>
+        </dependency>
 
         <dependency>
             <groupId>org.mindrot</groupId>
@@ -342,6 +342,9 @@
                 <version>0.0.8</version>
                 <configuration>
                     <mainClass>com.avalansheee.patient_reminder_logger/com.avalansheee.patient_reminder_logger.MainApp</mainClass>
+                    <options>
+                        -Dlogback.configurationFile=logback-dev.xml
+                    </options>
                 </configuration>
             </plugin>
 

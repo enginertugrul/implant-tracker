@@ -18,6 +18,7 @@ import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.service.patient.PatientServiceImpl;
 import com.avalansheee.patient_reminder_logger.util.JPAUtil;
 import com.avalansheee.patient_reminder_logger.util.JavaFXUtil;
+import fr.brouillard.oss.cssfx.CSSFX;
 import io.github.palexdev.materialfx.theming.JavaFXThemes;
 import io.github.palexdev.materialfx.theming.MaterialFXStylesheets;
 import io.github.palexdev.materialfx.theming.UserAgentBuilder;

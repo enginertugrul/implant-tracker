@@ -5,7 +5,6 @@ import com.avalansheee.patient_reminder_logger.controller.BaseController;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.stage.Stage;
 
 public abstract class AlertController extends BaseController {
 
@@ -26,16 +25,6 @@ public abstract class AlertController extends BaseController {
     public Boolean getResult() {
         return false;
     }
-
-    protected void setOkButtonClick() {
-        if (okButton != null) {
-            okButton.setOnAction(event -> {
-                Stage stage = (Stage) okButton.getScene().getWindow();
-                stage.close();
-            });
-        }
-    }
-
 
 
 

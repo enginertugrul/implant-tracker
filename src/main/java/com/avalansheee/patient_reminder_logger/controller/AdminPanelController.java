@@ -55,17 +55,17 @@ import static com.avalansheee.patient_reminder_logger.util.FileUtil.getExternalF
 public class AdminPanelController extends InteractiveController {
 
 
+    @FXML private HBox headerPane;
+    @FXML private MFXButton closeButton;
+    @FXML private MFXButton toTaskBarButton;
+    @FXML private MFXButton toTrayButton;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AdminPanelController.class);
 
 
     @FXML private MFXPasswordField passwordField;
     @FXML private MFXTextField usernameField;
 
-
-    @FXML private MFXButton closeButton;
-    @FXML private MFXButton toTaskBarButton;
-    @FXML private MFXButton toTrayButton;
-    @FXML private HBox headerPane;
 
     @FXML private MFXButton logOutButton;
     @FXML private MFXButton goHomeButton;
@@ -108,11 +108,12 @@ public class AdminPanelController extends InteractiveController {
     @FXML
     public void initialize() {
 
-        super.headerPane = headerPane;
-        super.closeButton = closeButton;
-        super.toTaskBarButton = toTaskBarButton;
-        super.toTrayButton = toTrayButton;
-        setupWindowControls();
+        curveEdgesOnRegion(headerPane, 25 , 20);
+        enableWindowDraggingOnPane(headerPane);
+        enableHideToTrayOnButton(toTrayButton);
+        enableToTaskBarOnButton(toTaskBarButton);
+        enableCloseOnButton(closeButton);
+
         setupAdminsTable();
         prepareFields();
 
