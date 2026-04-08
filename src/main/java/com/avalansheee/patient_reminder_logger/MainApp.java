@@ -1,6 +1,6 @@
 package com.avalansheee.patient_reminder_logger;
 
-import com.avalansheee.patient_reminder_logger.controller.InteractiveController;
+import com.avalansheee.patient_reminder_logger.controller.interactive.InteractiveController;
 import com.avalansheee.patient_reminder_logger.di.ServiceLocator;
 import com.avalansheee.patient_reminder_logger.repository.appointment.AppointmentRepositoryImpl;
 import com.avalansheee.patient_reminder_logger.repository.appointment.IAppointmentRepository;
@@ -16,9 +16,10 @@ import com.avalansheee.patient_reminder_logger.service.appointment.AppointmentSe
 import com.avalansheee.patient_reminder_logger.service.appointment.IAppointmentService;
 import com.avalansheee.patient_reminder_logger.service.patient.IPatientService;
 import com.avalansheee.patient_reminder_logger.service.patient.PatientServiceImpl;
+import com.avalansheee.patient_reminder_logger.util.FontUtil;
 import com.avalansheee.patient_reminder_logger.util.JPAUtil;
 import com.avalansheee.patient_reminder_logger.util.JavaFXUtil;
-import fr.brouillard.oss.cssfx.CSSFX;
+//import fr.brouillard.oss.cssfx.CSSFX;
 import io.github.palexdev.materialfx.theming.JavaFXThemes;
 import io.github.palexdev.materialfx.theming.MaterialFXStylesheets;
 import io.github.palexdev.materialfx.theming.UserAgentBuilder;
@@ -49,13 +50,22 @@ public class MainApp extends Application {
     public void start(Stage primaryStage) {
 
 
+        FontUtil.loadFonts();
+
+
         Thread.currentThread().setUncaughtExceptionHandler((t, e) -> {
+
                     // Found MaterialFX bug related to MFXComboBox. Shouldn't trigger UncaughtExceptionHandler
                     if (e instanceof IllegalArgumentException && e.getMessage().contains("Invalid range for values:")) {
                         return; // Just ignoring the exception that causes no harm to the app.
+                    }else if (e instanceof IndexOutOfBoundsException && e.getMessage().contains("Index 2 out of bounds for length" )) {
+                        return;
+                    }else if ((e instanceof IndexOutOfBoundsException && e.getMessage().contains("Index 0 out of bounds for length" ))) {
+                        // Found MaterialFX[VirtualFX] bug related to MFXListView. Shouldn't trigger UncaughtExceptionHandler
+                        return;
                     }
-                    LOGGER.error("FX thread uncaught exception", e);
 
+                    LOGGER.error("FX thread uncaught exception", e);
                     JavaFXUtil.popAppCrashAlert();
                     Platform.exit();
                 }
@@ -73,7 +83,7 @@ public class MainApp extends Application {
         );
 
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/avalansheee/patient_reminder_logger/view/Launching.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/avalansheee/patient_reminder_logger/view/interactive/Launching.fxml"));
         BorderPane launchingPane;
         try {
             launchingPane = loader.load();
@@ -100,7 +110,6 @@ public class MainApp extends Application {
 
         Thread.startVirtualThread(() -> {
             try {
-
                 DatabaseConfig.getFlyway().migrate();
                 EntityManagerFactory emf = JPAUtil.getEntityManagerFactory();
 
@@ -163,7 +172,7 @@ public class MainApp extends Application {
         DatabaseConfig.closeDataSource();
     }
 
-    public static void main(String[] args) {
+        public static void main(String[] args) {
         launch(args);
     }
 }

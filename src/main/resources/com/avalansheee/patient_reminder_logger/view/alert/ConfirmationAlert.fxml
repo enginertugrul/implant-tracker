@@ -11,12 +11,12 @@
 <?import javafx.scene.layout.HBox?>
 
 <BorderPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0"
-            prefWidth="458.0" stylesheets="@../../styles/Alerts.css" xmlns="http://javafx.com/javafx/21.0.9"
+            prefWidth="458.0" stylesheets="@../../styles/alert/Alert.css" xmlns="http://javafx.com/javafx/21.0.9"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.avalansheee.patient_reminder_logger.controller.alert.ConfirmationAlertController">
 
     <top>
-        <HBox id="headerAnch" fx:id="headerPane">
+        <HBox fx:id="titlePane">
             <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
                 <Image url="@../../images/app-bar-logo.png"/>
                 <HBox.margin>
@@ -37,7 +37,7 @@
     </top>
 
     <center>
-        <AnchorPane id="confCenterAnch" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+        <AnchorPane id="confCenterPane" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER" stylesheets="@../../styles/alert/ConfirmationAlert.css">
             <ImageView fitHeight="64.0" fitWidth="64.0" layoutX="27.0" layoutY="32.0" pickOnBounds="true"
                        preserveRatio="true">
                 <Image url="@../../images/confirmation.png"/>
@@ -47,8 +47,8 @@
             <Label id="bodyLabel" fx:id="conBodyLabel" alignment="TOP_LEFT" layoutX="117.0" layoutY="70.0"
                    prefHeight="70.0" prefWidth="322.0" text="Gövde Metni"/>
             <Separator layoutX="118.0" layoutY="53.0" prefHeight="11.0" prefWidth="297.0"/>
-            <MFXButton fx:id="sureButton" layoutX="236.0" layoutY="154.0" onAction="#sureClicked" text="Eminim"/>
-            <MFXButton fx:id="cancelButton" layoutX="314.0" layoutY="154.0" text="Vazgeç"/>
+            <MFXButton fx:id="sureButton" layoutX="236.0" layoutY="154.0" onAction="#sureClicked" text="Eminim" styleClass="default-alert-button"/>
+            <MFXButton fx:id="cancelButton" layoutX="314.0" layoutY="154.0" text="Vazgeç" styleClass="default-alert-button"/>
         </AnchorPane>
     </center>
 

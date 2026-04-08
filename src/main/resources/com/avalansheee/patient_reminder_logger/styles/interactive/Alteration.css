@@ -1,0 +1,1387 @@
+@import '../../styles/common/Global.css';
+
+#alterationPane {
+    -fx-background-image: url('../../images/alteration-background.jpg');
+    -fx-background-size: cover;
+}
+
+
+
+
+/*   Title Pane Components  */
+
+#titlePane {
+    -fx-background-color: linear-gradient(
+            to bottom,
+            rgba(45, 20, 20, 1.0) 0%,
+            rgba(25, 10, 10, 1.0) 100%
+    );
+
+    -fx-pref-height: 26px;
+    -fx-padding: 1.5 14 1.5 14;
+
+    -fx-border-color:
+            transparent
+            transparent
+            linear-gradient(to right, transparent 0%, #DC143C 15%, #FFD700 50%, #DC143C 85%, transparent 100%)
+            transparent;
+
+    -fx-border-width: 0 0 2.5px 0;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.8), 16, 0, 0, 4);
+}
+
+#titlePane:pressed {
+    -fx-opacity: 0.7;
+}
+
+#titleLabel {
+    -fx-text-fill: linear-gradient(to bottom, #FFDAB9, #FF7F50);
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+    -fx-translate-x: -7;
+    -fx-effect: dropshadow(three-pass-box, rgba(220, 20, 60, 0.9), 7, 0.5, 0, 0),
+    dropshadow(three-pass-box, rgba(0, 0, 0, 0.7), 10, 0.3, 0, 1);
+}
+
+#titlePane .image-view {
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.75), 9, 0.5, 0, 0);
+    -fx-translate-x: -7px;
+}
+
+#toTrayButton, #toTaskBarButton {
+    -fx-background-color: rgba(220, 20, 60, 0.12);
+
+    -fx-background-radius: 50%;
+    -fx-border-radius: 50%;
+
+    -fx-border-color: rgba(220, 20, 60, 0.35);
+    -fx-border-width: 1.2px;
+
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-background-size: 14px 14px;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+}
+
+#toTrayButton:hover, #toTaskBarButton:hover {
+    -fx-background-color: linear-gradient(
+            to bottom,
+            rgba(220, 20, 60, 0.4),
+            rgba(255, 99, 71, 0.35)
+    );
+
+    -fx-border-color: rgba(255, 215, 0, 0.8);
+    -fx-border-width: 1.5px;
+
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.85), 14, 0.5, 0, 0);
+
+    -fx-scale-x: 1.08;
+    -fx-scale-y: 1.08;
+}
+
+#toTrayButton:pressed, #toTaskBarButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #8B0000, #4A0000);
+    -fx-border-color: transparent;
+    -fx-effect: innershadow(gaussian, rgba(0,0,0,0.7), 6, 0, 0, 1);
+    -fx-scale-x: 0.93;
+    -fx-scale-y: 0.93;
+}
+
+#toTaskBarButton {
+    -fx-background-image: url('../../images/to-task-bar-icon.png');
+}
+
+#toTrayButton {
+    -fx-background-image: url('../../images/to-system-tray-icon.png');
+}
+
+
+#closeButton {
+    -fx-background-color: rgba(255, 69, 0, 0.12);
+    -fx-background-radius: 50%;
+    -fx-border-radius: 50%;
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-background-image: url('../../images/close-icon.png');
+    -fx-background-size: 14px 14px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-border-color: rgba(255, 69, 0, 0.3);
+    -fx-border-width: 1.2px;
+    -fx-cursor: hand;
+}
+
+#closeButton:hover {
+    -fx-background-color: linear-gradient(
+            to bottom,
+            rgba(255, 0, 0, 1.0),
+            rgba(200, 0, 0, 1.0)
+    );
+
+    -fx-border-color: rgba(255, 215, 0, 0.95);
+    -fx-border-width: 1.5px;
+
+    -fx-effect: dropshadow(gaussian, rgba(255, 0, 0, 0.85), 14, 0.5, 0, 0);
+
+    -fx-scale-x: 1.12;
+    -fx-scale-y: 1.12;
+}
+
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #8B0000, #500000);
+    -fx-effect: innershadow(gaussian, rgba(0,0,0,0.7), 6, 0, 0, 1);
+    -fx-scale-x: 0.93;
+    -fx-scale-y: 0.93;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*      Date Picker      */
+
+.mfx-date-picker .mfx-icon-wrapper .icon {
+    -mfx-size: 15px;
+    -mfx-color: #FF6B6B;
+}
+
+.mfx-date-picker .mfx-icon-wrapper {
+    -mfx-size: 25px;
+    -fx-translate-x: 2;
+}
+
+.mfx-date-picker .mfx-icon-wrapper:hover .mfx-ripple-generator {
+    -fx-background-color: rgba(255, 160, 122, 0.35);
+    -fx-cursor: hand;
+}
+
+
+.mfx-date-picker .date-picker-popup {
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 20, 0.2, 0, 4);
+}
+
+.mfx-date-picker .date-picker-popup .content {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(255, 248, 240, 0.98),
+    rgba(255, 239, 213, 0.98));
+    -fx-background-radius: 12px;
+    -fx-border-color: linear-gradient(to bottom right,
+    rgba(255, 127, 80, 0.6),
+    rgba(255, 160, 122, 0.55));
+    -fx-border-width: 1.8px;
+    -fx-border-radius: 12px;
+    -fx-effect: innershadow(gaussian, rgba(255, 255, 255, 0.6), 8, 0.3, 0, 1);
+}
+
+
+.mfx-date-picker .date-picker-popup .months-combo,
+.mfx-date-picker .date-picker-popup .years-combo {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(255, 228, 225, 0.6),
+    rgba(255, 204, 188, 0.55));
+    -fx-background-radius: 8px;
+    -fx-padding: 4 10;
+    -fx-border-color: rgba(255, 127, 80, 0.45);
+    -fx-border-width: 1.2px;
+    -fx-border-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 127, 80, 0.35), 5, 0.3, 0, 1);
+}
+
+
+.mfx-date-picker .date-picker-popup .months-combo .text-field,
+.mfx-date-picker .date-picker-popup .years-combo .text-field{
+    -fx-text-fill: #C2185B!important;
+}
+
+
+.mfx-date-picker .date-picker-popup .months-combo:hover,
+.mfx-date-picker .date-picker-popup .years-combo:hover {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(255, 228, 225, 0.75),
+    rgba(255, 218, 185, 0.7));
+    -fx-border-color: rgba(255, 127, 80, 0.7);
+    -fx-effect: dropshadow(gaussian, rgba(255, 127, 80, 0.5), 7, 0.4, 0, 1);
+}
+
+
+.mfx-date-picker .date-picker-popup .left-arrow .mfx-font-icon,
+.mfx-date-picker .date-picker-popup .right-arrow .mfx-font-icon,
+.mfx-date-picker .date-picker-popup .months-combo .mfx-font-icon,
+.mfx-date-picker .date-picker-popup .years-combo .mfx-font-icon {
+    -mfx-color: #E91E63 !important;
+    -fx-effect: dropshadow(gaussian, rgba(233, 30, 99, 0.4), 3, 0.3, 0, 0);
+}
+
+.mfx-date-picker .date-picker-popup .left-arrow,
+.mfx-date-picker .date-picker-popup .right-arrow {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+}
+
+.mfx-date-picker .date-picker-popup .left-arrow:hover,
+.mfx-date-picker .date-picker-popup .right-arrow:hover {
+    -fx-background-color: rgba(255, 204, 188, 0.5);
+}
+
+
+.mfx-date-picker .date-picker-popup .months-combo .caret .mfx-ripple-generator:hover,
+.mfx-date-picker .date-picker-popup .years-combo .caret .mfx-ripple-generator:hover,
+.mfx-date-picker .date-picker-popup .months-combo .caret:hover .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .years-combo .caret:hover .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .left-arrow:hover .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .right-arrow:hover .mfx-ripple-generator {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 60%,
+    rgba(255, 228, 225, 0.85),
+    rgba(255, 204, 188, 0.7)) !important;
+    -fx-cursor: hand;
+}
+
+
+.mfx-date-picker .date-picker-popup .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .mfx-combo-box .mfx-ripple-generator {
+    -mfx-ripple-color: rgba(255, 127, 80, 0.55) !important;
+    -mfx-animation-speed: 1.0;
+}
+
+.mfx-date-picker .date-picker-popup .left-arrow .mfx-ripple-generator,
+.mfx-date-picker .date-picker-popup .right-arrow .mfx-ripple-generator {
+    -mfx-ripple-color: rgba(233, 30, 99, 0.5) !important;
+    -mfx-animation-speed: 0.7;
+}
+
+
+.mfx-date-picker .date-picker-popup .week-day {
+    -fx-text-fill: #C2185B;
+    -fx-font-weight: 900;
+    -fx-font-size: 12px;
+    -fx-padding: 8 0 8 0;
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.9), 2, 0, 0, 0.5);
+}
+
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell {
+    -fx-text-fill: #E91E63;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-padding: 3;
+}
+
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:extra {
+    -fx-text-fill: rgba(233, 30, 99, 0.35);
+    -fx-font-weight: normal;
+}
+
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:hover {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 70%,
+    rgba(255, 204, 188, 0.7),
+    rgba(255, 183, 77, 0.6)) !important;
+    -fx-text-fill: #C2185B !important;
+    -fx-font-weight: 700 !important;
+    -fx-effect: dropshadow(gaussian, rgba(255, 127, 80, 0.45), 6, 0.4, 0, 0);
+    -fx-cursor: hand;
+}
+
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:current {
+    -fx-background-color: linear-gradient(to bottom right,
+    rgba(244, 67, 54, 0.5),
+    rgba(229, 57, 53, 0.45));
+    -fx-text-fill: #FFD54F;
+    -fx-font-weight: 700;
+    -fx-background-radius: 6px;
+    -fx-border-color: rgba(244, 67, 54, 0.6);
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(244, 67, 54, 0.5), 6, 0.4, 0, 0);
+}
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:current:hover {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 70%,
+    rgba(244, 67, 54, 0.7),
+    rgba(229, 57, 53, 0.6)) !important;
+    -fx-border-color: rgba(244, 67, 54, 0.8);
+    -fx-effect: dropshadow(gaussian, rgba(244, 67, 54, 0.65), 8, 0.5, 0, 0);
+}
+
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:selected,
+.mfx-date-picker .date-picker-popup .mfx-date-cell:current:selected {
+    -fx-background-color: linear-gradient(to bottom right,
+    #FF7043,
+    #FF6347);
+    -fx-text-fill: white;
+    -fx-font-weight: 900;
+    -fx-background-radius: 6px;
+    -fx-border-color: rgba(255, 255, 255, 0.45);
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 112, 67, 0.65), 8, 0.5, 0, 1);
+}
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:selected:hover,
+.mfx-date-picker .date-picker-popup .mfx-date-cell:current:selected:hover {
+    -fx-background-color: linear-gradient(to bottom right,
+    #FF8A65,
+    #FF7043);
+    -fx-effect: dropshadow(gaussian, rgba(255, 138, 101, 0.75), 10, 0.6, 0, 1);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+
+.mfx-date-picker .date-picker-popup .mfx-date-cell:extra:hover {
+    -fx-background-color: rgba(255, 204, 188, 0.4) !important;
+    -fx-text-fill: rgba(233, 30, 99, 0.6) !important;
+}
+
+
+.mfx-date-picker .date-picker-popup .months-combo .combo-popup,
+.mfx-date-picker .date-picker-popup .years-combo .combo-popup {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(255, 248, 240, 0.98),
+    rgba(255, 239, 213, 0.98));
+    -fx-background-radius: 8px;
+    -fx-border-color: rgba(255, 127, 80, 0.55);
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 12, 0.2, 0, 3);
+}
+
+.mfx-date-picker .date-picker-popup .months-combo .combo-popup .mfx-combo-box-cell,
+.mfx-date-picker .date-picker-popup .years-combo .combo-popup .mfx-combo-box-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #E91E63;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-padding: 6 12;
+}
+
+.mfx-date-picker .date-picker-popup .months-combo .combo-popup .mfx-combo-box-cell:hover,
+.mfx-date-picker .date-picker-popup .years-combo .combo-popup .mfx-combo-box-cell:hover {
+    -fx-background-color: linear-gradient(to right,
+    rgba(255, 228, 225, 0.6),
+    rgba(255, 204, 188, 0.55));
+    -fx-text-fill: #C2185B;
+    -fx-font-weight: 700;
+}
+
+.mfx-date-picker .date-picker-popup .months-combo .combo-popup .mfx-combo-box-cell:selected,
+.mfx-date-picker .date-picker-popup .years-combo .combo-popup .mfx-combo-box-cell:selected {
+    -fx-background-color: linear-gradient(to right,
+    #FF7043,
+    #FF6347);
+    -fx-text-fill: white;
+    -fx-font-weight: 800;
+}
+
+
+.mfx-date-picker .date-picker-popup .combo-popup .scroll-bar:vertical {
+    -fx-pref-width: 8px;
+    -fx-background-color: rgba(255, 127, 80, 0.25);
+    -fx-background-radius: 6px;
+}
+
+.mfx-date-picker .date-picker-popup .combo-popup .scroll-bar:vertical .track {
+    -fx-background-color: rgba(255, 204, 188, 0.25);
+    -fx-background-radius: 6px;
+}
+
+.mfx-date-picker .date-picker-popup .combo-popup .scroll-bar:vertical .thumb {
+    -fx-background-color: linear-gradient(to bottom,
+    #FF7043,
+    #E91E63);
+    -fx-background-radius: 6px;
+}
+
+.mfx-date-picker .date-picker-popup .combo-popup .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: linear-gradient(to bottom,
+    #FF8A65,
+    #FF7043);
+}
+
+
+
+
+
+
+
+
+
+
+
+/*        CheckBox        */
+
+.mfx-checkbox{
+    -fx-cursor: hand;
+}
+
+.mfx-checkbox:indeterminate .box .mark{
+    -mfx-description: "fas-xmark";
+}
+
+
+.mfx-checkbox:determinate .box .mark {
+    -mfx-description: "fas-check";
+}
+
+
+.mfx-checkbox .mfx-ripple-generator {
+    -mfx-ripple-color:  linear-gradient(to top right, rgba(255, 218, 185, 1), rgba(255, 160, 122, 1));
+    -mfx-animation-speed: 0.8;
+}
+
+.mfx-checkbox:hover .label {
+    -fx-scale-x: 0.9;
+    -fx-scale-y: 0.9;
+}
+
+.mfx-checkbox:hover .mark {
+    -fx-scale-y: 0.8;
+    -fx-scale-x: 0.8;
+    -mfx-color: black;
+}
+
+
+
+
+
+
+
+.status-box-invalid {
+    -fx-text-fill: red;
+    -fx-font-weight: 400;
+}
+
+.status-box-invalid .box {
+    -fx-background-color: linear-gradient(to bottom right,
+    rgba(255, 240, 245, 0.95),
+    rgba(255, 235, 238, 0.9));
+    -fx-background-radius: 5px;
+    -fx-border-color: linear-gradient(to bottom right,
+    #FF0000,
+    #D32F2F);
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 0, 0, 0.3), 8, 0.3, 0, 1);
+}
+
+.status-box-invalid:hover .box {
+    -fx-background-color: linear-gradient(to bottom right,
+    rgba(255, 235, 238, 1.0),
+    rgba(255, 205, 210, 0.95));
+    -fx-border-color: linear-gradient(to right,
+    #FF1744,
+    #F44336);
+    -fx-border-width: 2.5px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 0, 0, 0.45), 10, 0.4, 0, 1.5);
+}
+
+
+.status-box-invalid:hover .label {
+    -fx-effect: dropshadow(gaussian, rgba(255, 0, 0, 0.45), 10, 0.4, 0, 1.5);
+}
+
+
+
+
+
+
+
+
+
+
+
+.status-box-changed {
+    -fx-text-fill: #4A148C;
+    -fx-font-weight: 700;
+}
+
+.status-box-changed .box {
+    -fx-background-color: #F3E5F5;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 5px;
+    -fx-border-color: linear-gradient(to bottom, #9C27B0, #6A1B9A);
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-padding: 3px;
+    /*-fx-effect: dropshadow(gaussian, rgba(33, 150, 243, 0.35), 8, 0.35, 0, 1);*/
+    -fx-effect: dropshadow(gaussian, rgba(156, 39, 176, 0.3), 8, 0, 0, 2);
+
+}
+
+.status-box-changed:hover .box {
+    -fx-background-color:  rgba(225, 190, 231, 0.6);
+    -fx-border-color: linear-gradient(to right, #7B1FA2, #AB47BC);
+    -fx-border-width: 2.5px;
+    -fx-effect: dropshadow(gaussian, rgba(225, 200, 231, 0.9), 10, 0.45, 0, 1.5);
+}
+
+
+.status-box-changed:hover .label {
+    -fx-effect: dropshadow(gaussian, rgba(225, 190, 231, 1), 10, 0.45, 0, 1.5);
+}
+
+
+
+.status-box-changed .mark {
+    -fx-effect: dropshadow(gaussian, rgba(25, 118, 210, 0.5), 3, 0.4, 0, 0);
+}
+
+
+
+
+
+
+
+
+.status-box-original {
+    -fx-text-fill: #018749;
+    -fx-font-weight: 700;
+}
+
+
+.status-box-original .box {
+    -fx-background-color: linear-gradient(to bottom right,
+    rgba(232, 245, 233, 0.95),
+    rgba(200, 230, 201, 0.9));
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 5px;
+    -fx-border-color: linear-gradient(to bottom right,
+    #00C853,
+    #00897B);
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-padding: 3px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 200, 83, 0.35), 8, 0.35, 0, 1);
+}
+
+.status-box-original:hover .box {
+    -fx-background-color: linear-gradient(to bottom right,
+    rgba(200, 230, 201, 1.0),
+    rgba(165, 214, 167, 0.95));
+    -fx-border-color: linear-gradient(to right,
+    #00E676,
+    #00C853);
+    -fx-border-width: 2.5px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 230, 118, 0.5), 10, 0.45, 0, 1.5);
+}
+
+
+.status-box-original:hover .label {
+    -fx-effect: dropshadow(gaussian, rgba(0, 230, 118, 0.5), 10, 0.45, 0, 1.5);
+}
+
+
+.status-box-original .mark {
+    -fx-effect: dropshadow(gaussian, rgba(0, 200, 83, 0.6), 3, 0.5, 0, 0);
+}
+
+
+
+
+
+
+
+
+
+/*  Toggles  */
+
+
+#signSwitch {
+    -fx-font-size: 20px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+    -mfx-main: #FF7043;
+    -mfx-secondary: #880E4F;
+    -fx-text-fill: #880E4F;
+}
+
+#signSwitch .label {
+    -fx-effect: dropshadow(gaussian, rgba(136, 14, 79, 0.7), 7, 0.4, 0, 0);
+    -fx-translate-x: 4;
+}
+
+#signSwitch .label .text {
+    -fx-fill: linear-gradient(to bottom, #FFFFFF, #FFCDD2);
+}
+
+#signSwitch .line {
+    -fx-background-color: linear-gradient(
+            to right,
+            #1A0015,
+            #4A0040,
+            #880E4F,
+            #AD1457,
+            #4A0030
+    );
+    -fx-background-radius: 14px;
+    -fx-border-color: linear-gradient(to bottom, #F06292, #CE93D8);
+    -fx-border-radius: 14px;
+    -fx-border-width: 1.8px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.85), 9, 0.3, 0, 3);
+}
+
+#signSwitch .circle {
+    -fx-background-color: radial-gradient(
+            focus-distance 20%,
+            center 30% 28%,
+            radius 57%,
+            #FCE4EC,
+            #FF6B6B 38%,
+            #E91E63 65%,
+            #4A0020
+    );
+    -fx-background-radius: 50%;
+    -fx-effect: dropshadow(gaussian, rgba(233, 30, 99, 0.9), 13, 0.5, 0, 2);
+}
+
+
+
+#signSwitch:hover {
+    -fx-text-fill: #6A0036;
+}
+
+#signSwitch:hover .label {
+    -fx-effect: dropshadow(gaussian, rgba(136, 14, 79, 0.9), 9, 0.5, 0, 0);
+}
+
+#signSwitch:hover .label .text {
+    -fx-fill: linear-gradient(to bottom, #FFFFFF, #FFAB91);
+}
+
+#signSwitch:hover .line {
+    -fx-background-color: linear-gradient(
+            to right,
+            #200020,
+            #5C0050,
+            #9C1460,
+            #C2185B,
+            #5C0038
+    );
+    -fx-border-color: linear-gradient(to bottom, #FF80AB, #E040FB);
+    -fx-border-width: 2px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.7), 7, 0.25, 0, 2),
+    dropshadow(gaussian, rgba(233, 30, 99, 0.4), 10, 0.3, 0, 0);
+}
+
+#signSwitch:hover .circle {
+    -fx-background-color: radial-gradient(
+            focus-distance 18%,
+            center 30% 28%,
+            radius 55%,
+            #FFF0F5,
+            #FF8A80 35%,
+            #F44336 62%,
+            #5C0020
+    );
+    -fx-effect: dropshadow(gaussian, rgba(244, 67, 54, 1.0), 16, 0.55, 0, 2);
+    -fx-scale-x: 1.06;
+    -fx-scale-y: 1.06;
+}
+
+
+
+#signSwitch:pressed .line {
+    -fx-background-color: linear-gradient(
+            to right,
+            #120010,
+            #380030,
+            #6A0040,
+            #880E4F,
+            #380025
+    );
+    -fx-border-color: rgba(206, 147, 216, 0.5);
+    -fx-border-width: 1.5px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.95), 12, 0.5, 0, 4);
+}
+
+#signSwitch:pressed .circle {
+    -fx-background-color: radial-gradient(
+            focus-distance 15%,
+            center 35% 32%,
+            radius 55%,
+            #FFCDD2,
+            #E91E63 40%,
+            #880E4F 70%,
+            #3A0015
+    );
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.6), 5, 0.4, 0, 2),
+    dropshadow(gaussian, rgba(136, 14, 79, 0.7), 8, 0.4, 0, 1);
+    -fx-scale-x: 0.94;
+    -fx-scale-y: 0.94;
+}
+
+
+
+#signSwitch:selected {
+    -fx-text-fill: #5E2600;
+}
+
+#signSwitch:selected .label {
+    -fx-effect: dropshadow(gaussian, rgba(255, 143, 0, 0.85), 8, 0.45, 0, 0);
+    -fx-translate-x: 2;
+}
+
+#signSwitch:selected .label .text {
+    -fx-fill: linear-gradient(to bottom, #FFFDE7, #FFD54F);
+}
+
+#signSwitch:selected .line {
+    -fx-background-color: linear-gradient(
+            to right,
+            #BF360C,
+            #E64A19,
+            #FF8F00,
+            #FFC107,
+            #FFE082
+    );
+    -fx-background-radius: 14px;
+    -fx-border-color: linear-gradient(to bottom, #FFF9C4, #FF6D00);
+    -fx-border-radius: 14px;
+    -fx-border-width: 2px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.35), 5, 0.15, 0, 1);
+}
+
+#signSwitch:selected .circle {
+    -fx-background-color: radial-gradient(
+            focus-distance 20%,
+            center 30% 28%,
+            radius 57%,
+            #FFFDE7,
+            #FFD54F 35%,
+            #FF8A65 68%,
+            #FF6E40
+    );
+    -fx-background-radius: 50%;
+    -fx-effect: dropshadow(gaussian, rgba(255, 143, 0, 1.0), 15, 0.55, 0, 2);
+}
+
+
+
+#signSwitch:selected:hover {
+    -fx-text-fill: #4A1E00;
+}
+
+#signSwitch:selected:hover .label {
+    -fx-effect: dropshadow(gaussian, rgba(255, 179, 0, 1.0), 10, 0.55, 0, 0);
+}
+
+#signSwitch:selected:hover .label .text {
+    -fx-fill: linear-gradient(to bottom, #FFFFFF, #FFE082);
+}
+
+#signSwitch:selected:hover .line {
+    -fx-background-color: linear-gradient(
+            to right,
+            #D84315,
+            #F4511E,
+            #FFA000,
+            #FFD54F,
+            #FFF176
+    );
+    -fx-border-color: linear-gradient(to bottom, #FFFFFF, #FFB300);
+    -fx-border-width: 2.2px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.25), 4, 0.1, 0, 1),
+    dropshadow(gaussian, rgba(255, 179, 0, 0.5), 10, 0.35, 0, 0);
+}
+
+#signSwitch:selected:hover .circle {
+    -fx-background-color: radial-gradient(
+            focus-distance 18%,
+            center 30% 28%,
+            radius 55%,
+            #FFFFFF,
+            #FFE082 32%,
+            #FFAB40 65%,
+            #FF8F00
+    );
+    -fx-effect: dropshadow(gaussian, rgba(255, 171, 64, 1.0), 18, 0.6, 0, 2);
+    -fx-scale-x: 1.06;
+    -fx-scale-y: 1.06;
+}
+
+
+
+#signSwitch:selected:pressed .line {
+    -fx-background-color: linear-gradient(
+            to right,
+            #A63C00,
+            #BF360C,
+            #E65100,
+            #FF8F00,
+            #FFB300
+    );
+    -fx-border-color: rgba(255, 249, 196, 0.5);
+    -fx-border-width: 1.5px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.7), 10, 0.4, 0, 3);
+}
+
+#signSwitch:selected:pressed .circle {
+    -fx-background-color: radial-gradient(
+            focus-distance 15%,
+            center 35% 32%,
+            radius 55%,
+            #FFE082,
+            #FFA000 40%,
+            #E65100 70%,
+            #BF360C
+    );
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.5), 5, 0.4, 0, 2),
+    dropshadow(gaussian, rgba(230, 81, 0, 0.7), 8, 0.4, 0, 1);
+    -fx-scale-x: 0.94;
+    -fx-scale-y: 0.94;
+}
+
+
+
+
+/*      Labels      */
+
+#scheduledDateLabel {
+    -fx-font-weight: 800;
+    -fx-text-fill: red;
+    -fx-font-size: 13;
+}
+
+
+
+
+
+
+
+
+/*    Combo Boxes   */
+
+
+
+.mfx-combo-box {
+    -fx-focus-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.mfx-combo-box .mfx-ripple-generator {
+    -mfx-ripple-color: #FF8C00 !important;
+    -mfx-animation-speed: 0.8;
+}
+
+.mfx-combo-box .mfx-font-icon {
+    -mfx-color: #FF5F1F;
+}
+
+.mfx-combo-box .caret .mfx-ripple-generator:hover,
+.mfx-combo-box .caret:hover {
+    -fx-background-color: rgba(255, 191, 0, 0.45);
+    -fx-cursor: hand;
+}
+
+
+.mfx-combo-box .combo-popup {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 18, 0.2, 0, 4);
+}
+
+.mfx-combo-box .combo-popup .virtual-flow {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(255, 250, 240, 0.98),
+    rgba(255, 245, 230, 0.98));
+    -fx-background-radius: 10px;
+    -fx-border-color: linear-gradient(to bottom right,
+    rgba(255, 140, 0, 0.65),
+    rgba(255, 165, 0, 0.55));
+    -fx-border-width: 1.8px;
+    -fx-border-radius: 10px;
+    -fx-effect: innershadow(gaussian, rgba(255, 255, 255, 0.5), 6, 0.2, 0, 1);
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell {
+    -fx-background-color: transparent;
+    -fx-font-size: 12px;
+    -fx-alignment: center-left;
+    -fx-padding: 8 15;
+    -fx-background-radius: 6px;
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell .label {
+    -fx-text-fill: #D2691E;
+    -fx-font-weight: 500;
+    -fx-font-size: 12px;
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 80%,
+    rgba(255, 218, 185, 0.7),
+    rgba(255, 200, 124, 0.6));
+    -fx-effect: dropshadow(gaussian, rgba(255, 140, 0, 0.4), 6, 0.3, 0, 0);
+    -fx-cursor: hand;
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:hover .label {
+    -fx-text-fill: #8B4513;
+    -fx-font-weight: 700;
+    -fx-font-size: 12.5px;
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:selected {
+    -fx-background-color: linear-gradient(to right,
+    rgba(255, 165, 0, 0.75),
+    rgba(255, 140, 0, 0.7));
+    -fx-effect: dropshadow(gaussian, rgba(255, 140, 0, 0.55), 8, 0.4, 0, 0);
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:selected .label {
+    -fx-text-fill: #5E3A00;
+    -fx-font-weight: 800;
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell:selected:hover {
+    -fx-background-color: linear-gradient(to right,
+    rgba(255, 200, 124, 0.85),
+    rgba(255, 165, 0, 0.8));
+    -fx-effect: dropshadow(gaussian, rgba(255, 165, 0, 0.7), 10, 0.5, 0, 0);
+}
+
+
+.mfx-combo-box .combo-popup .virtual-flow .scroll-bar:vertical {
+    -fx-pref-width: 8px;
+    -fx-background-color: rgba(255, 140, 0, 0.25);
+    -fx-background-radius: 6px;
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .scroll-bar:vertical .track {
+    -fx-background-color: rgba(255, 218, 185, 0.3);
+    -fx-background-radius: 6px;
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .scroll-bar:vertical .thumb {
+    -fx-background-color: linear-gradient(to bottom,
+    #FF8C00,
+    #D2691E);
+    -fx-background-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 140, 0, 0.45), 4, 0.3, 0, 0);
+}
+
+.mfx-combo-box .combo-popup .virtual-flow .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: linear-gradient(to bottom,
+    #FFA500,
+    #FF8C00);
+    -fx-effect: dropshadow(gaussian, rgba(255, 165, 0, 0.65), 6, 0.4, 0, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*       Buttons        */
+
+
+.button-frames {
+    -fx-background-color: linear-gradient(to top right,
+    rgba(255, 215, 0, 0.2),
+    rgba(255, 165, 0, 0.25));
+    -fx-background-radius: 9px;
+    -fx-border-color: linear-gradient(to right, rgba(255, 215, 0, 0.6), rgba(255, 140, 0, 0.5)),
+    rgba(255, 255, 255, 0.4);
+    -fx-border-radius: 9px;
+    -fx-border-width: 1.5px, 0.6px;
+    -fx-border-insets: 0, 1.5px;
+    -fx-padding: 5 8;
+    -fx-effect: dropshadow(gaussian, rgba(255, 165, 0, 0.25), 10, 0.3, 0, 2);
+}
+
+.button-frames .mfx-button {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(255, 248, 220, 0.95),
+    rgba(255, 205, 100, 0.9));
+    -fx-text-fill: #5E3A00;
+    -fx-background-radius: 6.5px;
+    -fx-cursor: hand;
+    -fx-font-weight: 700;
+    -fx-font-size: 11px;
+    -fx-border-color: rgba(255, 140, 0, 0.4);
+    -fx-border-radius: 7px;
+    -fx-border-width: 1px;
+}
+
+.button-frames.mfx-button .text {
+    -fx-padding: 15;
+}
+
+.button-frames .mfx-button:hover {
+    -fx-background-color: linear-gradient(to right,
+    rgba(255, 205, 100, 1.0),
+    rgba(255, 140, 0, 0.95));
+    -fx-text-fill: #331A00;
+    -fx-effect: dropshadow(gaussian, rgba(255, 165, 0, 0.6), 12, 0.4, 0, 0);
+}
+
+
+.button-frames .mfx-button .mfx-ripple-generator {
+    -mfx-animation-speed: 0.7;
+    -mfx-ripple-color: #FFA500;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/*       Section Borders       */
+
+
+.section-container {
+    -fx-background-color: transparent;
+    -fx-padding: 8px;
+}
+
+.section-container-active {
+    -fx-border-color: linear-gradient(to right, #FF6E40, #FFD54F, #FF6E40);
+    -fx-border-width: 2px;
+    -fx-border-radius: 12px;
+    -fx-border-insets: 0;
+
+    -fx-effect:
+            innershadow(gaussian, rgba(255, 110, 64, 0.15), 10, 0, 0, 0),
+            dropshadow(gaussian, rgba(255, 213, 79, 0.55), 12, 0.3, 0, 0);
+}
+
+.section-container-inactive {
+    -fx-border-color: rgba(255, 110, 64, 0.35);
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 12px;
+    -fx-opacity: 0.75;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/*      Radio Button       */
+
+
+
+.mfx-radio-button {
+    -mfx-radius: 5px;
+    -mfx-main: linear-gradient(to bottom, #FF6347, #DC143C);
+    -fx-text-fill: #5C0011;
+    -fx-font-weight: 700;
+    -fx-font-size: 11px;
+    -fx-background-color: linear-gradient(to bottom right, rgba(255, 228, 225, 0.7), rgba(255, 192, 203, 0.4));
+    -fx-background-radius: 8px;
+    -fx-padding: 5 10 5 10;
+    -fx-border-color: rgba(220, 20, 60, 0.3);
+    -fx-border-width: 1.2px;
+    -fx-border-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.15), 6, 0.2, 0, 1);
+}
+
+.mfx-radio-button:hover {
+    -fx-background-color: linear-gradient(to top right, rgba(255, 240, 245, 0.8), rgba(255, 182, 193, 0.7));
+    -fx-border-color: linear-gradient(to right, #FF7F50, #DC143C);
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.35), 9, 0.4, 0, 1);
+}
+
+.mfx-radio-button .mfx-ripple-generator {
+    -mfx-ripple-color: rgba(220, 20, 60, 0.8);
+    -mfx-animation-speed: 0.8;
+    -mfx-ripple-radius:10;
+}
+
+.mfx-radio-button:selected .mfx-ripple-generator {
+    -mfx-ripple-color: rgba(47, 79, 79, 0.7);
+    -mfx-animation-speed: 0.9;
+    -mfx-ripple-radius:6;
+}
+
+
+.mfx-radio-button:selected {
+    -fx-background-color: linear-gradient(to top right, rgba(255, 218, 185, 0.9), rgba(255, 160, 122, 0.8));
+    -fx-border-color: linear-gradient(to right, #FFD700, #DC7814 , #FF6347);
+    -fx-border-width: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.5), 9, 0.6, 0, 1.5);
+    -fx-text-fill: #330009;
+}
+
+.mfx-radio-button .radio {
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(255, 228, 225, 0.3));
+    -fx-background-insets: 0, 1.8;
+    -fx-border-color: linear-gradient(to bottom right, #FF7F50, #DC143C);
+    -fx-border-width: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.3), 4, 0.3, 0, 0);
+}
+
+.mfx-radio-button:hover .radio {
+    -fx-border-color: linear-gradient(to bottom right, #FFD700, #FF6347);
+    -fx-effect: dropshadow(gaussian, rgba(255, 99, 71, 0.6), 6, 0.5, 0, 0);
+}
+
+.mfx-radio-button:selected .radio .dot {
+    -fx-background-color: radial-gradient(focus-distance 25%, center 45% 45%, radius 55%, #FFFFF0, #FF6347, #8B0000);
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.8), 5, 0.5, 0, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+/*        Dialog Pane Components       */
+
+.dialog-pane {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(45, 20, 20, 0.98),
+    rgba(25, 10, 10, 1.0));
+    -fx-border-color: linear-gradient(to right,
+    transparent 0%, #DC143C 15%, #FFD700 50%, #DC143C 85%, transparent 100%);
+    -fx-border-width: 2.5px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.8), 20, 0, 0, 4);
+    -fx-padding: 0;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(45, 20, 20, 1.0),
+    rgba(25, 10, 10, 1.0));
+    -fx-border-color: transparent transparent linear-gradient(to right,
+    transparent 0%, #DC143C 15%, #FFD700 50%, #DC143C 85%, transparent 100%) transparent;
+    -fx-border-width: 0 0 2.5px 0;
+    -fx-padding: 12px 20px;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-text-fill: linear-gradient(to bottom, #FFDAB9, #FF7F50);
+    -fx-font-size: 16px;
+    -fx-font-weight: 900;
+    -fx-effect: dropshadow(three-pass-box, rgba(220, 20, 60, 0.9), 7, 0.5, 0, 0),
+    dropshadow(three-pass-box, rgba(0, 0, 0, 0.7), 10, 0.3, 0, 1);
+}
+
+.dialog-pane > .content {
+    -fx-padding: 20px;
+    -fx-background-color: transparent;
+}
+
+.dialog-pane > .content .label {
+    -fx-text-fill: #FFDAB9;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.5), 5, 0.3, 0, 0);
+}
+
+
+.dialog-pane .text-field {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(45, 20, 20, 0.95),
+    rgba(35, 15, 15, 1.0));
+    -fx-border-color: linear-gradient(to bottom right,
+    rgba(255, 127, 80, 0.6),
+    rgba(255, 160, 122, 0.55));
+    -fx-border-width: 1.8px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #FFDAB9;
+    -fx-prompt-text-fill: rgba(255, 218, 185, 0.4);
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+    -fx-highlight-fill: rgba(220, 20, 60, 0.4);
+    -fx-highlight-text-fill: #FFFFFF;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.5), 5, 0.3, 0, 1);
+}
+
+.dialog-pane .text-field:focused {
+    -fx-border-color: linear-gradient(to right,
+    #DC143C,
+    #FFD700);
+    -fx-border-width: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.6), 12, 0.4, 0, 0),
+    innershadow(gaussian, rgba(0, 0, 0, 0.6), 4, 0.3, 0, 1);
+}
+
+
+.dialog-pane .button {
+    -fx-background-color: rgba(220, 20, 60, 0.12);
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-border-color: rgba(220, 20, 60, 0.35);
+    -fx-border-width: 1.2px;
+    -fx-text-fill: #FFDAB9;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+    -fx-padding: 6px 9px;
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.25), 8, 0.2, 0, 0);
+}
+
+.dialog-pane .button:hover {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(220, 20, 60, 0.4),
+    rgba(255, 99, 71, 0.35));
+    -fx-border-color: rgba(255, 215, 0, 0.8);
+    -fx-border-width: 1.4px;
+    -fx-text-fill: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.85), 14, 0.5, 0, 0);
+}
+
+.dialog-pane .button:pressed {
+    -fx-background-color: linear-gradient(to bottom, #8B0000, #4A0000);
+    -fx-border-color: transparent;
+    -fx-effect: innershadow(gaussian, rgba(0,0,0,0.7), 6, 0, 0, 1);
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+}
+
+
+.dialog-pane .default-button {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(220, 20, 60, 0.3),
+    rgba(255, 99, 71, 0.25));
+    -fx-border-color: rgba(255, 215, 0, 0.6);
+    -fx-border-width: 1.5px;
+}
+
+/* Cancel button */
+.dialog-pane .cancel-button {
+    -fx-background-color: rgba(100, 100, 100, 0.15);
+    -fx-border-color: rgba(180, 180, 180, 0.3);
+}
+
+.dialog-pane .cancel-button:hover {
+    -fx-background-color: rgba(180, 180, 180, 0.25);
+    -fx-border-color: rgba(255, 215, 0, 0.6);
+}
+
+
+.dialog-pane .list-view {
+    -fx-background-color: linear-gradient(to bottom,
+    rgba(45, 20, 20, 0.98),
+    rgba(35, 15, 15, 1.0));
+    -fx-background-radius: 8px;
+    -fx-border-color: linear-gradient(to bottom right,
+    rgba(255, 127, 80, 0.6),
+    rgba(255, 160, 122, 0.55));
+    -fx-border-width: 1.8px;
+    -fx-border-radius: 8px;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.6), 8, 0.3, 0, 1);
+    -fx-padding: 0;
+}
+
+.dialog-pane .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #FFDAB9;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 13px;
+    -fx-cell-size: 36px;
+}
+
+.dialog-pane .list-cell:filled:hover {
+    -fx-background-color: radial-gradient(center 50% 50%, radius 70%,
+    rgba(255, 204, 188, 0.2),
+    rgba(220, 20, 60, 0.25));
+    -fx-text-fill: #FFD700;
+    -fx-cursor: hand;
+}
+
+.dialog-pane .list-cell:filled:selected {
+    -fx-background-color: linear-gradient(to right,
+    rgba(220, 20, 60, 0.4),
+    rgba(255, 99, 71, 0.35));
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: 700;
+}
+
+/* Scrollbar styling */
+.dialog-pane .list-view .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10px;
+    -fx-padding: 2px 0;
+}
+
+.dialog-pane .list-view .scroll-bar:vertical .track {
+    -fx-background-color: rgba(220, 20, 60, 0.12);
+    -fx-background-radius: 5px;
+    -fx-border-color: rgba(220, 20, 60, 0.2);
+    -fx-border-radius: 5px;
+}
+
+.dialog-pane .list-view .scroll-bar:vertical .thumb {
+    -fx-background-color: linear-gradient(to bottom,
+    #DC143C,
+    #FF6347);
+    -fx-background-radius: 5px;
+    -fx-effect: dropshadow(gaussian, rgba(220, 20, 60, 0.5), 5, 0.3, 0, 0);
+}
+
+.dialog-pane .list-view .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: linear-gradient(to bottom,
+    #FF6347,
+    #FF7F50);
+    -fx-effect: dropshadow(gaussian, rgba(255, 99, 71, 0.7), 8, 0.4, 0, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

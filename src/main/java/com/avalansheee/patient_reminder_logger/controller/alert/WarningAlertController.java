@@ -10,7 +10,7 @@ import javafx.scene.layout.HBox;
 public class WarningAlertController extends AlertController{
 
     @FXML private BorderPane mainPane;
-    @FXML private HBox headerPane;
+    @FXML private HBox titlePane;
 
     @FXML private MFXButton closeButton;
     @FXML private MFXButton okButton;
@@ -23,7 +23,7 @@ public class WarningAlertController extends AlertController{
     @FXML
     public void initialize() {
         curveEdgesOnRegion(mainPane, 25 ,25);
-        enableWindowDraggingOnPane(headerPane);
+        enableWindowDraggingOnPane(titlePane);
         enableCloseOnButton(closeButton);
         enableCloseOnButton(okButton);
 

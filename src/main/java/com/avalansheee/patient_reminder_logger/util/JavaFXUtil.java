@@ -1,6 +1,7 @@
 package com.avalansheee.patient_reminder_logger.util;
 
 import com.avalansheee.patient_reminder_logger.DatabaseConfig;
+import io.github.palexdev.materialfx.controls.MFXTextField;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
@@ -19,18 +20,37 @@ public class JavaFXUtil {
 
 
     public static void setNumericTextFormatter(TextField textField, int maxLength,boolean restrictZeroForInitial) {
-        textField.setTextFormatter(new TextFormatter<>(c -> {
+        TextFormatter<Void> numericTextFormatter = new TextFormatter<>(c -> {
             String newText = c.getControlNewText();
 
             if (newText.matches("\\d{0," + maxLength + "}") ) {
                 if (restrictZeroForInitial) {
                     return (newText.isEmpty() || newText.charAt(0) != '0') ? c : null;
                 }
-                    return c;
+                return c;
             } else {
                 return null;
             }
-        }));
+        });
+       applyTextFormatter(textField,numericTextFormatter);
+    }
+
+
+
+
+    public static void clearTextFormatter(TextField textField) {
+        applyTextFormatter(textField,null);
+    }
+
+
+    private static void applyTextFormatter(TextField textField , TextFormatter<Void> textFormatter) {
+
+        if (textField instanceof MFXTextField) {
+            ((MFXTextField) textField).delegateSetTextFormatter(textFormatter);
+        } else {
+            textField.setTextFormatter(textFormatter);
+        }
+
     }
 
 
@@ -95,7 +115,7 @@ public class JavaFXUtil {
             return change;
         };
 
-        textField.setTextFormatter(new TextFormatter<>(filter));
+        applyTextFormatter(textField,new TextFormatter<Void>(filter));
     }
 
     private static String formatAsPhone(String digits) {

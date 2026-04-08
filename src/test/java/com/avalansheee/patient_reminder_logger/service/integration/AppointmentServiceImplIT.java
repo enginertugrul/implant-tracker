@@ -3,7 +3,7 @@ package com.avalansheee.patient_reminder_logger.service.integration;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentFormDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentViewDTO;
-import com.avalansheee.patient_reminder_logger.model.dto.appointment.DailyCheckedAppointmentDTO;
+import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentReminderSummaryDTO;
 import com.avalansheee.patient_reminder_logger.model.entity.Patient;
 import com.avalansheee.patient_reminder_logger.repository.appointment.AppointmentRepositoryImpl;
 import com.avalansheee.patient_reminder_logger.service.appointment.AppointmentServiceImpl;
@@ -725,12 +725,12 @@ class AppointmentServiceImplIT {
 
 
     @Nested
-    @DisplayName("Daily Appointments Tests")
-    class DailyAppointmentsTests {
+    @DisplayName("Appointment Reminder Tests")
+    class AppointmentReminderTests {
 
         @Test
-        @DisplayName("Should categorize daily appointments into alarmed and upcoming")
-        void shouldCategorizeDailyAppointments() {
+        @DisplayName("Should categorize pending appointments into alarmed and upcoming")
+        void shouldCategorizePendingAppointments() {
             // Given
             LocalDate today = LocalDate.now();
             LocalDate checkDate = today.plusDays(7);
@@ -772,11 +772,11 @@ class AppointmentServiceImplIT {
             );
 
             // When
-            DailyCheckedAppointmentDTO dailyChecked = underTest.getDailyAppointments(7);
+            AppointmentReminderSummaryDTO reminderAppointments = underTest.getReminderSummary(7);
 
             // Then
-            assertThat(dailyChecked.getAlarmedAppointmentDTOList()).hasSize(2);
-            assertThat(dailyChecked.getUpcomingAppointmentDTOList()).hasSize(2);
+            assertThat(reminderAppointments.getAlarmedAppointments()).hasSize(2);
+            assertThat(reminderAppointments.getUpcomingAppointments()).hasSize(2);
         }
 
         @Test
@@ -802,11 +802,11 @@ class AppointmentServiceImplIT {
             );
 
             // When
-            DailyCheckedAppointmentDTO dailyChecked = underTest.getDailyAppointments(0);
+            AppointmentReminderSummaryDTO reminderAppointments = underTest.getReminderSummary(0);
 
             // Then
-            assertThat(dailyChecked.getAlarmedAppointmentDTOList()).hasSize(2);
-            assertThat(dailyChecked.getUpcomingAppointmentDTOList()).isEmpty();
+            assertThat(reminderAppointments.getAlarmedAppointments()).hasSize(2);
+            assertThat(reminderAppointments.getUpcomingAppointments()).isEmpty();
         }
 
         @Test
@@ -814,11 +814,11 @@ class AppointmentServiceImplIT {
         void shouldReturnEmptyListsWhenNoAppointments() {
 
             // When
-            DailyCheckedAppointmentDTO dailyChecked = underTest.getDailyAppointments(7);
+            AppointmentReminderSummaryDTO reminderAppointments = underTest.getReminderSummary(7);
 
             // Then
-            assertThat(dailyChecked.getAlarmedAppointmentDTOList()).isEmpty();
-            assertThat(dailyChecked.getUpcomingAppointmentDTOList()).isEmpty();
+            assertThat(reminderAppointments.getAlarmedAppointments()).isEmpty();
+            assertThat(reminderAppointments.getUpcomingAppointments()).isEmpty();
         }
     }
 
@@ -1337,15 +1337,15 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during daily appointments query")
-        void shouldWrapExceptionsDuringDailyAppointmentsQuery() {
+        @DisplayName("Should wrap exceptions in ServiceException during reminder appointments query")
+        void shouldWrapExceptionsDuringReminderAppointmentsQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
 
             // When/Then
-            assertThatThrownBy(() -> brokenService.getDailyAppointments(7))
+            assertThatThrownBy(() -> brokenService.getReminderSummary(7))
                     .isInstanceOf(ServiceException.class)
-                    .hasMessageContaining("Günlük kontrol edilen randevular yüklenirken");
+                    .hasMessageContaining("Yaklaşan ve alarmlı  randevular yüklenirken");
         }
 
         @Test

@@ -1,0 +1,229 @@
+
+.invalid-input {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: linear-gradient(to bottom right, #FF0000, #CC0000);
+    -fx-border-width: 1.2px;
+    -fx-border-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 0, 0, 0.25), 8, 0, 0, 2);
+}
+
+.invalid-input:focus-within {
+    -fx-border-width: 1.7;
+    -fx-background-color: #FFFAFA;
+    -fx-border-color: linear-gradient(to bottom right, #FF0000, #B71C1C);
+    -fx-effect: dropshadow(gaussian, rgba(255, 0, 0, 0.45), 10, 0.3, 0, 3) !important;
+}
+
+.invalid-input.mfx-text-field .text-field,
+.invalid-input.text-area {
+    -fx-text-fill: #D32F2F;
+    -fx-prompt-text-fill: rgba(211, 47, 47, 0.5);
+    -fx-highlight-fill: rgba(255, 205, 210, 0.6);
+}
+
+
+.invalid-input.text-area .scroll-bar:vertical {
+    -fx-background-color: rgba(239,83,80,0.28);
+}
+
+
+.invalid-input.text-area .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: linear-gradient(to bottom, #FF8A80, #E53935);
+}
+
+
+.invalid-input.text-area .scroll-bar:vertical .thumb {
+    -fx-background-color: linear-gradient(to bottom, #FF1744, #B71C1C);
+
+    -fx-background-radius: 6px;
+}
+
+
+.invalid-input.mfx-combo-box .mfx-font-icon,
+.invalid-input.mfx-date-picker .mfx-icon-wrapper .icon {
+    -mfx-color: linear-gradient(to bottom, #FF0000, #B71C1C);
+}
+
+.invalid-input.mfx-date-picker .mfx-icon-wrapper:hover .mfx-font-icon {
+    -mfx-color: linear-gradient(to bottom, #FF0000, #B71C1C);
+}
+
+
+.invalid-input.mfx-date-picker .mfx-icon-wrapper:hover .mfx-ripple-generator,
+.invalid-input.mfx-combo-box .caret .mfx-ripple-generator:hover,
+.invalid-input.mfx-combo-box .caret:hover{
+    -fx-background-color: linear-gradient(to bottom right, #FF7A7A, #FFC1C1);
+}
+
+.invalid-input.mfx-combo-box .mfx-ripple-generator,
+.invalid-input.mfx-date-picker .mfx-ripple-generator{
+    -mfx-ripple-color:linear-gradient(to bottom, #FF8A80, #E53935) !important;
+    -mfx-animation-speed: 0.9;
+}
+
+
+
+
+
+
+
+
+.valid-input {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: linear-gradient(to bottom, #00C853, #00695C);
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 200, 83, 0.25), 8, 0, 0, 2);
+}
+
+.valid-input:focus-within {
+    -fx-border-width: 1.7px;
+    -fx-background-color: #F0FFF4;
+    -fx-border-color: linear-gradient(to right, #004D40, #26A69A);
+    -fx-effect: dropshadow(gaussian, rgba(0, 150, 136, 0.65), 16, 0.4, 0, 3);
+}
+
+.valid-input.mfx-text-field .text-field,
+.valid-input.text-area {
+    -fx-text-fill: #1B5E20; /* Dark Green Text */
+    -fx-highlight-fill: rgba(185, 246, 202, 0.6);
+    -fx-highlight-text-fill: black;
+}
+
+
+.valid-input.text-area .scroll-bar:vertical {
+    -fx-background-color: rgba(38,166,154,0.42);
+}
+
+
+
+.valid-input.text-area .scroll-bar:vertical .thumb {
+    -fx-background-color: linear-gradient(to bottom, #00E676, #00C853);
+    -fx-background-radius: 6px;
+}
+
+.valid-input.text-area .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: linear-gradient(to bottom, #00C853, #009624);
+}
+
+
+
+.valid-input.mfx-combo-box .mfx-font-icon,
+.valid-input.mfx-date-picker .mfx-icon-wrapper .icon {
+    -mfx-color:  linear-gradient(to right, #00897B, #4DB6AC);
+}
+
+
+.valid-input.mfx-date-picker .mfx-icon-wrapper:hover .mfx-font-icon {
+    -mfx-color: linear-gradient(to right, #004D40, #26A69A);
+}
+
+.valid-input.mfx-date-picker .mfx-icon-wrapper:hover .mfx-ripple-generator,
+.valid-input.mfx-combo-box .caret .mfx-ripple-generator:hover,
+.valid-input.mfx-combo-box .caret:hover{
+    -fx-background-color:  rgba(128, 203, 196, 0.6);
+}
+
+.valid-input.mfx-combo-box .mfx-ripple-generator,
+.valid-input.mfx-date-picker .mfx-ripple-generator{
+    -mfx-ripple-color: #00695C !important;
+    -mfx-animation-speed: 0.8;
+}
+
+
+
+
+
+
+
+
+
+.changed-valid-input {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: linear-gradient(to bottom, #9C27B0, #6A1B9A);
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 10px;
+
+    -fx-effect: dropshadow(gaussian, rgba(156, 39, 176, 0.3), 8, 0, 0, 2);
+}
+
+.changed-valid-input:focus-within {
+    -fx-border-width: 1.7px;
+    -fx-background-color: #F3E5F5;
+    -fx-border-color: linear-gradient(to right, #7B1FA2, #AB47BC);
+    -fx-effect: dropshadow(gaussian, rgba(123, 31, 162, 0.65), 16, 0.4, 0, 3);
+}
+
+.changed-valid-input.mfx-text-field,
+.changed-valid-input.text-area {
+    -fx-text-fill: #4A148C;
+    -fx-highlight-fill: rgba(225, 190, 231, 0.6);
+    -fx-highlight-text-fill: black;
+}
+
+.changed-valid-input.text-area .scroll-bar:vertical {
+    -fx-background-color: rgba(156, 39, 176, 0.35);
+}
+
+.changed-valid-input.text-area .scroll-bar:vertical .thumb {
+    -fx-background-color: linear-gradient(to bottom, #AB47BC, #9C27B0);
+    -fx-background-radius: 6px;
+}
+
+.changed-valid-input.text-area .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: linear-gradient(to bottom, #BA68C8, #AB47BC);
+}
+
+/* Icons */
+.changed-valid-input.mfx-combo-box .mfx-font-icon,
+.changed-valid-input.mfx-date-picker .mfx-icon-wrapper .icon {
+    -mfx-color: linear-gradient(to right, #8E24AA, #BA68C8);
+}
+
+.changed-valid-input.mfx-date-picker .mfx-icon-wrapper:hover .mfx-font-icon {
+    -mfx-color: linear-gradient(to right, #7B1FA2, #AB47BC);
+}
+
+.changed-valid-input.mfx-date-picker .mfx-icon-wrapper:hover .mfx-ripple-generator,
+.changed-valid-input.mfx-combo-box .caret .mfx-ripple-generator:hover,
+.changed-valid-input.mfx-combo-box .caret:hover {
+    -fx-background-color: rgba(171, 71, 188, 0.5);
+}
+
+.changed-valid-input.mfx-combo-box .mfx-ripple-generator,
+.changed-valid-input.mfx-date-picker .mfx-ripple-generator {
+    -mfx-ripple-color: linear-gradient(to bottom, #BA68C8, #9C27B0) !important;
+    -mfx-animation-speed: 0.9;
+}
+
+
+
+
+
+
+
+
+
+.text-area .scroll-bar:vertical {
+    -fx-pref-width: 8px;
+    -fx-max-width: 8px;
+    -fx-min-width: 8px;
+    -fx-background-radius: 6px;
+}
+
+.text-area .scroll-bar:vertical .increment-button .increment-arrow,
+.text-area .scroll-bar:vertical .decrement-button .decrement-arrow{
+    -fx-pref-width: 6;
+    -fx-pref-height: 4;
+}
+
+.text-area .content,
+.text-area .viewport{
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-background-color: transparent;
+}

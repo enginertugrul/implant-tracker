@@ -239,37 +239,39 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
 
     @Override
-    public DailyCheckedAppointmentDTO getDailyAppointments(int daysFurtherToCheck) {
+    public AppointmentReminderSummaryDTO getReminderSummary(int daysLookAhead) {
 
         try (EntityManager em = emf.createEntityManager()){
 
-            List<Appointment> dailyAppointments =  appointmentRepository.getDailyAppointments(LocalDate.now().plusDays(daysFurtherToCheck),em);
+            LocalDate today = LocalDate.now();
+
+            List<Appointment> pendingAppointments =  appointmentRepository.getPendingAppointmentsUpTo(today.plusDays(daysLookAhead),em);
             List<AlarmedAppointmentDTO> alarmedAppointments = new ArrayList<>();
             List<UpcomingAppointmentDTO> upcomingAppointments = new ArrayList<>();
 
-            for (Appointment a : dailyAppointments) {
-                if (!a.getScheduledDate().isAfter(LocalDate.now())) {
-                    AlarmedAppointmentDTO alarmedDTO = new AlarmedAppointmentDTO(a.getId(),
-                            a.getRecordDate(),
-                            a.getPatient().getFullName()
-                            , a.getDescription()
-                            , a.getPatient().getPhoneNumber()
-                            ,a.calculateRemainingForScheduleDate());
+            for (Appointment appt : pendingAppointments) {
+                if (!appt.getScheduledDate().isAfter(today)) {
+                    AlarmedAppointmentDTO alarmedDTO = new AlarmedAppointmentDTO(appt.getId(),
+                            appt.getRecordDate(),
+                            appt.getPatient().getFullName()
+                            , appt.getDescription()
+                            , appt.getPatient().getPhoneNumber()
+                            ,appt.calculateRemainingForScheduleDate());
                     alarmedAppointments.add(alarmedDTO);
                 } else {
-                    UpcomingAppointmentDTO upcomingAppointmentDTO = new UpcomingAppointmentDTO(a.getId(),
-                            a.getRecordDate(),
-                            a.getPatient().getFullName(),
-                            a.calculateRemainingForScheduleDate());
+                    UpcomingAppointmentDTO upcomingAppointmentDTO = new UpcomingAppointmentDTO(appt.getId(),
+                            appt.getRecordDate(),
+                            appt.getPatient().getFullName(),
+                            appt.calculateRemainingForScheduleDate());
                     upcomingAppointments.add(upcomingAppointmentDTO);
                 }
             }
 
-            return new DailyCheckedAppointmentDTO(alarmedAppointments,upcomingAppointments);
+            return new AppointmentReminderSummaryDTO(alarmedAppointments,upcomingAppointments);
 
         } catch (RuntimeException re) {
-            LOGGER.error("Failed to get daily appointments", re);
-            throw new ServiceException("Günlük kontrol edilen randevular yüklenirken");
+            LOGGER.error("Failed to get reminder summary", re);
+            throw new ServiceException("Yaklaşan ve alarmlı  randevular yüklenirken");
         }
     }
 

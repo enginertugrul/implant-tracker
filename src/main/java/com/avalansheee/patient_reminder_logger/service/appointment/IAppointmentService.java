@@ -19,7 +19,7 @@ public interface IAppointmentService {
     List<AppointmentViewDTO> getAppointmentsForPatient(Long citizenNumber,boolean status);
     HashSet<Integer> getRegisteredDaysOfTheMonthAsInteger(YearMonth yearMonth);
     List<AppointmentViewDTO> getNotifiedAppointments(int pageIndex, int pageSize);
-    DailyCheckedAppointmentDTO getDailyAppointments(int daysToCheck);
+    AppointmentReminderSummaryDTO getReminderSummary(int daysLookAhead);
     int getOverlapCountOnScheduledDate(LocalDate scheduledDate, String doctorName);
     LocalDate calculateScheduledDate(LocalDate prevRecordDate, LocalDate recordDate, LocalDate prevScheduledDate, String daysToAdd);
     AppointmentViewDTO getAppointmentDetails(int appointmentId);

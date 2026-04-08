@@ -4,8 +4,7 @@ import com.avalansheee.patient_reminder_logger.util.SystemTrayManager;
 import io.github.palexdev.materialfx.controls.MFXButton;
 
 
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.Region;
+import javafx.scene.layout.*;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
@@ -19,7 +18,7 @@ import java.util.List;
 
 public abstract class BaseController {
 
-    private final List<Runnable> headerBarEventHandlerRemovers = new ArrayList<>();
+    private final List<Runnable> titleBarEventHandlerRemovers = new ArrayList<>();
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BaseController.class);
 
@@ -47,21 +46,21 @@ public abstract class BaseController {
     }
 
 
-    protected void enableWindowDraggingOnPane(Pane headerPane) {
+    protected void enableWindowDraggingOnPane(Pane titlePane) {
 
-        headerPane.setOnMousePressed(event -> {
+        titlePane.setOnMousePressed(event -> {
             xOffset = event.getSceneX();
             yOffset = event.getSceneY();
         });
 
-        headerPane.setOnMouseDragged(event -> {
+        titlePane.setOnMouseDragged(event -> {
             Stage stage = (Stage) ((Pane) event.getSource()).getScene().getWindow();
             stage.setX(event.getScreenX() - xOffset);
             stage.setY(event.getScreenY() - yOffset);
         });
 
-        headerBarEventHandlerRemovers.add(() -> headerPane.setOnMousePressed(null));
-        headerBarEventHandlerRemovers.add(() -> headerPane.setOnMouseDragged(null));
+        titleBarEventHandlerRemovers.add(() -> titlePane.setOnMousePressed(null));
+        titleBarEventHandlerRemovers.add(() -> titlePane.setOnMouseDragged(null));
 
     }
 
@@ -72,7 +71,7 @@ public abstract class BaseController {
             SystemTrayManager.setup(stage, "İmplant Takibi", "/com/avalansheee/patient_reminder_logger/images/app-logo.png");
             SystemTrayManager.hideToTray(stage);
         });
-        headerBarEventHandlerRemovers.add(() -> toTrayButton.setOnAction(null));
+        titleBarEventHandlerRemovers.add(() -> toTrayButton.setOnAction(null));
     }
 
 
@@ -81,7 +80,7 @@ public abstract class BaseController {
             Stage stage = (Stage) closeButton.getScene().getWindow();
             stage.close();
         });
-        headerBarEventHandlerRemovers.add(() -> closeButton.setOnAction(null));
+        titleBarEventHandlerRemovers.add(() -> closeButton.setOnAction(null));
     }
 
 
@@ -108,8 +107,8 @@ public abstract class BaseController {
         });
 
 
-        headerBarEventHandlerRemovers.add(() -> minimizeButton.setOnAction(null));
-        headerBarEventHandlerRemovers.add(() -> maximizeButton.setOnAction(null));
+        titleBarEventHandlerRemovers.add(() -> minimizeButton.setOnAction(null));
+        titleBarEventHandlerRemovers.add(() -> maximizeButton.setOnAction(null));
 
     }
 
@@ -120,14 +119,14 @@ public abstract class BaseController {
             Stage stage = (Stage) toTaskBarButton.getScene().getWindow();
             stage.setIconified(true);
         });
-        headerBarEventHandlerRemovers.add(() -> toTaskBarButton.setOnAction(null));
+        titleBarEventHandlerRemovers.add(() -> toTaskBarButton.setOnAction(null));
 
     }
 
 
-    protected void disposeHeaderBarEventHandlers() {
-        headerBarEventHandlerRemovers.forEach(Runnable::run);
-        headerBarEventHandlerRemovers.clear();
+    protected void disposeTitleBarEventHandlers() {
+        titleBarEventHandlerRemovers.forEach(Runnable::run);
+        titleBarEventHandlerRemovers.clear();
     }
 
     protected void nullifyControllerFields() {

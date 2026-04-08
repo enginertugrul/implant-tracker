@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import io.github.palexdev.materialfx.controls.MFXRadioButton?>
+<?import io.github.palexdev.materialfx.controls.MFXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Pagination?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane id="mainPane" fx:id="mainPane" stylesheets="@../../styles/interactive/History.css" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.avalansheee.patient_reminder_logger.controller.interactive.HistoryController">
+
+    <top>
+         <HBox fx:id="titlePane" alignment="CENTER_LEFT" spacing="5.0">
+             <ImageView fitHeight="25.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                 <Image url="@../../images/app-bar-logo.png" />
+             </ImageView>
+             <Label text="İmplant Takibi - Biten Randevular" />
+             <HBox HBox.hgrow="ALWAYS" />
+             <HBox spacing="5.0">
+                 <MFXButton fx:id="toTrayButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" translateX="30.0" />
+                 <MFXButton fx:id="toTaskBarButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" translateX="30.0" />
+                 <MFXButton fx:id="maximizeButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" translateX="31.0" visible="false" />
+                 <MFXButton fx:id="minimizeButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" />
+                 <MFXButton fx:id="closeButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" />
+             </HBox>
+         </HBox>
+    </top>
+
+
+    <center>
+        <VBox spacing="15.0" BorderPane.alignment="CENTER">
+            <StackPane prefHeight="104.0" prefWidth="1327.0">
+                <HBox alignment="CENTER_LEFT" fillHeight="false" StackPane.alignment="CENTER_LEFT">
+                    <HBox alignment="CENTER_LEFT" fillHeight="false" styleClass="button-frames">
+                        <HBox.margin>
+                            <Insets left="40.0" />
+                        </HBox.margin>
+                        <MFXButton fx:id="goHomeButton" buttonType="RAISED" contentDisplay="RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onAction="#handleGoHomePage" prefHeight="25.0" prefWidth="115.0" text="Ana Sayfa">
+                            <graphic>
+                                <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                    <Image url="@../../images/home-icon.png" />
+                                </ImageView>
+                            </graphic>
+                        </MFXButton>
+                    </HBox>
+                </HBox>
+                <ImageView fitHeight="87.0" fitWidth="265.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../../images/demo-brand-logo.png" />
+                </ImageView>
+                <Label fx:id="notifiedAppointmentsCountLabel" alignment="CENTER" contentDisplay="CENTER" text="Toplam Tamamlanan Randevu Sayısı :" StackPane.alignment="CENTER_RIGHT">
+                    <opaqueInsets>
+                        <Insets />
+                    </opaqueInsets>
+                    <StackPane.margin>
+                        <Insets right="70.0" />
+                    </StackPane.margin>
+                </Label>
+            </StackPane>
+            <HBox alignment="CENTER" prefHeight="210.0" prefWidth="1327.0" spacing="10.0" VBox.vgrow="ALWAYS">
+                <HBox prefWidth="900.0" spacing="40.0" HBox.hgrow="ALWAYS">
+                    <VBox alignment="TOP_RIGHT" fillWidth="false" spacing="50.0" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_RIGHT" fillHeight="false" prefHeight="150.0" prefWidth="508.0" spacing="5.0" VBox.vgrow="NEVER">
+                            <VBox spacing="10.0" translateX="-10.0">
+                                <MFXRadioButton fx:id="nameRadioButton" text="Ad/Soyad" />
+                                <MFXRadioButton fx:id="citizenRadioButton" text="TCKN" />
+                            </VBox>
+                            <MFXTextField fx:id="searchField" floatMode="BORDER" floatingText="Ada göre ara" floatingTextGap="0.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onAction="#handleSearch" prefHeight="25.0" prefWidth="160.0" />
+                            <HBox alignment="CENTER" fillHeight="false" styleClass="button-frames" HBox.hgrow="NEVER">
+                                <MFXButton fx:id="searchButton" buttonType="RAISED" contentDisplay="RIGHT" disable="true" onAction="#handleSearch" prefHeight="25.0" prefWidth="63.0" text="Ara" HBox.hgrow="NEVER">
+                                    <graphic>
+                                        <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                            <Image url="@../../images/search-icon.png" />
+                                        </ImageView>
+                                    </graphic>
+                                </MFXButton>
+                            </HBox>
+                        </HBox>
+                        <HBox alignment="CENTER_RIGHT" fillHeight="false" styleClass="button-frames" VBox.vgrow="NEVER">
+                            <MFXButton fx:id="resetPatientSelectionButton" buttonType="RAISED" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onAction="#handleReleasePatientSelection" prefHeight="25.0" prefWidth="140.0" text="Hasta Seçimini Sıfırla" HBox.hgrow="NEVER" />
+                        </HBox>
+                    </VBox>
+                    <VBox alignment="CENTER" prefHeight="232.0" prefWidth="590.0" spacing="10.0" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER" prefHeight="300.0" prefWidth="388.0" VBox.vgrow="ALWAYS">
+                            <TableView fx:id="patientTable" prefHeight="45.0" prefWidth="388.0" HBox.hgrow="ALWAYS">
+                                <columns>
+                                    <TableColumn fx:id="patientNameColumn" prefWidth="150.0" text="Ad-Soyad" />
+                                    <TableColumn fx:id="patientCitizenNumberColumn" prefWidth="110.0" text="TC Kimlik" />
+                                </columns>
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                </columnResizePolicy>
+                            </TableView>
+                        </HBox>
+                        <HBox alignment="CENTER" VBox.vgrow="ALWAYS">
+                            <Pagination fx:id="patientPagination" />
+                        </HBox>
+                    </VBox>
+                </HBox>
+                <VBox alignment="CENTER" fillWidth="false" prefHeight="240.0" prefWidth="220.0" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER" fillHeight="false" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER" fillHeight="false" styleClass="button-frames">
+                            <MFXButton fx:id="goInsertionButton" buttonType="RAISED" contentDisplay="RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onAction="#handleGoInsertion" prefHeight="25.0" prefWidth="160.0" text="Randevu/Hasta Ekle" HBox.hgrow="NEVER">
+                                <graphic>
+                                    <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                        <Image url="@../../images/add-appt-icon.png" />
+                                    </ImageView>
+                                </graphic>
+                            </MFXButton>
+                        </HBox>
+                    </HBox>
+                    <HBox alignment="CENTER" fillHeight="false" prefHeight="67.0" spacing="40.0" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER" fillHeight="false" styleClass="button-frames" HBox.hgrow="NEVER">
+                            <MFXButton fx:id="goAlterationButton" buttonType="RAISED" contentDisplay="RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onAction="#handleGoAlteration" prefHeight="25.0" prefWidth="185.0" text="Randevu/Hasta Güncelle">
+                                <graphic>
+                                    <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                        <Image url="@../../images/alteration-icon.png" />
+                                    </ImageView>
+                                </graphic>
+                            </MFXButton>
+                        </HBox>
+                        <HBox alignment="CENTER" fillHeight="false" styleClass="button-frames" HBox.hgrow="NEVER">
+                            <MFXButton fx:id="deleteAppointmentButton" buttonType="RAISED" contentDisplay="RIGHT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onAction="#deleteNotifiedAppointment" prefHeight="25.0" prefWidth="110.0" text="Randevu Sil">
+                                <graphic>
+                                    <ImageView fitHeight="16.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                                        <Image url="@../../images/delete-icon.png" />
+                                    </ImageView>
+                                </graphic>
+                            </MFXButton>
+                        </HBox>
+                    </HBox>
+                </VBox>
+            </HBox>
+            <VBox alignment="CENTER" prefWidth="1203.0" spacing="7.0" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER">
+                    <VBox.margin>
+                        <Insets />
+                    </VBox.margin>
+                    <HBox alignment="CENTER" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="200.0" spacing="5.0">
+                        <Label id="appointmentTableTitleLabel" alignment="CENTER" text="Biten Randevular" HBox.hgrow="SOMETIMES">
+                            <HBox.margin>
+                                <Insets />
+                            </HBox.margin>
+                        </Label>
+                        <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true" HBox.hgrow="SOMETIMES">
+                            <Image url="@../../images/history-icon.png" />
+                        </ImageView>
+                    </HBox>
+                </HBox>
+                <HBox alignment="TOP_CENTER" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="appointmentTable" prefHeight="228.0" prefWidth="1080.0" HBox.hgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="recordDateColumn" prefWidth="150" reorderable="false" sortable="false" text="Kaydedilen Gün" />
+                            <TableColumn fx:id="fullNameColumn" prefWidth="150" reorderable="false" sortable="false" text="Hasta Adı Soyadı" />
+                            <TableColumn fx:id="citizenNumberColumn" prefWidth="120" reorderable="false" sortable="false" text="Hasta TCKN" />
+                            <TableColumn fx:id="phoneNumberColumn" prefWidth="120" reorderable="false" sortable="false" text="Hasta Telefon No" />
+                            <TableColumn fx:id="descriptionColumn" prefWidth="150" reorderable="false" sortable="false" text="Randevu Açıklaması" />
+                            <TableColumn fx:id="doctorNameColumn" prefWidth="120" reorderable="false" sortable="false" text="Doktoru" />
+                            <TableColumn fx:id="implantBrandColumn" prefWidth="120" reorderable="false" sortable="false" text="İmplant Markası" />
+                            <TableColumn fx:id="scheduledDateColumn" prefWidth="150" reorderable="false" sortable="false" text="Randevu Günü" />
+                        </columns>
+                        <placeholder>
+                            <Label text="Henüz biten hasta randevusu yok..." />
+                        </placeholder>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                        </columnResizePolicy>
+                    </TableView>
+                </HBox>
+                <HBox alignment="CENTER" fillHeight="false" VBox.vgrow="ALWAYS">
+                    <Pagination fx:id="appointmentPagination" />
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+
+</BorderPane>

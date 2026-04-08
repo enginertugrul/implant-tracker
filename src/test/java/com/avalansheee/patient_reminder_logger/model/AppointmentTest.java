@@ -107,6 +107,15 @@ class AppointmentTest {
     }
 
     @Test
+    void status_shouldThrowException_whenInputIsInvalid() {
+
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy( ()-> new Appointment(validDescription, validRecordDate , validDoctorName, validImplantBrand, null, validScheduledDate, validPatient))
+                .withMessageContaining("Randevu bilgisi boş bırakılamaz!");
+
+    }
+
+    @Test
     void shouldCreateAppointment_whenInputsAreValid() {
 
         assertThatNoException().isThrownBy(()-> new Appointment(validDescription,validRecordDate,validDoctorName,validImplantBrand,false,validScheduledDate,validPatient));

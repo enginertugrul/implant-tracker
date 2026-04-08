@@ -105,8 +105,15 @@ public class Appointment {
         return scheduledDate;
     }
 
+    private boolean validateStatus(Boolean status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Randevu bilgisi boş bırakılamaz!");
+        }
+        return status;
+    }
+
     public void modifyAppointmentFields(String description, LocalDate recordDate, String doctorName, String implantBrand, Boolean status,LocalDate scheduledDate) {
-        this.status = status;
+        this.status = validateStatus(status);
         this.description = validateDescription(description);
         this.recordDate = validateRecordDate(recordDate);
         this.doctorName = validateDoctorName(doctorName);

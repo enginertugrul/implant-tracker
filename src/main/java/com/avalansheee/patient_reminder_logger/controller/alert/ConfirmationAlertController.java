@@ -14,7 +14,7 @@ public class ConfirmationAlertController extends AlertController {
 
 
     @FXML private BorderPane mainPane;
-    @FXML private HBox headerPane;
+    @FXML private HBox titlePane;
     @FXML private MFXButton closeButton;
     @FXML private MFXButton sureButton;
     @FXML private MFXButton cancelButton;
@@ -32,7 +32,7 @@ public class ConfirmationAlertController extends AlertController {
     @FXML
     public void initialize() {
         curveEdgesOnRegion(mainPane, 25 ,25);
-        enableWindowDraggingOnPane(headerPane);
+        enableWindowDraggingOnPane(titlePane);
         enableCloseOnButton(closeButton);
         enableCloseOnButton(cancelButton);
 

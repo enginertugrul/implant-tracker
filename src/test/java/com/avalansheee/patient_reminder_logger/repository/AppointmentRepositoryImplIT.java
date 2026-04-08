@@ -673,8 +673,8 @@ class AppointmentRepositoryImplIT {
 
 
         @Nested
-        @DisplayName("Get Daily Appointments Tests")
-        class GetDailyAppointmentsTests {
+        @DisplayName("Appointment Reminder Tests")
+        class AppointmentReminderTests {
 
             @Test
             @DisplayName("Should return appointments with scheduled date on or before target date")
@@ -687,7 +687,7 @@ class AppointmentRepositoryImplIT {
                 em.flush();
 
                 // When
-                List<Appointment> appointments = underTest.getDailyAppointments(targetDate, em);
+                List<Appointment> appointments = underTest.getPendingAppointmentsUpTo(targetDate, em);
 
                 // Then
                 assertThat(appointments)
@@ -707,7 +707,7 @@ class AppointmentRepositoryImplIT {
                 em.flush();
 
                 // When
-                List<Appointment> appointments = underTest.getDailyAppointments(targetDate, em);
+                List<Appointment> appointments = underTest.getPendingAppointmentsUpTo(targetDate, em);
 
                 // Then
                 assertThat(appointments)
@@ -726,7 +726,7 @@ class AppointmentRepositoryImplIT {
                 em.flush();
 
                 // When
-                List<Appointment> appointments = underTest.getDailyAppointments(targetDate, em);
+                List<Appointment> appointments = underTest.getPendingAppointmentsUpTo(targetDate, em);
 
                 // Then
                 assertThat(appointments)
@@ -744,7 +744,7 @@ class AppointmentRepositoryImplIT {
                 em.clear();
 
                 // When
-                List<Appointment> appointments = underTest.getDailyAppointments(targetDate, em);
+                List<Appointment> appointments = underTest.getPendingAppointmentsUpTo(targetDate, em);
 
                 // Then - Should not throw lazy initialization exception
                 assertThat(appointments).hasSize(1);
@@ -760,7 +760,7 @@ class AppointmentRepositoryImplIT {
                 em.flush();
 
                 // When
-                List<Appointment> appointments = underTest.getDailyAppointments(targetDate, em);
+                List<Appointment> appointments = underTest.getPendingAppointmentsUpTo(targetDate, em);
 
                 // Then
                 assertThat(appointments).isEmpty();
@@ -775,7 +775,7 @@ class AppointmentRepositoryImplIT {
                 em.flush();
 
                 // When
-                List<Appointment> appointments = underTest.getDailyAppointments(today, em);
+                List<Appointment> appointments = underTest.getPendingAppointmentsUpTo(today, em);
 
                 // Then
                 assertThat(appointments)
@@ -1022,8 +1022,8 @@ class AppointmentRepositoryImplIT {
             }
 
             @Test
-            @DisplayName("Daily appointments categorization scenario")
-            void shouldCategorizeDailyAppointmentsCorrectly() {
+            @DisplayName("Reminder summary categorization scenario")
+            void shouldCategorizeReminderSummaryCorrectly() {
                 // Given
                 LocalDate today = LocalDate.now();
                 LocalDate checkDate = today.plusDays(7);
@@ -1044,23 +1044,23 @@ class AppointmentRepositoryImplIT {
                 em.flush();
 
                 // When
-                List<Appointment> dailyAppointments = underTest.getDailyAppointments(checkDate, em);
+                List<Appointment> pendingAppointments = underTest.getPendingAppointmentsUpTo(checkDate, em);
 
                 // Then
-                assertThat(dailyAppointments).hasSize(4);
+                assertThat(pendingAppointments).hasSize(4);
 
                 // Verify ordering by scheduled date
-                assertThat(dailyAppointments)
+                assertThat(pendingAppointments)
                         .isSortedAccordingTo(Comparator.comparing(Appointment::getScheduledDate));
 
                 // Verify alarmed appointments (scheduled <= today)
-                long alarmedCount = dailyAppointments.stream()
+                long alarmedCount = pendingAppointments.stream()
                         .filter(a -> !a.getScheduledDate().isAfter(today))
                         .count();
                 assertThat(alarmedCount).isEqualTo(2L);
 
                 // Verify upcoming appointments (scheduled > today && <= checkDate)
-                long upcomingCount = dailyAppointments.stream()
+                long upcomingCount = pendingAppointments.stream()
                         .filter(a -> a.getScheduledDate().isAfter(today) && !a.getScheduledDate().isAfter(checkDate))
                         .count();
                 assertThat(upcomingCount).isEqualTo(2L);

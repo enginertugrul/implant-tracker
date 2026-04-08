@@ -7,7 +7,7 @@ module com.avalansheee.patient_reminder_logger {
     requires jakarta.persistence;
     requires flyway.core;
     requires org.hibernate.orm.core;
-    requires fr.brouillard.oss.cssfx;
+//    requires fr.brouillard.oss.cssfx;
     requires jbcrypt;
     requires static lombok;
     requires org.slf4j;
@@ -24,4 +24,6 @@ module com.avalansheee.patient_reminder_logger {
     exports com.avalansheee.patient_reminder_logger.model.dto.admin;
     exports com.avalansheee.patient_reminder_logger.model.dto.appointment;
     exports com.avalansheee.patient_reminder_logger.model.dto.patient;
+    exports com.avalansheee.patient_reminder_logger.controller.interactive;
+    opens com.avalansheee.patient_reminder_logger.controller.interactive to javafx.fxml;
 }

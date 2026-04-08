@@ -1,0 +1,230 @@
+@import '../../styles/common/Global.css';
+
+.root {
+    -fx-background-color: transparent;
+}
+
+
+
+
+
+/*   Title Pane Components  */
+
+#titlePane {
+    -fx-background-color: linear-gradient(
+            to right,
+            rgba(0, 0, 120, 1.0) 0%,
+            rgba(60, 0, 160, 1.0) 30%,
+            rgba(160, 0, 60, 1.0) 65%,
+            rgba(180, 50, 0, 1.0) 100%
+    );
+    -fx-pref-height: 26px;
+    -fx-padding: 1.5 14 1.5 14;
+    -fx-border-color: transparent transparent linear-gradient(
+            to right,
+            transparent 0%,
+            #B0C4FF 10%,
+            #E8D0FF 30%,
+            #FFE8C8 50%,
+            #E8D0FF 70%,
+            #B0C4FF 90%,
+            transparent 100%
+    ) transparent;
+
+    -fx-border-width: 0 0 2.5px 0;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.75), 18, 0, 0, 5);
+}
+
+#titlePane:pressed {
+    -fx-opacity: 0.7;
+}
+
+#titlePane .label {
+    -fx-text-fill: linear-gradient(to right, #E8E8FF, #FFE0CC);
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+    -fx-effect: dropshadow(gaussian, rgba(255, 180, 120, 0.70), 3, 0.5, 0, 0),
+    dropshadow(gaussian, rgba(0, 0, 0, 0.70), 10, 0.3, 0, 1);
+}
+
+#titlePane .image-view {
+    -fx-effect: dropshadow(gaussian, rgba(180, 140, 255, 0.80), 10, 0.5, 0, 0);
+    -fx-translate-x: -7px;
+}
+
+#toTrayButton, #toTaskBarButton, #closeButton {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-background-radius: 50%;
+    -fx-border-radius: 50%;
+    -fx-border-color: rgba(200, 180, 255, 0.45);
+    -fx-border-width: 1.2px;
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-background-size: 14px 14px;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+}
+
+#toTrayButton:hover, #toTaskBarButton:hover {
+    -fx-background-color: linear-gradient(
+            to bottom,
+            rgba(100, 80, 200, 0.55),
+            rgba(60, 0, 160, 0.48)
+    );
+    -fx-border-color: rgba(220, 200, 255, 0.95);
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(150, 100, 255, 0.90), 14, 0.5, 0, 0);
+    -fx-scale-x: 1.08;
+    -fx-scale-y: 1.08;
+}
+
+#toTrayButton:pressed, #toTaskBarButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #0A0050, #050028);
+    -fx-border-color: transparent;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.80), 6, 0, 0, 1);
+    -fx-scale-x: 0.93;
+    -fx-scale-y: 0.93;
+}
+
+#toTaskBarButton {
+    -fx-background-image: url('../../images/to-task-bar-icon.png');
+}
+
+#toTrayButton {
+    -fx-background-image: url('../../images/to-system-tray-icon.png');
+}
+
+#closeButton {
+    -fx-background-color: rgba(255, 23, 68, 0.11);
+    -fx-background-image: url('../../images/close-icon.png');
+    -fx-border-color: rgba(255, 23, 68, 0.30);
+}
+
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 82, 82, 1.0), rgba(229, 57, 53, 1.0));
+    -fx-border-color: rgba(255, 82, 82, 0.95);
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(229, 57, 53, 0.90), 14, 0.5, 0, 0);
+    -fx-scale-x: 1.12;
+    -fx-scale-y: 1.12;
+}
+
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #C62828, #B71C1C);
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.80), 6, 0, 0, 1);
+    -fx-scale-x: 0.93;
+    -fx-scale-y: 0.93;
+}
+
+
+
+
+
+/*      Button      */
+
+.mfx-button {
+    -fx-background-color: linear-gradient(to right, mediumblue, orangered);
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-background-radius: 10px;
+    -fx-background-insets: 0;
+    -fx-padding: 5px 10px;
+    -fx-effect: dropshadow(three-pass-box, orangered, 5, 0, 0, 0);
+    -fx-cursor: hand;
+}
+
+.mfx-button:hover {
+    -fx-background-color: linear-gradient(to right, lightcoral, royalblue);
+}
+
+
+#buttonFrame {
+    -fx-background-color: linear-gradient(to bottom, rgba(0, 0, 205, 0.15), rgba(255, 69, 0, 0.15));
+
+    -fx-border-color: linear-gradient(to bottom, mediumblue, orangered);
+    -fx-border-radius: 20px;
+    -fx-border-width: 0.8px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.2), 15, 0, 0, 0);
+    -fx-background-radius: 20px;
+    -fx-padding: 15 20 15 20;
+    -fx-content-display: center;
+}
+
+
+
+
+
+
+
+/*   TextField & PasswordField   */
+
+
+.mfx-text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: midnightblue;
+    -fx-font-size: 13px;
+    -fx-border-color: linear-gradient(to right, mediumblue, orangered);
+    -fx-border-width: 1.4px;
+    -mfx-border-gap: 5.0;
+    -fx-highlight-text-fill: white;
+
+}
+
+.mfx-text-field .text-field {
+    -fx-highlight-fill: linear-gradient(to right,
+    rgba(65, 105, 225, 0.3),
+    rgba(255, 140, 105, 0.3)),
+    rgba(255, 255, 255, 0.5);
+}
+
+.mfx-text-field:focus-within {
+    -fx-border-width: 1.7px;
+}
+
+
+.mfx-text-field .floating-text {
+    -fx-effect: dropshadow(three-pass-box, white, 10, 0, 0, 0);
+    -fx-text-fill: linear-gradient(to right, mediumblue, orangered);
+    -fx-font-size: 12px !important;
+    -fx-font-weight: bold;
+    -fx-background-color: transparent;
+}
+
+.mfx-text-field:floating .floating-text {
+    -fx-translate-y: -8;
+}
+
+
+.mfx-text-field .mfx-text-field {
+    -fx-text-fill: midnightblue;
+    -fx-background-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.8), 10, 0.5, 0, 0);
+    -fx-font-size: 15px;
+
+    -fx-highlight-fill: mediumblue;
+
+}
+
+
+.mfx-password-field {
+    -fx-font-size: 15px;
+}
+
+
+.mfx-password-field .mfx-icon-wrapper .eye-icon {
+    -mfx-color: linear-gradient(to right, mediumblue, orangered);
+    -fx-cursor: hand;
+}
+
+.mfx-password-field .mfx-icon-wrapper .eye-icon:hover {
+    -mfx-color: linear-gradient(to right, royalblue, lightcoral);
+}
+
+.mfx-password-field .mfx-icon-wrapper {
+    -fx-translate-x: -3px;
+}
+
+
+

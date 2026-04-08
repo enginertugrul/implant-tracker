@@ -68,10 +68,11 @@ public class FileUtil {
         }
     }
 
-    public static void handleConfigureOptions(DataFile dataFile, Consumer<Alert> popUpAlert) {
+    public static void handleConfigureOptions(DataFile dataFile, Consumer<Alert> popUpAlert, String cssFile) {
 
         ObservableList<String> options = dataFile.getObs();
         Dialog<Void> dialog = new Dialog<>();
+        dialog.getDialogPane().getStylesheets().add(popUpAlert.getClass().getResource("/com/avalansheee/patient_reminder_logger/styles/interactive/" + cssFile).toExternalForm());
         dialog.setTitle(dataFile.getTitle()+" Konfigürasyonu");
 
         VBox dialogContent = new VBox(10);
@@ -120,7 +121,8 @@ public class FileUtil {
 
         dialog.getDialogPane().setContent(dialogContent);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-
+        Button closeButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CLOSE);
+        closeButton.setText("Kapat");
         dialog.showAndWait();
     }
 

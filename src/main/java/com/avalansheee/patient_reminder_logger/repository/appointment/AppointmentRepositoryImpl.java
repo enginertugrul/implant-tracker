@@ -127,7 +127,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public List<Appointment> getDailyAppointments(LocalDate targetDate, EntityManager em) {
+    public List<Appointment> getPendingAppointmentsUpTo(LocalDate targetDate, EntityManager em) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Appointment> criteriaQuery = cb.createQuery(Appointment.class);
         Root<Appointment> appointmentRoot = criteriaQuery.from(Appointment.class);

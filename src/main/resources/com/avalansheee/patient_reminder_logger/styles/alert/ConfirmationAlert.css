@@ -1,0 +1,13 @@
+#confCenterPane {
+    -fx-background-color: linear-gradient(to bottom right, #1a2a3d, #1a1a1a);
+    -fx-border-color: #4da6ff;
+    -fx-border-width: 0 0 0 5;
+}
+
+#confCenterPane .label {
+    -fx-text-fill: #cce5ff;
+}
+
+#confCenterPane .image-view {
+    -fx-effect: dropshadow(gaussian, #4da6ff, 15, 0.3, 0, 0);
+}

@@ -1,0 +1,39 @@
+@import '../../styles/common/Global.css';
+
+#mainPane {
+    -fx-background-color:
+            linear-gradient(to bottom right, #dbeafe 0%, #bfdbfe 100%),
+            linear-gradient(from 0% 0% to 100% 100%, rgba(255, 255, 255, 0.8) 0%, transparent 50%, rgba(255, 255, 255, 0.4) 100%);
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 22px;
+    -fx-border-color: linear-gradient(to bottom right, #F27435, #005A8C);
+    -fx-border-width: 2.5px;
+    -fx-border-radius: 22px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 90, 140, 0.15), 25, 0.3, 0, 8);
+}
+
+#mainPane .label {
+    -fx-text-fill: #075985;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(one-pass-box, #bae6fd, 3, 0, 0, 1);
+}
+
+
+.mfx-progress-spinner:indeterminate {
+    -mfx-color1: #005A8C;
+    -mfx-color2: #bae6fd;
+    -mfx-color3: #F27435;
+    -mfx-color4:  #FF4500;
+}
+
+
+
+
+
+
+
+
+
+
+
+

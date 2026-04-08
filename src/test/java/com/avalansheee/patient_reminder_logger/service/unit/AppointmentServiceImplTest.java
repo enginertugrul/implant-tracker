@@ -3,7 +3,7 @@ package com.avalansheee.patient_reminder_logger.service.unit;
 import com.avalansheee.patient_reminder_logger.exceptions.ServiceException;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AlarmedAppointmentDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentFormDTO;
-import com.avalansheee.patient_reminder_logger.model.dto.appointment.DailyCheckedAppointmentDTO;
+import com.avalansheee.patient_reminder_logger.model.dto.appointment.AppointmentReminderSummaryDTO;
 import com.avalansheee.patient_reminder_logger.model.dto.appointment.UpcomingAppointmentDTO;
 import com.avalansheee.patient_reminder_logger.model.entity.Appointment;
 import com.avalansheee.patient_reminder_logger.model.entity.Patient;
@@ -243,18 +243,18 @@ class AppointmentServiceImplTest {
 
 
     @Nested
-    @DisplayName("Daily Checked Appointment Tests")
-    class DailyAppointmentTests {
+    @DisplayName("Appointment Reminder Tests")
+    class AppointmentReminderTests {
 
 
 
         @Test
-        @DisplayName("Should return DailyAppointmentDTO that contains List of alarmed and upcoming appointments")
-        void getDailyAppointments_whenRequested_thenReturnsDailyAppointments() {
+        @DisplayName("Should return AppointmentReminderSummaryDTO that contains List of alarmed and upcoming appointments")
+        void getReminderSummary_whenRequested_thenReturnsAppointmentReminderSummary() {
 
             // Given
             LocalDate today = LocalDate.now();
-            int daysFurtherToCheck = 10;
+            int daysLookAhead = 10;
             int totalDailyAppointments = 10;
             int expectedAlarmedAppointmentCount = 4;
             List<Appointment> appointments = new ArrayList<>();
@@ -273,13 +273,13 @@ class AppointmentServiceImplTest {
                 appointments.add(appointment);
             }
 
-            when(repoMock.getDailyAppointments(eq(today.plusDays(daysFurtherToCheck)),eq(emMock))).thenReturn(appointments);
+            when(repoMock.getPendingAppointmentsUpTo(eq(today.plusDays(daysLookAhead)),eq(emMock))).thenReturn(appointments);
 
 
             // When
-            DailyCheckedAppointmentDTO dailyCheckedAppointmentDTO = underTest.getDailyAppointments(daysFurtherToCheck);
-            List<AlarmedAppointmentDTO> alarmedAppointmentDTOs = dailyCheckedAppointmentDTO.getAlarmedAppointmentDTOList();
-            List<UpcomingAppointmentDTO> upcomingAppointmentDTOS = dailyCheckedAppointmentDTO.getUpcomingAppointmentDTOList();
+            AppointmentReminderSummaryDTO appointmentReminderSummaryDTO = underTest.getReminderSummary(daysLookAhead);
+            List<AlarmedAppointmentDTO> alarmedAppointmentDTOs = appointmentReminderSummaryDTO.getAlarmedAppointments();
+            List<UpcomingAppointmentDTO> upcomingAppointmentDTOS = appointmentReminderSummaryDTO.getUpcomingAppointments();
 
 
             // Then
@@ -297,14 +297,14 @@ class AppointmentServiceImplTest {
 
 
         @Test
-        @DisplayName("Should throw ServiceException when unexpected exception occurs during getDailyAppointments()")
-        void getDailyAppointments_whenUnexpected_thenThrowsServiceException() {
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during getReminderSummary()")
+        void getReminderSummary_whenUnexpected_thenThrowsServiceException() {
 
-            doThrow(new RuntimeException()).when(repoMock).getDailyAppointments(any(),eq(emMock));
+            doThrow(new RuntimeException()).when(repoMock).getPendingAppointmentsUpTo(any(),eq(emMock));
 
             assertThatExceptionOfType(ServiceException.class)
-                    .isThrownBy( ()-> underTest.getDailyAppointments(5))
-                    .withMessageContaining("Günlük kontrol edilen randevular yüklenirken");
+                    .isThrownBy( ()-> underTest.getReminderSummary(5))
+                    .withMessageContaining("Yaklaşan ve alarmlı  randevular yüklenirken");
 
 
         }

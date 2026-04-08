@@ -1,0 +1,68 @@
+#authCenterPane {
+    -fx-background-color: linear-gradient(to bottom right, #2d1a3d, #1a1a1a);
+    -fx-border-color: #9c27b0;
+    -fx-border-width: 0 0 0 5;
+}
+
+#authCenterPane .label {
+    -fx-text-fill: #e1bee7;
+}
+
+#authCenterPane .image-view {
+    -fx-effect: dropshadow(gaussian, mediumpurple, 10, 0, 0, 0);
+}
+
+
+
+
+
+
+
+.auth-text-field {
+    -fx-background-color: rgba(255, 255, 255, 0.05);
+    -fx-text-fill: #ffffff;
+    -fx-border-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-effect: none;
+}
+
+.auth-text-field .mfx-text-field{
+    -fx-text-fill: #FFFFFF;
+    -fx-highlight-fill: rgba(156, 39, 176, 0.4);
+}
+
+
+.auth-text-field .floating-text {
+    -fx-text-fill: #ba68c8;
+    -fx-effect: none;
+    -fx-background-color: transparent;
+}
+
+.auth-text-field .mfx-icon-wrapper .eye-icon {
+    -mfx-color: #ba68c8;
+    -fx-cursor: hand;
+}
+
+.auth-text-field .mfx-icon-wrapper .eye-icon:hover {
+    -mfx-color: linear-gradient(to top right, #EEAECA,#94BBE9);
+
+}
+
+
+
+
+
+
+
+
+#authButton {
+    -fx-background-color: linear-gradient(to top right, #3F2B96, #6b4ed6);
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(three-pass-box, rgba(156, 39, 176, 0.3), 10, 0, 0, 0);
+}
+
+#authButton:hover {
+    -fx-background-color: linear-gradient(to top right, #3F2B96, #A8C0FF, #3F2B96);
+    -fx-text-fill: black;
+}
