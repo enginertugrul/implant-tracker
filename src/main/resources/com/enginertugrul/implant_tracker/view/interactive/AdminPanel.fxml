@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import io.github.palexdev.materialfx.controls.MFXPasswordField?>
+<?import io.github.palexdev.materialfx.controls.MFXTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Accordion?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.control.ToolBar?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+
+<BorderPane prefHeight="680" prefWidth="700.0" stylesheets="@../../styles/interactive/AdminPanel.css" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enginertugrul.implant_tracker.controller.interactive.AdminPanelController">
+
+    <top>
+        <HBox fx:id="titlePane" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="700.0" spacing="350.0">
+            <HBox spacing="5.0">
+                <ImageView fitHeight="25.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                    <Image url="@../../images/app-bar-logo.png" />
+                </ImageView>
+                <Label prefHeight="25.0" prefWidth="215.0" text="İmplant Takibi - Admin Paneli" />
+            </HBox>
+            <HBox spacing="5.0">
+                <MFXButton fx:id="toTrayButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" />
+                <MFXButton fx:id="toTaskBarButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" />
+                <MFXButton fx:id="closeButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="26.0" text="" />
+            </HBox>
+        </HBox>
+    </top>
+
+    <center>
+        <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="700.0" BorderPane.alignment="CENTER">
+            <BorderPane.margin>
+                <Insets top="-5.0" />
+            </BorderPane.margin>
+            <ImageView fitHeight="662.0" fitWidth="700.0" layoutY="3.0">
+                <Image url="@../../images/login.png" />
+            </ImageView>
+            <HBox layoutX="296.0" layoutY="548.0" styleClass="button-frames">
+                <MFXButton fx:id="saveButton" buttonType="RAISED" styleClass="custom-buttons" text="Admin Ekle" />
+            </HBox>
+            <MFXTextField fx:id="usernameField" borderGap="2.0" floatMode="ABOVE" floatingText="Kullanıcı Adı" floatingTextGap="-7.0" layoutX="278.0" layoutY="450.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="144.0" stylesheets="@../../styles/common/InputValidation.css" />
+            <MFXPasswordField fx:id="passwordField" borderGap="2.0" floatMode="ABOVE" floatingText="Şifre" floatingTextGap="-7.0" graphicTextGap="-30.0" hideCharacter="•" layoutX="278.0" layoutY="506.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="144.0" stylesheets="@../../styles/common/InputValidation.css" />
+            <ImageView fitHeight="58.0" fitWidth="186.0" layoutX="264.0" layoutY="45.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../../images/demo-brand-logo.png" />
+            </ImageView>
+            <HBox layoutX="3.0" layoutY="9.0" styleClass="button-frames">
+                <MFXButton fx:id="logOutButton" prefHeight="20.0" prefWidth="75.0" styleClass="custom-buttons" text="Çıkış Yap" />
+            </HBox>
+            <ImageView fitHeight="85.0" fitWidth="88.0" layoutX="314.0" layoutY="325.0" pickOnBounds="true" preserveRatio="true" styleClass="custom-image-view">
+                <Image url="@../../images/add-admin.png" />
+            </ImageView>
+         <TableView fx:id="adminsTable" layoutX="170.0" layoutY="109.0" prefHeight="140.0" prefWidth="470.0">
+           <columns>
+               <TableColumn fx:id="usernameColumn" prefWidth="140.0" reorderable="false" resizable="false" sortable="false" text="Kullanıcı Adı" />
+               <TableColumn fx:id="createdAtColumn" prefWidth="150.0" reorderable="false" resizable="false" sortable="false" text="Oluşturulduğu Tarih" />
+               <TableColumn fx:id="lastLoginColumn" prefWidth="158.0" reorderable="false" resizable="false" sortable="false" text="Son Giriş Tarihi" />
+           </columns>
+             <placeholder>
+                 <Label text="Sistemde henüz admin yok." />
+             </placeholder>
+         </TableView>
+         <Separator layoutX="64.0" layoutY="308.0" prefHeight="14.0" prefWidth="567.0" />
+            <ImageView fitHeight="113.0" fitWidth="103.0" layoutX="45.0" layoutY="128.0" pickOnBounds="true" preserveRatio="true" styleClass="custom-image-view">
+                <Image url="@../../images/admin-management.png" />
+            </ImageView>
+            <HBox layoutX="500.0" layoutY="255.0" styleClass="button-frames">
+                <MFXButton fx:id="deleteButton" prefHeight="20.0" prefWidth="84.0" styleClass="custom-buttons" text="Admin Sil" />
+            </HBox>
+            <HBox layoutX="580.0" layoutY="9.0" styleClass="button-frames">
+                <MFXButton fx:id="goHomeButton" prefHeight="20.0" prefWidth="80.0" styleClass="custom-buttons" text="Ana Sayfa" />
+            </HBox>
+            <HBox layoutX="576.0" layoutY="600.0" styleClass="button-frames">
+                <MFXButton fx:id="openBugReportGuideButton" styleClass="custom-buttons" text="Hata Raporu" />
+            </HBox>
+            <AnchorPane fx:id="bugReportGuidePane" layoutX="448.0" layoutY="320.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="275.0" prefWidth="230.0" visible="false">
+                <ToolBar AnchorPane.bottomAnchor="240.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="3.0">
+                    <HBox alignment="CENTER" spacing="15.0">
+                        <Label contentDisplay="CENTER" text="Hata Raporu Gönderme Rehberi" wrapText="true">
+                            <HBox.margin>
+                                <Insets />
+                            </HBox.margin>
+                        </Label>
+                        <MFXButton fx:id="closeBugReportGuideButton" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="16.0" prefWidth="16.0" text="">
+                            <HBox.margin>
+                                <Insets />
+                            </HBox.margin>
+                        </MFXButton>
+                    </HBox>
+                </ToolBar>
+                <Accordion layoutY="35.0">
+                    <panes>
+                        <TitledPane alignment="CENTER" prefWidth="230.0" text="1. Adım">
+                            <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+                                <Label alignment="TOP_LEFT" layoutX="10.0" layoutY="26.0" prefHeight="89.0" prefWidth="203.0" style="-fx-font-size: 13px;" text="Uygulamada karşılaştığınız hataları toplayıp zip dosyası halinde masaüstüne getirmek için aşağıdaki butona tıklayınız." wrapText="true" />
+                                <MFXButton fx:id="zipLogsToDesktopButton" alignment="CENTER" buttonType="RAISED" contentDisplay="CENTER" layoutX="112.0" layoutY="126.0" styleClass="custom-buttons" text="Kayıtları hazırla" textAlignment="CENTER" />
+                            </AnchorPane>
+                        </TitledPane>
+                        <TitledPane alignment="CENTER" contentDisplay="CENTER" text="2. Adım">
+                            <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+                                <Label fx:id="bugReportSecondStepLabel" layoutX="7.0" prefHeight="142.0" prefWidth="206.0" wrapText="true" />
+                            </AnchorPane>
+                        </TitledPane>
+                    </panes>
+                </Accordion>
+            </AnchorPane>
+            <HBox layoutX="7.0" layoutY="600.0" styleClass="button-frames">
+                <MFXButton fx:id="openBackupGuideButton" prefHeight="25.0" prefWidth="115.0" styleClass="custom-buttons" text="Verileri Yedekle" />
+            </HBox>
+            <AnchorPane fx:id="backupGuidePane" layoutX="5.0" layoutY="320.0" visible="false">
+                <ToolBar AnchorPane.bottomAnchor="240.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="3.0">
+                    <HBox alignment="CENTER" spacing="50.0">
+                        <Label contentDisplay="CENTER" text="Verileri Yedekleme Rehberi" wrapText="true">
+                            <HBox.margin>
+                                <Insets />
+                            </HBox.margin>
+                        </Label>
+                        <MFXButton fx:id="closeBackupGuideButton" contentDisplay="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="18.0" prefWidth="18.0" text="">
+                            <HBox.margin>
+                                <Insets />
+                            </HBox.margin>
+                        </MFXButton>
+                    </HBox>
+                </ToolBar>
+                <TabPane layoutY="35.0" prefHeight="218.0" prefWidth="237.0" tabClosingPolicy="UNAVAILABLE">
+                    <Tab closable="false" text="Adım 1">
+                        <AnchorPane focusTraversable="true">
+                            <Label alignment="TOP_LEFT" layoutX="14.0" layoutY="35.0" prefHeight="88.0" prefWidth="197.0" style="-fx-font-size: 13px;" text="Uygulamadaki tüm veriyi yedeklemek için; aşağıdaki butona bastıktan sonra, kaydetmek istediğiniz dosya konumunu seçiniz." wrapText="true" />
+                            <MFXButton fx:id="backupButton" layoutX="55.0" layoutY="144.0" styleClass="custom-buttons" text="Tüm Verileri Yedekle" />
+                        </AnchorPane>
+                    </Tab>
+                    <Tab text="Adım 2">
+                        <AnchorPane>
+                            <Label alignment="TOP_LEFT" layoutX="12.0" layoutY="8.0" style="-fx-font-weight: BOLD; -fx-text-fill: #006064;" text="Yedeklediğiniz dosyayı; " wrapText="true" />
+                            <Label layoutX="12.0" layoutY="28.0" prefHeight="35.0" prefWidth="201.0" text="• Google Drive , Microsoft Outlook vb. bulut platformlarına," wrapText="true" />
+                            <Label layoutX="12.0" layoutY="70.0" text="• USB bellek gibi harici bir diske," wrapText="true" />
+                            <Label layoutX="12.0" layoutY="95.0" prefHeight="20.0" prefWidth="209.0" text="• Veya WhatsApp / Email aracılığıyla" wrapText="true" />
+                            <Label layoutX="13.0" layoutY="117.0" prefHeight="14.0" prefWidth="200.0" style="-fx-font-weight: BOLD; -fx-text-fill: blue;" text="kopyalamanız gerekmektedir. " wrapText="true" />
+                            <Label alignment="CENTER" layoutX="12.0" layoutY="150.0" prefHeight="20.0" prefWidth="212.0" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: red;" text="Dosyayı kimseyle paylaşmayınız !" />
+                        </AnchorPane>
+                    </Tab>
+                    <Tab text="Adım 3">
+                        <AnchorPane>
+                            <Label fx:id="backupThirdStepLabel" alignment="TOP_LEFT" layoutX="13.0" layoutY="5.0" prefHeight="186.0" prefWidth="202.0" text="." wrapText="true" />
+                        </AnchorPane>
+                    </Tab>
+                </TabPane>
+            </AnchorPane>
+        </AnchorPane>
+    </center>
+
+</BorderPane>

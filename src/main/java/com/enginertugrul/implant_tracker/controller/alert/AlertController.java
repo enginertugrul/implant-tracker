@@ -1,0 +1,31 @@
+package com.enginertugrul.implant_tracker.controller.alert;
+
+import com.enginertugrul.implant_tracker.Alert;
+import com.enginertugrul.implant_tracker.controller.BaseController;
+import io.github.palexdev.materialfx.controls.MFXButton;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+
+public abstract class AlertController extends BaseController {
+
+
+    @FXML protected MFXButton okButton;
+
+    protected abstract Label getTitleLabel();
+    protected abstract Label getHeaderLabel();
+    protected abstract Label getBodyLabel();
+
+
+    public void setupAlertLabels(Alert alert) {
+        getTitleLabel().setText(alert.getTitle());
+        getHeaderLabel().setText(alert.getHeader());
+        getBodyLabel().setText(alert.getContent());
+    }
+
+    public Boolean getResult() {
+        return false;
+    }
+
+
+
+}

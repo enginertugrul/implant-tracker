@@ -6,6 +6,7 @@
     </list>
     <writeAnnotations>
       <writeAnnotation name="com.avalansheee.patient_reminder_logger.di.InjectService" />
+      <writeAnnotation name="com.enginertugrul.implant_tracker.di.InjectService" />
       <writeAnnotation name="javafx.fxml.FXML" />
     </writeAnnotations>
   </component>

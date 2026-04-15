@@ -5,6 +5,7 @@ target/
 
 
 ### IntelliJ IDEA ###
+*.idea
 .idea/modules.xml
 .idea/jarRepositories.xml
 .idea/compiler.xml
@@ -49,8 +50,8 @@ build/
 /src/main/resources/config.properties
 
 
-/src/main/resources/com/avalansheee/patient_reminder_logger/view/Demo.fxml
-/src/main/java/com/avalansheee/patient_reminder_logger/controller/DemoController.java
-/src/main/java/com/avalansheee/patient_reminder_logger/model/dto/admin/DemoDTO.java
-/src/main/java/com/avalansheee/patient_reminder_logger/util/DemoUtil.java
+/src/main/resources/com/enginertugrul/implant_tracker/view/Demo.fxml
+/src/main/java/com/enginertugrul/implant_tracker/controller/DemoController.java
+/src/main/java/com/enginertugrul/implant_tracker/model/dto/admin/DemoDTO.java
+/src/main/java/com/enginertugrul/implant_tracker/util/DemoUtil.java
 /src/main/resources/logback-dev.xml

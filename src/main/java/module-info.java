@@ -1,4 +1,4 @@
-module com.avalansheee.patient_reminder_logger {
+module com.enginertugrul.implant_tracker {
 
     requires mysql.connector.j;
     requires javafx.media;
@@ -13,17 +13,17 @@ module com.avalansheee.patient_reminder_logger {
     requires org.slf4j;
     requires javafx.fxml;
 
-    opens com.avalansheee.patient_reminder_logger to javafx.fxml;
-    exports com.avalansheee.patient_reminder_logger;
-    exports com.avalansheee.patient_reminder_logger.controller;
-    opens com.avalansheee.patient_reminder_logger.controller to javafx.fxml;
-    exports com.avalansheee.patient_reminder_logger.controller.alert;
-    opens com.avalansheee.patient_reminder_logger.controller.alert to javafx.fxml;
-    opens com.avalansheee.patient_reminder_logger.model.entity to javafx.base, org.hibernate.orm.core;
+    opens com.enginertugrul.implant_tracker to javafx.fxml;
+    exports com.enginertugrul.implant_tracker;
+    exports com.enginertugrul.implant_tracker.controller;
+    opens com.enginertugrul.implant_tracker.controller to javafx.fxml;
+    exports com.enginertugrul.implant_tracker.controller.alert;
+    opens com.enginertugrul.implant_tracker.controller.alert to javafx.fxml;
+    opens com.enginertugrul.implant_tracker.model.entity to javafx.base, org.hibernate.orm.core;
     opens db.migration;
-    exports com.avalansheee.patient_reminder_logger.model.dto.admin;
-    exports com.avalansheee.patient_reminder_logger.model.dto.appointment;
-    exports com.avalansheee.patient_reminder_logger.model.dto.patient;
-    exports com.avalansheee.patient_reminder_logger.controller.interactive;
-    opens com.avalansheee.patient_reminder_logger.controller.interactive to javafx.fxml;
+    exports com.enginertugrul.implant_tracker.model.dto.admin;
+    exports com.enginertugrul.implant_tracker.model.dto.appointment;
+    exports com.enginertugrul.implant_tracker.model.dto.patient;
+    exports com.enginertugrul.implant_tracker.controller.interactive;
+    opens com.enginertugrul.implant_tracker.controller.interactive to javafx.fxml;
 }

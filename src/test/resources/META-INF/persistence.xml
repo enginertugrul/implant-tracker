@@ -6,9 +6,9 @@
 
     <persistence-unit name="test" transaction-type="RESOURCE_LOCAL">
 
-        <class>com.avalansheee.patient_reminder_logger.model.entity.Admin</class>
-        <class>com.avalansheee.patient_reminder_logger.model.entity.Patient</class>
-        <class>com.avalansheee.patient_reminder_logger.model.entity.Appointment</class>
+        <class>com.enginertugrul.implant_tracker.model.entity.Admin</class>
+        <class>com.enginertugrul.implant_tracker.model.entity.Patient</class>
+        <class>com.enginertugrul.implant_tracker.model.entity.Appointment</class>
 
         <properties>
             <!-- JDBC configuration for H2 in-memory -->
@@ -28,9 +28,9 @@
 
     <persistence-unit name="broken" transaction-type="RESOURCE_LOCAL">
 
-        <class>com.avalansheee.patient_reminder_logger.model.entity.Admin</class>
-        <class>com.avalansheee.patient_reminder_logger.model.entity.Patient</class>
-        <class>com.avalansheee.patient_reminder_logger.model.entity.Appointment</class>
+        <class>com.enginertugrul.implant_tracker.model.entity.Admin</class>
+        <class>com.enginertugrul.implant_tracker.model.entity.Patient</class>
+        <class>com.enginertugrul.implant_tracker.model.entity.Appointment</class>
 
         <properties>
             <!-- JDBC configuration for H2 in-memory -->

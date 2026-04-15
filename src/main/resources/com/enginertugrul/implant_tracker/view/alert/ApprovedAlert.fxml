@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+
+<BorderPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0" prefWidth="458.0" stylesheets="@../../styles/alert/Alert.css" xmlns="http://javafx.com/javafx/21.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.enginertugrul.implant_tracker.controller.alert.ApprovedAlertController">
+
+    <top>
+        <HBox fx:id="titlePane" prefWidth="458.0">
+            <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../../images/app-bar-logo.png" />
+                <HBox.margin>
+                    <Insets left="5.0" />
+                </HBox.margin>
+            </ImageView>
+            <Label fx:id="apprTitleLabel" prefHeight="19.0" prefWidth="284.0" text="Başlık" textFill="WHITE">
+                <HBox.margin>
+                    <Insets left="3.0" top="3.0" />
+                </HBox.margin>
+            </Label>
+            <MFXButton id="closeButton" fx:id="closeButton" prefHeight="25.0" prefWidth="25.0" text="">
+                <HBox.margin>
+                    <Insets left="103.0" top="1.0" />
+                </HBox.margin>
+            </MFXButton>
+        </HBox>
+    </top>
+
+    <center>
+        <AnchorPane id="apprCenterPane" prefHeight="200.0" prefWidth="200.0" stylesheets="@../../styles/alert/ApprovedAlert.css" BorderPane.alignment="CENTER">
+            <ImageView fitHeight="64.0" fitWidth="64.0" layoutX="27.0" layoutY="32.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../../images/approved.png" />
+            </ImageView>
+            <Label id="headerLabel" fx:id="apprHeaderLabel" alignment="CENTER" layoutX="116.0" layoutY="24.0" prefHeight="17.0" prefWidth="299.0" text="Gövde Başlığı" />
+            <Label id="bodyLabel" fx:id="apprBodyLabel" alignment="TOP_LEFT" layoutX="116.0" layoutY="60.0" prefHeight="70.0" prefWidth="325.0" text="Gövde Metni" />
+            <Separator layoutX="116.0" layoutY="41.0" prefHeight="11.0" prefWidth="297.0" />
+            <MFXButton fx:id="okButton" layoutX="320.0" layoutY="150.0" styleClass="default-alert-button" text="Tamam" />
+        </AnchorPane>
+    </center>
+
+</BorderPane>
