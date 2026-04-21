@@ -1,5 +1,4 @@
-package com.enginertugrul.implant_tracker.persistence;
-import com.enginertugrul.implant_tracker.DatabaseConfig;
+package com.enginertugrul.implant_tracker.config;
 import jakarta.persistence.SharedCacheMode;
 import jakarta.persistence.ValidationMode;
 import jakarta.persistence.spi.ClassTransformer;

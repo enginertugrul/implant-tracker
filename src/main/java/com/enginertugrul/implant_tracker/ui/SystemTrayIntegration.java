@@ -1,4 +1,4 @@
-package com.enginertugrul.implant_tracker.util;
+package com.enginertugrul.implant_tracker.ui;
 
 import javafx.application.Platform;
 import javafx.stage.Stage;
@@ -9,7 +9,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.InputStream;
 
-public class SystemTrayManager {
+public class SystemTrayIntegration {
 
     private static TrayIcon trayIcon;
 
@@ -19,7 +19,7 @@ public class SystemTrayManager {
 
         if (trayIcon != null) return;
 
-        try (InputStream is = SystemTrayManager.class.getResourceAsStream(iconPath)) {
+        try (InputStream is = SystemTrayIntegration.class.getResourceAsStream(iconPath)) {
 
             Image image = null;
 

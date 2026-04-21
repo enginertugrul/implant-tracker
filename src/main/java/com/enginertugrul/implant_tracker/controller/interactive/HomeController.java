@@ -1,17 +1,18 @@
 package com.enginertugrul.implant_tracker.controller.interactive;
 
-import com.enginertugrul.implant_tracker.*;
 import com.enginertugrul.implant_tracker.di.InjectService;
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
-import com.enginertugrul.implant_tracker.Alert;
+import com.enginertugrul.implant_tracker.enums.ViewFile;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
+import com.enginertugrul.implant_tracker.ui.alert.Alert;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AlarmedAppointmentDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentViewDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.UpcomingAppointmentDTO;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientViewDTO;
 import com.enginertugrul.implant_tracker.service.appointment.IAppointmentService;
 import com.enginertugrul.implant_tracker.service.patient.IPatientService;
+import com.enginertugrul.implant_tracker.ui.alert.AlertType;
 import com.enginertugrul.implant_tracker.util.DateUtil;
-import com.enginertugrul.implant_tracker.util.JavaFXUtil;
+import com.enginertugrul.implant_tracker.ui.util.TextFormatterUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXRadioButton;
 import io.github.palexdev.materialfx.controls.MFXTextField;
@@ -252,7 +253,7 @@ public class HomeController extends InteractiveController {
                     if (!HomeController.this.highlightRecordDateColumn) {
                         getStyleClass().add("appointment-table-loaded-by-column");
                     }
-                    setText(JavaFXUtil.formatPhoneNumber(item));
+                    setText(TextFormatterUtil.formatPhoneNumber(item));
                 }
             }
         });
@@ -589,7 +590,7 @@ public class HomeController extends InteractiveController {
                     setText(null);
                     getStyleClass().remove("appointment-table-loaded-by-column");
                 } else {
-                    setText(JavaFXUtil.formatPhoneNumber(item));
+                    setText(TextFormatterUtil.formatPhoneNumber(item));
                 }
             }
         });
@@ -796,24 +797,26 @@ public class HomeController extends InteractiveController {
 
     private void setupSearchBar() {
 
-        final ToggleGroup toggleGroup = new ToggleGroup();
-        nameRadioButton.toggleGroupProperty().set(toggleGroup);
-        citizenRadioButton.toggleGroupProperty().set(toggleGroup);
+        final ToggleGroup searchToggleGroup = new ToggleGroup();
+        nameRadioButton.toggleGroupProperty().set(searchToggleGroup);
+        citizenRadioButton.toggleGroupProperty().set(searchToggleGroup);
 
-        toggleGroup.selectedToggleProperty().addListener( (obs, oldVal, newVal) -> {
+        ChangeListener<Toggle> searchTypeListener = (obs, oldVal, newVal) -> {
 
             if (newVal == nameRadioButton) {
                 searchMode = true;
-                JavaFXUtil.clearTextFormatter(searchField);
+                TextFormatterUtil.clearTextFormatter(searchField);
                 searchField.setFloatingText("Ad/Soyada göre ara...");
             } else {
                 searchMode = false;
-                JavaFXUtil.setNumericTextFormatter( searchField,11,true);
+                TextFormatterUtil.setNumericTextFormatter( searchField,11,true);
                 searchField.setFloatingText("TCKN göre ara...");
             }
             searchField.clear();
 
-        });
+        };
+        searchToggleGroup.selectedToggleProperty().addListener(searchTypeListener);
+        eventHandlerRemovers.add( ()-> searchToggleGroup.selectedToggleProperty().removeListener(searchTypeListener) );
 
 
         ChangeListener<String> searchListener = (observableValue, oldValue, newValue) -> {
@@ -1044,7 +1047,6 @@ public class HomeController extends InteractiveController {
     protected void disposeEventHandlers() {
         eventHandlerRemovers.forEach(Runnable::run);
         eventHandlerRemovers.clear();
-        nullifyControllerFields();
     }
 
 

@@ -1,4 +1,4 @@
-package com.enginertugrul.implant_tracker.util;
+package com.enginertugrul.implant_tracker.ui.util;
 
 import io.github.palexdev.materialfx.controls.MFXCheckbox;
 

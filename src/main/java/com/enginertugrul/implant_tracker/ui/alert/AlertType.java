@@ -1,4 +1,4 @@
-package com.enginertugrul.implant_tracker;
+package com.enginertugrul.implant_tracker.ui.alert;
 
 import lombok.Getter;
 

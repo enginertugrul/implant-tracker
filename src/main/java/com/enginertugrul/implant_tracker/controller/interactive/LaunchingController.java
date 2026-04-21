@@ -1,11 +1,15 @@
 package com.enginertugrul.implant_tracker.controller.interactive;
 
 
+import com.enginertugrul.implant_tracker.di.InjectService;
+import com.enginertugrul.implant_tracker.enums.ViewFile;
+import com.enginertugrul.implant_tracker.service.admin.IAdminService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
 
@@ -19,6 +23,10 @@ public class LaunchingController extends InteractiveController {
     private String baseText = "Uygulama Başlatılıyor";
     private int dots = 3;
     private boolean decreasing = true;
+
+
+    @InjectService
+    private IAdminService adminService;
 
     @FXML
     private void initialize(){
@@ -34,6 +42,14 @@ public class LaunchingController extends InteractiveController {
         dotsTimeline = new Timeline(new KeyFrame(Duration.millis(400), e -> updateDots()));
         dotsTimeline.setCycleCount(Timeline.INDEFINITE);
         dotsTimeline.play();
+    }
+
+
+    public void routeToInitialView(Stage primaryStage) {
+        long adminCount = adminService.getAdminCount();
+        ViewFile viewFile = (adminCount == 0) ? ViewFile.ADMIN_PANEL_PAGE
+                : ViewFile.HOME_PAGE;
+        switchScene(primaryStage, viewFile);
     }
 
     private void updateDots() {

@@ -1,6 +1,6 @@
 package com.enginertugrul.implant_tracker.service.integration;
 
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentViewDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentReminderSummaryDTO;
@@ -1225,7 +1225,7 @@ class AppointmentServiceImplIT {
     class ErrorHandlingTests {
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during create")
+        @DisplayName("Should wrap exception in ServiceException during create")
         void shouldWrapExceptionsDuringCreate() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1245,7 +1245,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during update")
+        @DisplayName("Should wrap exception in ServiceException during update")
         void shouldWrapExceptionsDuringUpdate() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1265,7 +1265,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during delete")
+        @DisplayName("Should wrap exception in ServiceException during delete")
         void shouldWrapExceptionsDuringDelete() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1277,7 +1277,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during count query")
+        @DisplayName("Should wrap exception in ServiceException during count query")
         void shouldWrapExceptionsDuringCountQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1289,7 +1289,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during date query")
+        @DisplayName("Should wrap exception in ServiceException during date query")
         void shouldWrapExceptionsDuringDateQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1301,7 +1301,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during patient query")
+        @DisplayName("Should wrap exception in ServiceException during patient query")
         void shouldWrapExceptionsDuringPatientQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1313,7 +1313,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during notified query")
+        @DisplayName("Should wrap exception in ServiceException during notified query")
         void shouldWrapExceptionsDuringNotifiedQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1325,7 +1325,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during registered days query")
+        @DisplayName("Should wrap exception in ServiceException during registered days query")
         void shouldWrapExceptionsDuringRegisteredDaysQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1337,7 +1337,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during reminder appointments query")
+        @DisplayName("Should wrap exception in ServiceException during reminder appointments query")
         void shouldWrapExceptionsDuringReminderAppointmentsQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1349,7 +1349,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during overlap query")
+        @DisplayName("Should wrap exception in ServiceException during overlap query")
         void shouldWrapExceptionsDuringOverlapQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();
@@ -1364,7 +1364,7 @@ class AppointmentServiceImplIT {
         }
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during appointment details query")
+        @DisplayName("Should wrap exception in ServiceException during appointment details query")
         void shouldWrapExceptionsDuringAppointmentDetailsQuery() {
             // Given
             AppointmentServiceImpl brokenService = createBrokenService();

@@ -1,4 +1,4 @@
-package com.enginertugrul.implant_tracker.exceptions;
+package com.enginertugrul.implant_tracker.exception;
 
 public class DuplicatePatientException extends RuntimeException {
     public DuplicatePatientException(String message) {

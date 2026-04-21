@@ -1,13 +1,15 @@
 package com.enginertugrul.implant_tracker.controller.interactive;
 
 
-import com.enginertugrul.implant_tracker.*;
 import com.enginertugrul.implant_tracker.di.InjectService;
-import com.enginertugrul.implant_tracker.exceptions.AuthenticationException;
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
+import com.enginertugrul.implant_tracker.enums.ViewFile;
+import com.enginertugrul.implant_tracker.exception.AuthenticationException;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.admin.AdminFormDTO;
 import com.enginertugrul.implant_tracker.service.admin.IAdminService;
 
+import com.enginertugrul.implant_tracker.ui.alert.Alert;
+import com.enginertugrul.implant_tracker.ui.alert.AlertType;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXPasswordField;
 import io.github.palexdev.materialfx.controls.MFXTextField;
@@ -151,7 +153,6 @@ public class LoginController extends InteractiveController {
     protected void disposeEventHandlers() {
         eventHandlerRemovers.forEach(Runnable::run);
         eventHandlerRemovers.clear();
-        nullifyControllerFields();
     }
 
 

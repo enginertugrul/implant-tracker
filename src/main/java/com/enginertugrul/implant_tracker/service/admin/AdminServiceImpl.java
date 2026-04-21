@@ -2,9 +2,9 @@ package com.enginertugrul.implant_tracker.service.admin;
 
 
 
-import com.enginertugrul.implant_tracker.exceptions.AuthenticationException;
-import com.enginertugrul.implant_tracker.exceptions.DuplicateAdminException;
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
+import com.enginertugrul.implant_tracker.exception.AuthenticationException;
+import com.enginertugrul.implant_tracker.exception.DuplicateAdminException;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.admin.AdminFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.admin.AdminViewDTO;
 import com.enginertugrul.implant_tracker.model.entity.Admin;

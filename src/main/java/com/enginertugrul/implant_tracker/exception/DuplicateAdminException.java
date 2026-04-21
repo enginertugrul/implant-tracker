@@ -1,4 +1,4 @@
-package com.enginertugrul.implant_tracker.exceptions;
+package com.enginertugrul.implant_tracker.exception;
 
 public class DuplicateAdminException extends RuntimeException {
     public DuplicateAdminException() {

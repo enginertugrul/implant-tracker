@@ -1,4 +1,4 @@
-package com.enginertugrul.implant_tracker.service;
+package com.enginertugrul.implant_tracker.util;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,14 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
-public class DatabaseBackupService {
+public class DatabaseBackupUtil {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(DatabaseBackupService.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(DatabaseBackupUtil.class);
 
 
     public static void backupDB(Path targetPath) throws IOException, InterruptedException {
         Properties props = new Properties();
-        try (InputStream input = DatabaseBackupService.class.getClassLoader().getResourceAsStream("config.properties")) {
+        try (InputStream input = DatabaseBackupUtil.class.getClassLoader().getResourceAsStream("config.properties")) {
             if (input == null) {
                 throw new IOException("config.properties not found");
             }

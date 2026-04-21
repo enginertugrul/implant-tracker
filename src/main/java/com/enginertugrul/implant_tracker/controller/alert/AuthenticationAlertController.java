@@ -1,8 +1,8 @@
 package com.enginertugrul.implant_tracker.controller.alert;
 
-import com.enginertugrul.implant_tracker.Alert;
+import com.enginertugrul.implant_tracker.ui.alert.Alert;
 import com.enginertugrul.implant_tracker.di.InjectService;
-import com.enginertugrul.implant_tracker.exceptions.AuthenticationException;
+import com.enginertugrul.implant_tracker.exception.AuthenticationException;
 import com.enginertugrul.implant_tracker.model.dto.admin.AdminFormDTO;
 import com.enginertugrul.implant_tracker.service.admin.IAdminService;
 import io.github.palexdev.materialfx.controls.MFXButton;

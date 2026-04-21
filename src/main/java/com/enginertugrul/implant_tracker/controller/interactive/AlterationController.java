@@ -2,16 +2,22 @@ package com.enginertugrul.implant_tracker.controller.interactive;
 
 
 
-import com.enginertugrul.implant_tracker.*;
-import com.enginertugrul.implant_tracker.Alert;
+import com.enginertugrul.implant_tracker.ui.alert.Alert;
 import com.enginertugrul.implant_tracker.di.InjectService;
-import com.enginertugrul.implant_tracker.exceptions.DuplicatePatientException;
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
+import com.enginertugrul.implant_tracker.enums.DropdownOption;
+import com.enginertugrul.implant_tracker.enums.ViewFile;
+import com.enginertugrul.implant_tracker.exception.DuplicatePatientException;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentViewDTO;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientFormDTO;
 import com.enginertugrul.implant_tracker.service.appointment.IAppointmentService;
 import com.enginertugrul.implant_tracker.service.patient.IPatientService;
+import com.enginertugrul.implant_tracker.ui.alert.AlertType;
+import com.enginertugrul.implant_tracker.ui.util.CheckBoxUtil;
+import com.enginertugrul.implant_tracker.ui.util.DropdownOptionUtil;
+import com.enginertugrul.implant_tracker.ui.util.TextFormatterUtil;
+import com.enginertugrul.implant_tracker.ui.InputValidator;
 import com.enginertugrul.implant_tracker.util.*;
 import io.github.palexdev.materialfx.controls.*;
 
@@ -109,15 +115,15 @@ public class AlterationController extends InteractiveController {
         enableCloseOnButton(closeButton);
 
 
-        JavaFXUtil.setPhoneNumberFormatter(phoneNumberField);
-        JavaFXUtil.setNumericTextFormatter(citizenNumberField, 11, true);
-        JavaFXUtil.setNumericTextFormatter(updateScheduledDaysField, 3, false);
+        TextFormatterUtil.setPhoneNumberFormatter(phoneNumberField);
+        TextFormatterUtil.setNumericTextFormatter(citizenNumberField, 11, true);
+        TextFormatterUtil.setNumericTextFormatter(updateScheduledDaysField, 3, false);
 
-        FileUtil.loadOptions(DataFile.DOCTOR_NAMES, getClass(), this::popUpAlert);
-        doctorChoiceBox.setItems(DataFile.DOCTOR_NAMES.getObs());
+        DropdownOptionUtil.loadOptions(DropdownOption.DOCTOR_NAMES, getClass(), this::popUpAlert);
+        doctorChoiceBox.setItems(DropdownOption.DOCTOR_NAMES.getObs());
 
-        FileUtil.loadOptions(DataFile.IMPLANT_BRANDS, getClass(), this::popUpAlert);
-        implantBrandChoiceBox.setItems(DataFile.IMPLANT_BRANDS.getObs());
+        DropdownOptionUtil.loadOptions(DropdownOption.IMPLANT_BRANDS, getClass(), this::popUpAlert);
+        implantBrandChoiceBox.setItems(DropdownOption.IMPLANT_BRANDS.getObs());
 
         setupButtons();
 
@@ -136,7 +142,7 @@ public class AlterationController extends InteractiveController {
     private void setupPatientFields() {
         patientNameField.setText(appointmentViewDTO.getFullName());
 
-        String formattedPhone = JavaFXUtil.formatPhoneNumber(appointmentViewDTO.getPhoneNumber());
+        String formattedPhone = TextFormatterUtil.formatPhoneNumber(appointmentViewDTO.getPhoneNumber());
         phoneNumberField.setText(formattedPhone);
         citizenNumberField.setText(appointmentViewDTO.getCitizenNumber().toString());
     }
@@ -263,8 +269,8 @@ public class AlterationController extends InteractiveController {
 
     private void setupButtons() {
 
-        configureDoctorButton.setOnAction(e-> FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES,this::popUpAlert , "Alteration.css"));
-        configureBrandButton.setOnAction(e-> FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert, "Alteration.css"));
+        configureDoctorButton.setOnAction(e-> DropdownOptionUtil.handleConfigureOptions(DropdownOption.DOCTOR_NAMES,this::popUpAlert , "Alteration.css"));
+        configureBrandButton.setOnAction(e-> DropdownOptionUtil.handleConfigureOptions(DropdownOption.IMPLANT_BRANDS, this::popUpAlert, "Alteration.css"));
         alterAppointmentButton.setOnAction(e -> handleAlterAppointment());
         alterPatientButton.setOnAction(e -> handleAlterPatient());
         goHistoryButton.setOnAction(e -> handleGoHistory());
@@ -501,7 +507,5 @@ public class AlterationController extends InteractiveController {
         inputControlListenerRemovers.forEach(Runnable::run);
         inputControlListenerRemovers.clear();
 
-        nullifyControllerFields();
     }
 }
-

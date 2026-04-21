@@ -2,10 +2,10 @@ package com.enginertugrul.implant_tracker.di;
 
 import java.lang.reflect.Field;
 
-public final class InjectionSupport {
-    private InjectionSupport() {}
+public final class DependencyInjector {
+    private DependencyInjector() {}
 
-    public static void wire(Object controller) {
+    public static void injectDependencies(Object controller) {
         ServiceLocator locator = ServiceLocator.getInstance();
         for (Field field : controller.getClass().getDeclaredFields()) {
             if (!field.isAnnotationPresent(InjectService.class)) continue;

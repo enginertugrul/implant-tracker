@@ -1,8 +1,8 @@
 package com.enginertugrul.implant_tracker.service.integration;
 
 
-import com.enginertugrul.implant_tracker.exceptions.DuplicatePatientException;
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
+import com.enginertugrul.implant_tracker.exception.DuplicatePatientException;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientViewDTO;
 import com.enginertugrul.implant_tracker.repository.patient.IPatientRepository;
@@ -595,7 +595,7 @@ class PatientServiceImplIT {
 
 
         @Test
-        @DisplayName("Should wrap exceptions in ServiceException during count query for search pagination")
+        @DisplayName("Should wrap exception in ServiceException during count query for search pagination")
         void shouldThrowServiceException() {
 
             brokenService = createBrokenService();

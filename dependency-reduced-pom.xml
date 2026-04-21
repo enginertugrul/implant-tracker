@@ -25,7 +25,7 @@
               <shadedArtifactAttached>true</shadedArtifactAttached>
               <transformers>
                 <transformer>
-                  <mainClass>com.enginertugrul.implant_tracker.AppForJar</mainClass>
+                  <mainClass>com.enginertugrul.implant_tracker.Launcher</mainClass>
                 </transformer>
                 <transformer />
               </transformers>
@@ -66,7 +66,7 @@
           <execution>
             <id>default-cli</id>
             <configuration>
-              <mainClass>com.enginertugrul.patient_reminder_logger/com.enginertugrul.implant_tracker.MainApp</mainClass>
+              <mainClass>com.enginertugrul.implant_tracker/com.enginertugrul.implant_tracker.Launcher</mainClass>
               <launcher>app</launcher>
               <jlinkZipName>app</jlinkZipName>
               <jlinkImageName>app</jlinkImageName>

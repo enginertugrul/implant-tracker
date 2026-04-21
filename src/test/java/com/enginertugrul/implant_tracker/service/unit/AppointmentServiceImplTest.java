@@ -1,6 +1,6 @@
 package com.enginertugrul.implant_tracker.service.unit;
 
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AlarmedAppointmentDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentReminderSummaryDTO;

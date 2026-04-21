@@ -1,6 +1,6 @@
 package com.enginertugrul.implant_tracker.controller;
 
-import com.enginertugrul.implant_tracker.util.SystemTrayManager;
+import com.enginertugrul.implant_tracker.ui.SystemTrayIntegration;
 import io.github.palexdev.materialfx.controls.MFXButton;
 
 
@@ -8,10 +8,7 @@ import javafx.scene.layout.*;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,7 +17,6 @@ public abstract class BaseController {
 
     private final List<Runnable> titleBarEventHandlerRemovers = new ArrayList<>();
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(BaseController.class);
 
     private double xOffset = 0;
     private double yOffset = 0;
@@ -68,8 +64,8 @@ public abstract class BaseController {
     protected void enableHideToTrayOnButton(MFXButton toTrayButton) {
         toTrayButton.setOnAction(e -> {
             Stage stage = (Stage) toTrayButton.getScene().getWindow();
-            SystemTrayManager.setup(stage, "İmplant Takibi", "/com/enginertugrul/implant_tracker/images/app-logo.png");
-            SystemTrayManager.hideToTray(stage);
+            SystemTrayIntegration.setup(stage, "İmplant Takibi", "/com/enginertugrul/implant_tracker/images/app-logo.png");
+            SystemTrayIntegration.hideToTray(stage);
         });
         titleBarEventHandlerRemovers.add(() -> toTrayButton.setOnAction(null));
     }
@@ -129,21 +125,6 @@ public abstract class BaseController {
         titleBarEventHandlerRemovers.clear();
     }
 
-    protected void nullifyControllerFields() {
-        for (Field field : this.getClass().getDeclaredFields()) {
-            if (field.getType() == Logger.class) {
-                continue;
-            }
-            field.setAccessible(true);
-            try {
-                if (field.get(this) != null) {
-                    field.set(this, null);
-                }
-            } catch (IllegalAccessException e) {
-                LOGGER.error("Could not set field {}.", field.getName(), e);
-            }
-        }
-    }
 
 
 }

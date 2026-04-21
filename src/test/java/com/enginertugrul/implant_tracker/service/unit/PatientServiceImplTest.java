@@ -1,7 +1,7 @@
 package com.enginertugrul.implant_tracker.service.unit;
 
-import com.enginertugrul.implant_tracker.exceptions.DuplicatePatientException;
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
+import com.enginertugrul.implant_tracker.exception.DuplicatePatientException;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientViewDTO;
 import com.enginertugrul.implant_tracker.model.entity.Patient;

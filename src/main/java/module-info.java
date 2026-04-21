@@ -26,4 +26,11 @@ module com.enginertugrul.implant_tracker {
     exports com.enginertugrul.implant_tracker.model.dto.patient;
     exports com.enginertugrul.implant_tracker.controller.interactive;
     opens com.enginertugrul.implant_tracker.controller.interactive to javafx.fxml;
+    exports com.enginertugrul.implant_tracker.config;
+    opens com.enginertugrul.implant_tracker.config to javafx.fxml;
+    exports com.enginertugrul.implant_tracker.enums;
+    opens com.enginertugrul.implant_tracker.enums to javafx.fxml;
+    opens com.enginertugrul.implant_tracker.ui to javafx.fxml;
+    exports com.enginertugrul.implant_tracker.ui.alert;
+    opens com.enginertugrul.implant_tracker.ui.alert to javafx.fxml;
 }

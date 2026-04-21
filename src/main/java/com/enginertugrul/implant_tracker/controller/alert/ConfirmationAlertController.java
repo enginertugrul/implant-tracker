@@ -1,7 +1,7 @@
 package com.enginertugrul.implant_tracker.controller.alert;
 
 
-import com.enginertugrul.implant_tracker.Alert;
+import com.enginertugrul.implant_tracker.ui.alert.Alert;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;

@@ -1,4 +1,4 @@
-package com.enginertugrul.implant_tracker.util;
+package com.enginertugrul.implant_tracker.ui;
 
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;

@@ -1,25 +1,16 @@
-package com.enginertugrul.implant_tracker.util;
+package com.enginertugrul.implant_tracker.ui.util;
 
-import com.enginertugrul.implant_tracker.DatabaseConfig;
 import io.github.palexdev.materialfx.controls.MFXTextField;
-import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.*;
 import java.util.function.UnaryOperator;
 
-public class JavaFXUtil {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(JavaFXUtil.class);
+public class TextFormatterUtil {
 
 
 
-    public static void setNumericTextFormatter(TextField textField, int maxLength,boolean restrictZeroForInitial) {
+    public static void setNumericTextFormatter(TextField textField, int maxLength, boolean restrictZeroForInitial) {
         TextFormatter<Void> numericTextFormatter = new TextFormatter<>(c -> {
             String newText = c.getControlNewText();
 
@@ -32,7 +23,7 @@ public class JavaFXUtil {
                 return null;
             }
         });
-       applyTextFormatter(textField,numericTextFormatter);
+        applyTextFormatter(textField,numericTextFormatter);
     }
 
 
@@ -158,29 +149,4 @@ public class JavaFXUtil {
     }
 
 
-    public static void popAppCrashAlert() {
-        String crashMessage = "Uygulama beklenmedik bir hatayla karşılaştı. Lütfen yazılım sağlayıcınızla iletişime geçiniz.";
-        String contactEmail = "";
-
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("");
-        alert.setHeaderText("Hata");
-
-
-        try(InputStream input = DatabaseConfig.class.getClassLoader().getResourceAsStream("config.properties")) {
-            Properties prop = new Properties();
-            prop.load(input);
-            contactEmail = prop.getProperty("dev.email");
-        } catch (IOException ioe) {
-            LOGGER.error("Unable to load config.properties", ioe);
-            alert.setContentText(crashMessage);
-            alert.showAndWait();
-        }
-
-        alert.setContentText(crashMessage + "\n" + contactEmail);
-        alert.showAndWait();
-    }
-
-
-    }
-
+}

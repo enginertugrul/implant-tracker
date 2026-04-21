@@ -1,16 +1,22 @@
 package com.enginertugrul.implant_tracker.controller.interactive;
 
 
-import com.enginertugrul.implant_tracker.*;
-import com.enginertugrul.implant_tracker.Alert;
+import com.enginertugrul.implant_tracker.ui.InputValidator;
+import com.enginertugrul.implant_tracker.ui.alert.Alert;
 import com.enginertugrul.implant_tracker.di.InjectService;
-import com.enginertugrul.implant_tracker.exceptions.DuplicatePatientException;
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
+import com.enginertugrul.implant_tracker.enums.DropdownOption;
+import com.enginertugrul.implant_tracker.enums.ViewFile;
+import com.enginertugrul.implant_tracker.exception.DuplicatePatientException;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientViewDTO;
 import com.enginertugrul.implant_tracker.service.appointment.IAppointmentService;
 import com.enginertugrul.implant_tracker.service.patient.IPatientService;
+import com.enginertugrul.implant_tracker.ui.alert.AlertType;
+import com.enginertugrul.implant_tracker.ui.util.CheckBoxUtil;
+import com.enginertugrul.implant_tracker.ui.util.DropdownOptionUtil;
+import com.enginertugrul.implant_tracker.ui.util.TextFormatterUtil;
 import com.enginertugrul.implant_tracker.util.*;
 import io.github.palexdev.materialfx.controls.*;
 import io.github.palexdev.materialfx.controls.cell.MFXListCell;
@@ -132,15 +138,15 @@ public class InsertionController extends InteractiveController {
         patientPagination.currentPageIndexProperty().addListener(patientPaginationListener);
         eventHandlerRemovers.add( ()-> patientPagination.currentPageIndexProperty().removeListener(patientPaginationListener) );
 
-        FileUtil.loadOptions(DataFile.DOCTOR_NAMES, getClass(), this::popUpAlert);
-        doctorChoiceBox.setItems(DataFile.DOCTOR_NAMES.getObs());
+        DropdownOptionUtil.loadOptions(DropdownOption.DOCTOR_NAMES, getClass(), this::popUpAlert);
+        doctorChoiceBox.setItems(DropdownOption.DOCTOR_NAMES.getObs());
 
-        FileUtil.loadOptions(DataFile.IMPLANT_BRANDS, getClass(), this::popUpAlert);
-        implantBrandChoiceBox.setItems(DataFile.IMPLANT_BRANDS.getObs());
+        DropdownOptionUtil.loadOptions(DropdownOption.IMPLANT_BRANDS, getClass(), this::popUpAlert);
+        implantBrandChoiceBox.setItems(DropdownOption.IMPLANT_BRANDS.getObs());
 
-        JavaFXUtil.setNumericTextFormatter(daysToAlarmField,3,false);
-        JavaFXUtil.setNumericTextFormatter(citizenNumberField,11,true);
-        JavaFXUtil.setPhoneNumberFormatter(phoneNumberField);
+        TextFormatterUtil.setNumericTextFormatter(daysToAlarmField,3,false);
+        TextFormatterUtil.setNumericTextFormatter(citizenNumberField,11,true);
+        TextFormatterUtil.setPhoneNumberFormatter(phoneNumberField);
 
         setupInputControls();
         setupSearchBar();
@@ -176,8 +182,8 @@ public class InsertionController extends InteractiveController {
 
 
 
-        configureBrandButton.setOnAction(e-> FileUtil.handleConfigureOptions(DataFile.IMPLANT_BRANDS, this::popUpAlert, "Insertion.css"));
-        configureDoctorButton.setOnAction( e-> FileUtil.handleConfigureOptions(DataFile.DOCTOR_NAMES, this::popUpAlert, "Insertion.css"));
+        configureBrandButton.setOnAction(e-> DropdownOptionUtil.handleConfigureOptions(DropdownOption.IMPLANT_BRANDS, this::popUpAlert, "Insertion.css"));
+        configureDoctorButton.setOnAction( e-> DropdownOptionUtil.handleConfigureOptions(DropdownOption.DOCTOR_NAMES, this::popUpAlert, "Insertion.css"));
         clearAppointmentFieldsButton.setOnAction(e -> clearAppointmentFields());
         searchButton.setOnAction(e -> handleSearch());
         resetPatientChoiceButton.setOnAction(e -> setInsertionPhaseTwo());
@@ -262,20 +268,26 @@ public class InsertionController extends InteractiveController {
         nameRadioButton.toggleGroupProperty().set(toggleGroup);
         citizenNumberRadioButton.toggleGroupProperty().set(toggleGroup);
 
-        toggleGroup.selectedToggleProperty().addListener( (obs, oldVal, newVal) -> {
+
+        ChangeListener<Toggle> searchTypeListener = (obs, oldVal, newVal) -> {
 
             if (newVal == nameRadioButton) {
                 searchMode = true;
-                JavaFXUtil.clearTextFormatter(searchField);
+                TextFormatterUtil.clearTextFormatter(searchField);
                 searchField.setFloatingText("Ad/Soyada göre ara...");
             } else {
                 searchMode = false;
-                JavaFXUtil.setNumericTextFormatter( searchField,11,true);
+                TextFormatterUtil.setNumericTextFormatter( searchField,11,true);
                 searchField.setFloatingText("TCKN göre ara...");
             }
             searchField.clear();
 
-        });
+        };
+
+        toggleGroup.selectedToggleProperty().addListener(searchTypeListener);
+        eventHandlerRemovers.add(()-> toggleGroup.selectedToggleProperty().removeListener(searchTypeListener));
+
+
 
 
         ChangeListener<String> searchFieldListener = (observableValue, oldValue, newValue) -> {
@@ -675,9 +687,10 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
 
     @Override
     protected void disposeEventHandlers() {
+        doctorChoiceBox.setItems(FXCollections.emptyObservableList());
+        implantBrandChoiceBox.setItems(FXCollections.emptyObservableList());
         eventHandlerRemovers.forEach(Runnable::run);
         eventHandlerRemovers.clear();
-        nullifyControllerFields();
     }
 }
 

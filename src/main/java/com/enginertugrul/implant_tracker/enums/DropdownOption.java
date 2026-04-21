@@ -1,11 +1,11 @@
-package com.enginertugrul.implant_tracker;
+package com.enginertugrul.implant_tracker.enums;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import lombok.Getter;
 
 @Getter
-public enum DataFile {
+public enum DropdownOption {
 
 
 
@@ -24,7 +24,7 @@ public enum DataFile {
     private final ObservableList<String> obs;
     private final String relativePath;
 
-    DataFile(String title , ObservableList<String> obs, String relativePath) {
+    DropdownOption(String title , ObservableList<String> obs, String relativePath) {
         this.title = title;
         this.obs = obs;
         this.relativePath = relativePath;

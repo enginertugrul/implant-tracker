@@ -1,7 +1,7 @@
 package com.enginertugrul.implant_tracker.util;
 
-import com.enginertugrul.implant_tracker.exceptions.ServiceException;
-import com.enginertugrul.implant_tracker.persistence.CustomPersistenceUnitInfo;
+import com.enginertugrul.implant_tracker.exception.ServiceException;
+import com.enginertugrul.implant_tracker.config.CustomPersistenceUnitInfo;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import org.hibernate.cfg.AvailableSettings;

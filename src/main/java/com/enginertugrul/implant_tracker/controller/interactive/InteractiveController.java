@@ -1,12 +1,12 @@
 package com.enginertugrul.implant_tracker.controller.interactive;
 
-import com.enginertugrul.implant_tracker.Alert;
-import com.enginertugrul.implant_tracker.ViewFile;
+import com.enginertugrul.implant_tracker.ui.alert.Alert;
+import com.enginertugrul.implant_tracker.enums.ViewFile;
 import com.enginertugrul.implant_tracker.controller.BaseController;
 import com.enginertugrul.implant_tracker.controller.alert.AlertController;
 import com.enginertugrul.implant_tracker.controller.alert.AuthenticationAlertController;
 import com.enginertugrul.implant_tracker.controller.alert.ConfirmationAlertController;
-import com.enginertugrul.implant_tracker.di.InjectionSupport;
+import com.enginertugrul.implant_tracker.di.DependencyInjector;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentViewDTO;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -48,7 +48,7 @@ public abstract class InteractiveController extends BaseController {
                 ((AlterationController)controller).loadPageWithData(appointmentViewDTO);
             }
 
-            InjectionSupport.wire(controller);
+            DependencyInjector.injectDependencies(controller);
 
             if(mainPane.getPrefWidth() == -1.0 && mainPane.getPrefHeight() == -1.0) { // if no preferred size is set on fxml, set fullscreen
                 stage.setWidth(SCREEN_WIDTH);
@@ -70,6 +70,7 @@ public abstract class InteractiveController extends BaseController {
             String fullPath = viewFile.getFileName();
             throw new RuntimeException( "Error during scene switch to " + fullPath.substring(fullPath.lastIndexOf("/")+1), e);
         }
+
     }
 
 
@@ -92,7 +93,7 @@ public abstract class InteractiveController extends BaseController {
             alertController.setupAlertLabels(alert);
 
             if (alertController instanceof AuthenticationAlertController) {
-                InjectionSupport.wire(alertController); // Auth alert requires AdminService.
+                DependencyInjector.injectDependencies(alertController); // Auth alert requires AdminService.
             }
 
             playSound(alert.getAlertType().getSoundFile());
