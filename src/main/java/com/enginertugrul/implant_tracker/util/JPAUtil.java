@@ -1,6 +1,5 @@
 package com.enginertugrul.implant_tracker.util;
 
-import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.config.CustomPersistenceUnitInfo;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
@@ -45,8 +44,7 @@ public class JPAUtil {
             try {
                 tx.rollback();
             } catch (Exception e) {
-                LOGGER.error("Exception occurred while rolling back transaction");
-                throw new ServiceException("İşlemi geri sararken");
+                LOGGER.error("Exception occurred while rolling back transaction" ,e);
             }
         }
     }

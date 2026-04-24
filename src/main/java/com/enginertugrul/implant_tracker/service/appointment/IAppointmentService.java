@@ -12,11 +12,11 @@ public interface IAppointmentService {
 
 
     int createAppointment(AppointmentFormDTO appointmentFormDTO, int patientId);
-    void deleteAppointment(Integer appointmentId);
+    void deleteAppointment(int appointmentId);
     void updateAppointment(AppointmentFormDTO updatedAppointmentForm,int appointmentId);
-    Long getNumberOfAppointmentsByStatus(Boolean status);
+    Long getNumberOfAppointmentsByStatus(boolean status);
     List<AppointmentViewDTO> getAppointmentsForChosenRecordDate(LocalDate chosenDate);
-    List<AppointmentViewDTO> getAppointmentsForPatient(Long citizenNumber,boolean status);
+    List<AppointmentViewDTO> getAppointmentsForPatient(long citizenNumber,boolean status);
     HashSet<Integer> getRegisteredDaysOfTheMonthAsInteger(YearMonth yearMonth);
     List<AppointmentViewDTO> getNotifiedAppointments(int pageIndex, int pageSize);
     AppointmentReminderSummaryDTO getReminderSummary(int daysLookAhead);

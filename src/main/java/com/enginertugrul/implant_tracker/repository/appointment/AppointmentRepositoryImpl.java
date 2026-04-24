@@ -19,7 +19,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
     }
 
     @Override
-    public void delete(Integer appointmentId , EntityManager em) {
+    public void delete(int appointmentId , EntityManager em) {
         try {
             Appointment managedAppointment = em.find(Appointment.class, appointmentId);
             if (managedAppointment == null) {
@@ -40,7 +40,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public Long countByStatus(Boolean status, EntityManager em) {
+    public Long countByStatus(boolean status, EntityManager em) {
 
         TypedQuery<Long> typedQuery = em.createQuery("""
                 SELECT COUNT(a) FROM Appointment a WHERE a.status =:status
@@ -93,7 +93,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public List<Appointment> getAppointmentsForPatient(Long citizenNumber, boolean status, EntityManager em) {
+    public List<Appointment> getAppointmentsForPatient(long citizenNumber, boolean status, EntityManager em) {
 
         EntityGraph<?> entityGraph = em.createEntityGraph(Appointment.class);
         entityGraph.addAttributeNodes("patient");
@@ -144,7 +144,7 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
     @Override
-    public Long getOverlapCount(LocalDate scheduledDate, String doctorName, EntityManager em) {
+    public long getOverlapCount(LocalDate scheduledDate, String doctorName, EntityManager em) {
 
         TypedQuery<Long> overlappedQuery = em.createQuery("""
         SELECT COUNT(a) FROM Appointment a

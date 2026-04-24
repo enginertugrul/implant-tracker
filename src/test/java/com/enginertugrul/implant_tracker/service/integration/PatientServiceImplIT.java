@@ -1,6 +1,7 @@
 package com.enginertugrul.implant_tracker.service.integration;
 
 
+import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
 import com.enginertugrul.implant_tracker.exception.DuplicatePatientException;
 import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientFormDTO;
@@ -24,7 +25,6 @@ class PatientServiceImplIT {
     private static EntityManagerFactory emf;
     private static IPatientRepository patientRepository;
 
-
     private PatientServiceImpl brokenService;
     private static PatientServiceImpl underTest;
 
@@ -32,8 +32,10 @@ class PatientServiceImplIT {
     @BeforeAll
     static void setUpBeforeClass() {
         emf = Persistence.createEntityManagerFactory("test");
+        TransactionRunner txRunner = new TransactionRunner(emf);
+
         patientRepository = new PatientRepositoryImpl();
-        underTest = new PatientServiceImpl(emf, patientRepository);
+        underTest = new PatientServiceImpl(txRunner, patientRepository);
     }
 
 
@@ -156,11 +158,11 @@ class PatientServiceImplIT {
 
 
         @Test
-        @DisplayName("Should throw ServiceException when citizenNumber is invalid / nonexistent")
+        @DisplayName("Should throw IllegalArgumentException when citizenNumber is invalid / nonexistent")
         void shouldThrowException_whenInvalidCitizenNumber() {
 
-            assertThatExceptionOfType(ServiceException.class)
-                    .isThrownBy( ()-> underTest.deletePatient(1234567L));
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy( ()-> underTest.deletePatient(99999999999L));
 
         }
 
@@ -672,8 +674,9 @@ class PatientServiceImplIT {
 
     PatientServiceImpl createBrokenService() {
         EntityManagerFactory brokenEmf = Persistence.createEntityManagerFactory("broken");
+        TransactionRunner brokenTxRunner = new TransactionRunner(brokenEmf);
         brokenEmf.close();
-        return new PatientServiceImpl(brokenEmf, patientRepository);
+        return new PatientServiceImpl(brokenTxRunner, patientRepository);
     }
 
 

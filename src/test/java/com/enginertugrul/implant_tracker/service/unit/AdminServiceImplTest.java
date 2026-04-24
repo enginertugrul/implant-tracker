@@ -1,5 +1,7 @@
 package com.enginertugrul.implant_tracker.service.unit;
 
+import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
+import com.enginertugrul.implant_tracker.transaction.TransactionalOperation;
 import com.enginertugrul.implant_tracker.exception.AuthenticationException;
 import com.enginertugrul.implant_tracker.exception.DuplicateAdminException;
 import com.enginertugrul.implant_tracker.exception.ServiceException;
@@ -9,7 +11,6 @@ import com.enginertugrul.implant_tracker.model.entity.Admin;
 import com.enginertugrul.implant_tracker.repository.admin.IAdminRepository;
 import com.enginertugrul.implant_tracker.security.PasswordHasher;
 import com.enginertugrul.implant_tracker.service.admin.AdminServiceImpl;
-import com.enginertugrul.implant_tracker.util.JPAUtil;
 
 import jakarta.persistence.FlushModeType;
 import org.hibernate.exception.ConstraintViolationException;
@@ -21,8 +22,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.EntityTransaction;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Field;
@@ -32,7 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 
-import static org.assertj.core.api.AssertionsForClassTypes.*;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -42,15 +41,13 @@ import static org.mockito.Mockito.*;
 class AdminServiceImplTest {
 
     @Mock
-    private EntityManagerFactory emfMock;
-    @Mock
     private EntityManager emMock;
-    @Mock
-    private EntityTransaction txMock;
     @Mock
     private IAdminRepository repoMock;
     @Mock
     private PasswordHasher passwordHasherMock;
+    @Mock
+    private TransactionRunner txRunnerMock;
 
     @InjectMocks
     private AdminServiceImpl underTest;
@@ -60,8 +57,15 @@ class AdminServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        lenient().when(emfMock.createEntityManager()).thenReturn(emMock);
-        lenient().when(emMock.getTransaction()).thenReturn(txMock);
+
+        lenient().when(txRunnerMock.executeInTransaction(any())).thenAnswer(invocation -> {
+            TransactionalOperation<?> operation = invocation.getArgument(0);
+            return operation.execute(emMock);
+        });
+        lenient().when(txRunnerMock.executeReadOnly(any())).thenAnswer(invocation -> {
+            TransactionalOperation<?> operation = invocation.getArgument(0);
+            return operation.execute(emMock);
+        });
     }
 
 
@@ -79,16 +83,14 @@ class AdminServiceImplTest {
 
             // When
             when(passwordHasherMock.hash(rawPassword)).thenReturn(hashedPassword);
-            underTest.register(dto);
-            InOrder inOrder = inOrder(emfMock, emMock, passwordHasherMock, txMock, repoMock);
             ArgumentCaptor<Admin> captor = ArgumentCaptor.forClass(Admin.class);
+            underTest.register(dto);
+
 
             // Then
-            inOrder.verify(passwordHasherMock).hash(rawPassword);
-            inOrder.verify(emfMock).createEntityManager();
-            inOrder.verify(emMock).getTransaction();
-            inOrder.verify(txMock).begin();
-            inOrder.verify(repoMock).save(captor.capture(), eq(emMock));
+            verify(passwordHasherMock).hash(rawPassword);
+            verify(txRunnerMock).executeInTransaction(any());
+            verify(repoMock).save(captor.capture(), eq(emMock));
 
             Admin saved = captor.getValue();
             assertThat(saved.getUsername())
@@ -96,29 +98,28 @@ class AdminServiceImplTest {
             assertThat(saved.getPasswordHash())
                     .isEqualTo(hashedPassword);
 
-            inOrder.verify(txMock).commit();
         }
 
         @Test
-        @DisplayName("Should throw DuplicateAdminException and rolls back tx when username already exists.")
+        @DisplayName("Should throw DuplicateAdminException when username already exists.")
         void register_whenUsernameExists_thenThrowsDuplicateException() {
 
             String rawPassword = "secret1";
-            AdminFormDTO dto = new AdminFormDTO("validUser", rawPassword);
+            String targetUsername = "valid_user";
+            AdminFormDTO dto = new AdminFormDTO(targetUsername, rawPassword);
             when(passwordHasherMock.hash(rawPassword)).thenReturn(hashedPassword);
 
 
-            doThrow(new ConstraintViolationException("dup", new SQLException(), "constraint")).when(repoMock).save(any(Admin.class), eq(emMock));
+            doThrow(new ConstraintViolationException("dup", new SQLException(), "constraint"))
+                    .when(repoMock).save( argThat(admin -> admin.getUsername().equals(targetUsername) ), eq(emMock));
 
             assertThatExceptionOfType(DuplicateAdminException.class)
                     .isThrownBy( ()-> underTest.register(dto));
 
-            verify(txMock).begin();
-            verify(txMock, never()).commit();
         }
 
         @Test
-        @DisplayName("Should throw ServiceException and rolls back tx when unexpected exception occurs during register()")
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during register()")
         void register_whenUnexpected_thenThrowsServiceException() {
 
             String rawPassword = "rawPass";
@@ -128,14 +129,9 @@ class AdminServiceImplTest {
 
             doThrow(new RuntimeException()).when(repoMock).save(any(Admin.class), eq(emMock));
 
-            try (MockedStatic<JPAUtil> jpaMock = mockStatic(JPAUtil.class)) {
                 assertThatExceptionOfType(ServiceException.class)
                         .isThrownBy(() -> underTest.register(dto))
                         .withMessageContaining("Admin eklenirken");
-                jpaMock.verify(() -> JPAUtil.rollBackTransaction(txMock), times(1));
-                verify(txMock).begin();
-                verify(txMock, never()).commit();
-            }
         }
 
 
@@ -143,9 +139,14 @@ class AdminServiceImplTest {
         @DisplayName("Should throw IllegalArgumentException when weak or empty password input.")
         void register_whenWeakPassword_thenThrowsIllegalArgumentException() {
 
-            AdminFormDTO emptyPwdDTO = new AdminFormDTO("validUser", "   ");
+            AdminFormDTO emptyPwdDTO = new AdminFormDTO("validUser", "");
             assertThatExceptionOfType(IllegalArgumentException.class)
                     .isThrownBy(() -> underTest.register(emptyPwdDTO))
+                    .withMessage("Şifre boş bırakılamaz!");
+
+            AdminFormDTO spacedPwdDTO = new AdminFormDTO("validUser", "   ");
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy(() -> underTest.register(spacedPwdDTO))
                     .withMessage("Şifre boş bırakılamaz!");
 
             AdminFormDTO nullPwdDTO = new AdminFormDTO("validUser", null);
@@ -183,16 +184,15 @@ class AdminServiceImplTest {
             when(repoMock.findByUsername(eq("adminuser"), eq(emMock))).thenReturn(Optional.of(admin));
             when(passwordHasherMock.check(rawPassword, hashedPassword)).thenReturn(true);
             boolean result = underTest.login(new AdminFormDTO(" AdminUser ", rawPassword));
-            InOrder inOrder = inOrder(emfMock,emMock,repoMock,passwordHasherMock,txMock);
 
-            inOrder.verify(emfMock).createEntityManager();
-            inOrder.verify(emMock).setFlushMode(FlushModeType.COMMIT);
-            inOrder.verify(emMock).getTransaction();
-            inOrder.verify(txMock).begin();
-            inOrder.verify(repoMock).findByUsername(eq("adminuser"), eq(emMock));
-            inOrder.verify(passwordHasherMock).check(rawPassword, hashedPassword);
-            inOrder.verify(repoMock).updateLastLogin(eq(adminId), any(LocalDateTime.class), eq(emMock));
-            inOrder.verify(txMock).commit();
+            // Then
+            verify(txRunnerMock).executeInTransaction(any());
+            verify(emMock).setFlushMode(FlushModeType.COMMIT);
+            verify(repoMock).findByUsername(eq("adminuser"), eq(emMock));
+            verify(passwordHasherMock).check(rawPassword, hashedPassword);
+            verify(repoMock).updateLastLogin(eq(adminId), any(LocalDateTime.class), eq(emMock));
+            verify(emMock).detach(eq(admin));
+
             assertThat(result).isTrue();
         }
 
@@ -203,13 +203,8 @@ class AdminServiceImplTest {
             AdminFormDTO dto = new AdminFormDTO("noSuch", "secret1");
             when(repoMock.findByUsername(eq("nosuch"), eq(emMock))).thenReturn(Optional.empty());
 
-            try (MockedStatic<JPAUtil> jpaMock = mockStatic(JPAUtil.class)) {
                 assertThatExceptionOfType(AuthenticationException.class)
                         .isThrownBy( () -> underTest.login(dto));
-                jpaMock.verifyNoInteractions();
-                verify(txMock).begin();
-                verify(txMock, never()).commit();
-            }
         }
 
         @Test
@@ -227,8 +222,6 @@ class AdminServiceImplTest {
             assertThatExceptionOfType(AuthenticationException.class)
                     .isThrownBy(() -> underTest.login(dto));
 
-            verify(txMock).begin();
-            verify(txMock, never()).commit();
 
 
         }
@@ -236,20 +229,15 @@ class AdminServiceImplTest {
 
 
         @Test
-        @DisplayName("Should throw ServiceException and rollback tx when unexpected exception occurs during login()")
+        @DisplayName("Should throw ServiceException when unexpected exception occurs during login()")
         void login_whenUnexpected_thenThrowsServiceException() {
 
             AdminFormDTO dto = new AdminFormDTO("some", "pw");
             when(repoMock.findByUsername(eq("some"), eq(emMock))).thenThrow(new RuntimeException());
 
-            try (MockedStatic<JPAUtil> jpaMock = mockStatic(JPAUtil.class)) {
                 assertThatExceptionOfType(ServiceException.class)
                         .isThrownBy(() -> underTest.login(dto))
                         .withMessageContaining("Giriş yapılırken");
-                jpaMock.verify(() -> JPAUtil.rollBackTransaction(txMock), times(1));
-                verify(txMock).begin();
-                verify(txMock, never()).commit();
-            }
         }
 
 
@@ -267,40 +255,32 @@ class AdminServiceImplTest {
             // Given
             int adminId = 5;
             Optional<Admin> adminOpt = Optional.of( createDefaultAdmin(adminId) );
+            String existingUsername = adminOpt.get().getUsername();
 
             // When
-            when(repoMock.findByUsername(eq("admin"),eq(emMock))).thenReturn(adminOpt);
+            when(repoMock.findByUsername(eq(existingUsername),eq(emMock))).thenReturn(adminOpt);
             doNothing().when(repoMock).delete(eq(adminId), eq(emMock));
-            underTest.deleteAdmin("admin");
-            InOrder inOrder = inOrder(emMock, repoMock,emfMock,txMock);
+            underTest.deleteAdmin(existingUsername);
 
 
             // Then
-            inOrder.verify(emfMock).createEntityManager();
-            inOrder.verify(emMock).getTransaction();
-            inOrder.verify(txMock).begin();
-            inOrder.verify(repoMock).findByUsername(eq("admin"), eq(emMock));
-            inOrder.verify(repoMock).delete(eq(adminOpt.get().getId()), eq(emMock));
-            inOrder.verify(txMock).commit();
-        }
+            verify(txRunnerMock).executeInTransaction(any());
+            verify(repoMock).findByUsername(eq("admin"), eq(emMock));
+            verify(repoMock).delete(eq(adminOpt.get().getId()), eq(emMock));
 
+        }
 
 
         @Test
         @DisplayName("Should throw IllegalArgumentException when there is no such username found to delete.")
         void deleteAdmin_whenUsernameNotFound_thenThrowsIllegalArgumentException() {
 
-            try(MockedStatic<JPAUtil> jpaMock = mockStatic(JPAUtil.class)) {
 
-                when(repoMock.findByUsername(eq("nonexistent"),eq(emMock))).thenReturn(Optional.empty());
+            when(repoMock.findByUsername(eq("nonexistent"), eq(emMock))).thenReturn(Optional.empty());
 
-                assertThatExceptionOfType(IllegalArgumentException.class)
-                        .isThrownBy( () -> underTest.deleteAdmin("nonExistent"))
-                        .withMessage("Silmek istediğiniz admin bulunamadı!");
-                jpaMock.verify(() -> JPAUtil.rollBackTransaction(txMock), times(1));
-                verify(txMock).begin();
-                verify(txMock, never()).commit();
-            }
+            assertThatExceptionOfType(IllegalArgumentException.class)
+                    .isThrownBy(() -> underTest.deleteAdmin("nonExistent"))
+                    .withMessage("Silmek istediğiniz admin bulunamadı!");
 
 
         }
@@ -309,21 +289,19 @@ class AdminServiceImplTest {
         @DisplayName("Should throw ServiceException when unexpected exception occurs during deleteAdmin()")
         void deleteAdmin_whenUnexpected_thenThrowsServiceException() {
 
-            Optional<Admin> adminOpt = Optional.of( createDefaultAdmin(2));
+            int targetId = 2;
+            Optional<Admin> adminOpt = Optional.of(createDefaultAdmin(targetId));
 
-            when(repoMock.findByUsername(anyString(),eq(emMock))).thenReturn(adminOpt);
-            doThrow(new RuntimeException()).when(repoMock).delete(anyInt(), eq(emMock));
+            String targetUsername = adminOpt.get().getUsername();
 
-            try (MockedStatic<JPAUtil> jpaMock = mockStatic(JPAUtil.class)) {
+            when(repoMock.findByUsername(eq(targetUsername), eq(emMock))).thenReturn(adminOpt);
 
-                assertThatExceptionOfType(ServiceException.class)
-                        .isThrownBy( () -> underTest.deleteAdmin("admin") )
-                        .withMessageContaining("Admin silme işlemi sırasında");
+            doThrow(new RuntimeException()).when(repoMock).delete(eq(targetId), eq(emMock));
 
-                jpaMock.verify( () -> JPAUtil.rollBackTransaction(txMock), times(1));
-                verify(txMock).begin();
-                verify(txMock, never()).commit();
-            }
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy( () -> underTest.deleteAdmin(targetUsername) )
+                    .withMessageContaining("Admin silme işlemi sırasında");
+
         }
 
 
@@ -349,14 +327,16 @@ class AdminServiceImplTest {
 
 
             // Then
-            assertThat(result.size())
-                    .isEqualTo(2);
 
-            assertThat(result.get(0).getUsername())
-                    .isEqualTo("userone");
+            verify(txRunnerMock).executeReadOnly(any());
+            verify(repoMock).getAll(eq(emMock));
 
-            assertThat(result.get(1).getUsername())
-                    .isEqualTo("usertwo");
+
+            assertThat(result)
+                    .extracting(AdminViewDTO::getUsername)
+                    .containsExactlyInAnyOrder("userone", "usertwo")
+                    .hasSize(2);
+
 
         }
 
@@ -373,9 +353,20 @@ class AdminServiceImplTest {
 
         @Test
         @DisplayName("Should successfully returns long value of adminCount")
-        void getAdminCount_whenRequested_thenReturnsValue() {
-            when(repoMock.count(eq(emMock))).thenReturn(42L);
-            assertThat(underTest.getAdminCount()).isEqualTo(42L);
+        void getAdminCount_whenRequested_thenReturnsCorrectValue() {
+
+            // Given
+            Long expectedCount = 42L;
+            when(repoMock.count(eq(emMock))).thenReturn(expectedCount);
+
+            // When
+            long actualCount = underTest.getAdminCount();
+
+            // Then
+            assertThat(actualCount).isEqualTo(expectedCount);
+            verify(repoMock).count(eq(emMock));
+            verify(txRunnerMock).executeReadOnly(any());
+
         }
 
         @Test

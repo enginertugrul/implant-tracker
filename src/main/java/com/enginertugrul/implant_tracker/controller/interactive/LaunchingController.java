@@ -48,7 +48,7 @@ public class LaunchingController extends InteractiveController {
     public void routeToInitialView(Stage primaryStage) {
         long adminCount = adminService.getAdminCount();
         ViewFile viewFile = (adminCount == 0) ? ViewFile.ADMIN_PANEL_PAGE
-                : ViewFile.HOME_PAGE;
+                : ViewFile.LOGIN_PAGE;
         switchScene(primaryStage, viewFile);
     }
 

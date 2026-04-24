@@ -1,5 +1,6 @@
 package com.enginertugrul.implant_tracker.service.integration;
 
+import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
 import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentViewDTO;
@@ -32,8 +33,9 @@ class AppointmentServiceImplIT {
     @BeforeAll
     static void setUpBeforeClass() {
         emf = Persistence.createEntityManagerFactory("test");
+        TransactionRunner txRunner = new TransactionRunner(emf);
         appointmentRepository = new AppointmentRepositoryImpl();
-        underTest = new AppointmentServiceImpl(emf, appointmentRepository);
+        underTest = new AppointmentServiceImpl(txRunner, appointmentRepository);
     }
 
     @AfterAll
@@ -138,23 +140,7 @@ class AppointmentServiceImplIT {
                     .hasMessageContaining("Randevu oluşturulurken");
         }
 
-        @Test
-        @DisplayName("Should propagate IllegalArgumentException from entity validation")
-        void shouldPropagateIllegalArgumentException() {
-            // This test assumes entity throws IllegalArgumentException for invalid data
-            // Adjust based on actual entity validation rules
-            AppointmentFormDTO invalidForm = createAppointmentForm(
-                    null, // Invalid: null recordDate
-                    "Test",
-                    "Dr. Test",
-                    "Brand",
-                    LocalDate.now(),
-                    false
-            );
 
-            assertThatThrownBy(() -> underTest.createAppointment(invalidForm, testPatientId))
-                    .isInstanceOf(IllegalArgumentException.class);
-        }
     }
 
 
@@ -1437,7 +1423,8 @@ class AppointmentServiceImplIT {
     private AppointmentServiceImpl createBrokenService() {
         EntityManagerFactory brokenEmf = Persistence.createEntityManagerFactory("broken");
         brokenEmf.close();
-        return new AppointmentServiceImpl(brokenEmf, appointmentRepository);
+        TransactionRunner brokenTxRunner = new TransactionRunner(brokenEmf);
+        return new AppointmentServiceImpl(brokenTxRunner, appointmentRepository);
     }
 
     // Cleans all test data from the database

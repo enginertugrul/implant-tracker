@@ -1,5 +1,7 @@
 package com.enginertugrul.implant_tracker.service.unit;
 
+import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
+import com.enginertugrul.implant_tracker.transaction.TransactionalOperation;
 import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AlarmedAppointmentDTO;
 import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentFormDTO;
@@ -9,10 +11,7 @@ import com.enginertugrul.implant_tracker.model.entity.Appointment;
 import com.enginertugrul.implant_tracker.model.entity.Patient;
 import com.enginertugrul.implant_tracker.repository.appointment.IAppointmentRepository;
 import com.enginertugrul.implant_tracker.service.appointment.AppointmentServiceImpl;
-import com.enginertugrul.implant_tracker.util.JPAUtil;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.FlushModeType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,14 +35,15 @@ import static org.mockito.Mockito.*;
 class AppointmentServiceImplTest {
 
 
-    @Mock
-    private EntityManagerFactory emfMock;
+
     @Mock
     private IAppointmentRepository repoMock;
+
     @Mock
     private EntityManager emMock;
+
     @Mock
-    private EntityTransaction txMock;
+    private TransactionRunner txRunnerMock;
 
 
     @InjectMocks
@@ -55,8 +55,17 @@ class AppointmentServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        lenient().when(emfMock.createEntityManager()).thenReturn(emMock);
-        lenient().when(emMock.getTransaction()).thenReturn(txMock);
+
+        lenient().when(txRunnerMock.executeInTransaction(any())).thenAnswer( invocation -> {
+            TransactionalOperation<?> operation = invocation.getArgument(0);
+            return operation.execute(emMock);
+        });
+
+        lenient().when(txRunnerMock.executeReadOnly(any())).thenAnswer( invocation -> {
+            TransactionalOperation<?> operation = invocation.getArgument(0);
+            return operation.execute(emMock);
+        });
+
     }
 
 
@@ -75,7 +84,6 @@ class AppointmentServiceImplTest {
 
             // When
             ArgumentCaptor<Appointment> captor = ArgumentCaptor.forClass(Appointment.class);
-            InOrder inOrder = inOrder(emfMock, emMock,repoMock,txMock);
             doReturn(patient).when(emMock).getReference(Patient.class,patientId);
 
             doAnswer(invocation -> {
@@ -89,17 +97,15 @@ class AppointmentServiceImplTest {
                 }
                 return null;
             }).when(repoMock).save(any(Appointment.class), eq(emMock));
+
             underTest.createAppointment(appointmentFormDTO,patientId);
 
 
 
             // Then
-            inOrder.verify(emfMock).createEntityManager();
-            inOrder.verify(emMock).getTransaction();
-            inOrder.verify(txMock).begin();
-            inOrder.verify(emMock).getReference(Patient.class,patientId);
-            inOrder.verify(repoMock).save(captor.capture(),eq(emMock));
-            inOrder.verify(txMock).commit();
+            verify(txRunnerMock).executeInTransaction(any());
+            verify(emMock).getReference(Patient.class,patientId);
+            verify(repoMock).save(captor.capture(),eq(emMock));
 
             Appointment capturedAppointment = captor.getValue();
             assertCapturedEntityIsEqualToFormDTO(capturedAppointment, appointmentFormDTO);
@@ -111,16 +117,11 @@ class AppointmentServiceImplTest {
         @DisplayName("Should throw ServiceException when unexpected exception occurs during createAppointment()")
         void create_whenUnexpected_thenThrowsServiceException() {
 
-            try(MockedStatic<JPAUtil> jpaUtilMock = Mockito.mockStatic(JPAUtil.class)) {
-                doThrow(new RuntimeException()).when(emMock).getReference(any(),anyInt());
-                assertThatExceptionOfType(ServiceException.class)
-                        .isThrownBy( ()-> underTest.createAppointment(defaultAppointmentFormDTO,1));
+            doThrow(new RuntimeException()).when(emMock).getReference(any(), anyInt());
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(() -> underTest.createAppointment(defaultAppointmentFormDTO, 1));
 
-                jpaUtilMock.verify( ()-> JPAUtil.rollBackTransaction(txMock) , times(1) );
-            }
 
-            verify(txMock).begin();
-            verify(txMock,never()).commit();
         }
 
 
@@ -143,8 +144,8 @@ class AppointmentServiceImplTest {
             doNothing().when(repoMock).delete(anyInt(),eq(emMock));
             underTest.deleteAppointment(3);
 
-            verify(txMock).begin();
-            verify(txMock).commit();
+            verify(txRunnerMock).executeInTransaction(any());
+
         }
 
 
@@ -153,14 +154,9 @@ class AppointmentServiceImplTest {
         @DisplayName("Should throw ServiceException when unexpected exception occurs during deleteAppointment()")
         void delete_whenUnexpected_thenThrowsServiceException() {
 
-            try (MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
                 doThrow(new RuntimeException()).when(repoMock).delete(anyInt(),eq(emMock));
                 assertThatExceptionOfType(ServiceException.class)
                         .isThrownBy( ()-> underTest.deleteAppointment(3));
-                jpaUtilMock.verify( ()-> JPAUtil.rollBackTransaction(txMock) , times(1) );
-            }
-            verify(txMock).begin();
-            verify(txMock,never()).commit();
 
         }
 
@@ -179,7 +175,7 @@ class AppointmentServiceImplTest {
             Appointment appointmentSpy = spy(new Appointment("1st consultation",LocalDate.now(),"Doctor X", "Brand X", false, LocalDate.now().plusDays(14),patient));
             AppointmentFormDTO updatedAppointmentFormDTO = new AppointmentFormDTO(LocalDate.now(),"First consultation","Doctor Y","Brand Y",LocalDate.now().plusDays(17),false);
             int appointmentIdToUpdate = 1;
-            InOrder inOrder = inOrder(emfMock,emMock,repoMock,txMock,appointmentSpy);
+
             ArgumentCaptor<Appointment> captor = ArgumentCaptor.forClass(Appointment.class);
             when(repoMock.getById(eq(appointmentIdToUpdate), eq(emMock))).thenReturn(appointmentSpy);
 
@@ -188,14 +184,11 @@ class AppointmentServiceImplTest {
 
 
             // Then
-            inOrder.verify(emfMock).createEntityManager();
-            inOrder.verify(emMock).setFlushMode(FlushModeType.COMMIT);
-            inOrder.verify(emMock).getTransaction();
-            inOrder.verify(txMock).begin();
-            inOrder.verify(repoMock).getById(eq(appointmentIdToUpdate), eq(emMock));
-            inOrder.verify(appointmentSpy).modifyAppointmentFields("First consultation",LocalDate.now(),"Doctor Y","Brand Y",false,LocalDate.now().plusDays(17));
-            inOrder.verify(repoMock).update(captor.capture(), eq(emMock));
-            inOrder.verify(txMock).commit();
+            verify(txRunnerMock).executeInTransaction(any());
+            verify(emMock).setFlushMode(FlushModeType.COMMIT);
+            verify(repoMock).getById(eq(appointmentIdToUpdate), eq(emMock));
+            verify(appointmentSpy).modifyAppointmentFields("First consultation",LocalDate.now(),"Doctor Y","Brand Y",false,LocalDate.now().plusDays(17));
+            verify(repoMock).update(captor.capture(), eq(emMock));
             Appointment updated = captor.getValue();
 
             assertCapturedEntityIsEqualToFormDTO(updated,updatedAppointmentFormDTO);
@@ -217,7 +210,6 @@ class AppointmentServiceImplTest {
             assertThatExceptionOfType(IllegalArgumentException.class)
                     .isThrownBy( ()-> underTest.updateAppointment(invalidFormDTO, appointmentIdToUpdate));
 
-            verify(txMock,never()).commit();
 
         }
 
@@ -226,14 +218,9 @@ class AppointmentServiceImplTest {
         @DisplayName("Should throw ServiceException when unexpected exception occurs during updateAppointment()")
         void update_whenUnexpected_thenThrowsServiceException() {
 
-            try (MockedStatic<JPAUtil> jpaUtilMock = mockStatic(JPAUtil.class)) {
-                doThrow(new RuntimeException()).when(repoMock).getById(anyInt(),eq(emMock));
-                assertThatExceptionOfType(ServiceException.class)
-                        .isThrownBy( ()-> underTest.updateAppointment(defaultAppointmentFormDTO,3));
-                jpaUtilMock.verify( ()-> JPAUtil.rollBackTransaction(txMock) , times(1) );
-            }
-            verify(txMock).begin();
-            verify(txMock,never()).commit();
+            doThrow(new RuntimeException()).when(repoMock).getById(anyInt(), eq(emMock));
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(() -> underTest.updateAppointment(defaultAppointmentFormDTO, 3));
 
         }
 

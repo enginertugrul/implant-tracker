@@ -33,4 +33,6 @@ module com.enginertugrul.implant_tracker {
     opens com.enginertugrul.implant_tracker.ui to javafx.fxml;
     exports com.enginertugrul.implant_tracker.ui.alert;
     opens com.enginertugrul.implant_tracker.ui.alert to javafx.fxml;
+    exports com.enginertugrul.implant_tracker.transaction;
+    opens com.enginertugrul.implant_tracker.transaction to javafx.fxml;
 }

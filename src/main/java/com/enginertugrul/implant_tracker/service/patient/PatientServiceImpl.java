@@ -1,17 +1,14 @@
 package com.enginertugrul.implant_tracker.service.patient;
 
 
+import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
 import com.enginertugrul.implant_tracker.exception.DuplicatePatientException;
 import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.patient.PatientViewDTO;
 import com.enginertugrul.implant_tracker.model.entity.Patient;
 import com.enginertugrul.implant_tracker.repository.patient.IPatientRepository;
-import com.enginertugrul.implant_tracker.util.JPAUtil;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.RollbackException;
+import jakarta.persistence.NoResultException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,11 +17,11 @@ import java.util.List;
 
 public class PatientServiceImpl implements IPatientService {
 
-    private final EntityManagerFactory emf;
+    private final TransactionRunner txRunner;
     private final IPatientRepository patientRepository;
 
-    public PatientServiceImpl(EntityManagerFactory emf, IPatientRepository patientRepository) {
-        this.emf = emf;
+    public PatientServiceImpl(TransactionRunner txRunner, IPatientRepository patientRepository) {
+        this.txRunner = txRunner;
         this.patientRepository = patientRepository;
     }
 
@@ -34,24 +31,22 @@ public class PatientServiceImpl implements IPatientService {
     @Override
     public void createPatient(PatientFormDTO patientFormDTO) {
 
-        EntityTransaction tx = null;
+        try {
+            txRunner.executeInTransaction( em-> {
+                Patient newPatient = new Patient(patientFormDTO.getCitizenNumber(), patientFormDTO.getFullName(), patientFormDTO.getPhoneNumber());
+                patientRepository.save(newPatient, em);
+                em.flush();
+                return null;
+            });
 
-        try (EntityManager em = emf.createEntityManager()) {
-
-            tx = em.getTransaction();
-            tx.begin();
-            Patient newPatient = new Patient(patientFormDTO.getCitizenNumber(), patientFormDTO.getFullName(), patientFormDTO.getPhoneNumber());
-
-            patientRepository.save(newPatient, em);
-            tx.commit();
             LOGGER.info("Patient: {} created successfully", patientFormDTO.getFullName());
+
         }catch(IllegalArgumentException ie){
             throw ie;
         } catch (ConstraintViolationException cve) {
             throw new DuplicatePatientException("TC kimlik numarası: ` " + patientFormDTO.getCitizenNumber() + " ` zaten kayıtlı.");
         }catch (RuntimeException re) {
             LOGGER.error("Failed to create a patient",re);
-            JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta kaydedilirken");
         }
 
@@ -59,19 +54,21 @@ public class PatientServiceImpl implements IPatientService {
 
 
     @Override
-    public void deletePatient(Long citizenNumber) {
+    public void deletePatient(long citizenNumber) {
 
-        EntityTransaction tx = null;
-        try(EntityManager em = emf.createEntityManager()) {
-            tx = em.getTransaction();
-            tx.begin();
-            Patient patientToBeDeleted = patientRepository.findByCitizenNumLazily(citizenNumber,em);
-            patientRepository.delete(patientToBeDeleted,em);
-            tx.commit();
-            LOGGER.info("Patient: {} deleted successfully", patientToBeDeleted.getFullName());
-        }catch(RuntimeException re){
-            LOGGER.error("Failed to delete patient " , re);
-            JPAUtil.rollBackTransaction(tx);
+        try {
+            txRunner.executeInTransaction(em -> {
+                Patient patientToBeDeleted = patientRepository.findByCitizenNumLazily(citizenNumber, em);
+                patientRepository.delete(patientToBeDeleted, em);
+                LOGGER.info("Patient: {} deleted successfully", patientToBeDeleted.getFullName());
+                return null;
+            });
+
+        } catch (NoResultException nre) {
+            LOGGER.warn("Attempted to delete nonexisting patient.", nre);
+            throw new IllegalArgumentException(citizenNumber + " kimlik numarasına sahip hasta mevcut olmadığı için silinemez!");
+        } catch (RuntimeException re) {
+            LOGGER.error("Failed to delete patient ", re);
             throw new ServiceException("Hasta silinirken");
         }
 
@@ -80,24 +77,24 @@ public class PatientServiceImpl implements IPatientService {
     @Override
     public void updatePatient(PatientFormDTO updatedPatientDTO,long prevCitizenNumber) {
 
-        EntityTransaction tx = null;
-        try (EntityManager em = emf.createEntityManager()) {
-            tx = em.getTransaction();
-            tx.begin();
+        try {
+            txRunner.executeInTransaction( em-> {
 
-            Patient updatedPatient = patientRepository.findByCitizenNumLazily(prevCitizenNumber, em);
-            updatedPatient.changePatientInfo(updatedPatientDTO.getCitizenNumber(), updatedPatientDTO.getFullName(), updatedPatientDTO.getPhoneNumber());
+                Patient updatedPatient = patientRepository.findByCitizenNumLazily(prevCitizenNumber, em);
+                updatedPatient.changePatientInfo(updatedPatientDTO.getCitizenNumber(), updatedPatientDTO.getFullName(), updatedPatientDTO.getPhoneNumber());
+                patientRepository.update(updatedPatient, em);
+                em.flush(); // Force Hibernate to execute the update immediately to catch any constraint violations
 
-            patientRepository.update(updatedPatient, em);
-            tx.commit();
+                return null;
+            });
+
 
         } catch (IllegalArgumentException ie) {
             throw ie;
-        } catch (RollbackException cve) {
+        } catch (ConstraintViolationException cve) {
             throw new DuplicatePatientException("TC kimlik numarası: ` " + updatedPatientDTO.getCitizenNumber() + " ` zaten kayıtlı.");
         } catch (RuntimeException re) {
             LOGGER.error("Failed to update patient " , re);
-            JPAUtil.rollBackTransaction(tx);
             throw new ServiceException("Hasta güncelleme işlemi esnasında");
         }
 
@@ -105,8 +102,8 @@ public class PatientServiceImpl implements IPatientService {
 
     @Override
     public Long getNumberOfPatients() {
-        try(EntityManager em = emf.createEntityManager()) {
-            return patientRepository.count(em);
+        try {
+            return txRunner.executeReadOnly(patientRepository::count);
         }catch (RuntimeException re){
             LOGGER.error("Failed to count patients " , re);
             throw new ServiceException("Hasta sayısı yüklenirken");
@@ -128,11 +125,15 @@ public class PatientServiceImpl implements IPatientService {
         }
 
         String searchedField = searchForFullName ? "fullName" : "citizenNumber";
-        try(EntityManager em = emf.createEntityManager()) {
-            return patientRepository.findByFieldPaginated(pageIndex,pageSize,search,searchedField,em).stream().map(patient ->
-                    new PatientViewDTO(patient.getFullName(),
-                            patient.getCitizenNumber(),
-                            patient.getPhoneNumber())).toList();
+        try {
+            return txRunner.executeReadOnly( em -> patientRepository.findByFieldPaginated(pageIndex,pageSize,search,searchedField,em)
+                .stream()
+                .map(patient ->
+                new PatientViewDTO(patient.getFullName(),
+                        patient.getCitizenNumber(),
+                        patient.getPhoneNumber())).toList()
+            );
+
         }catch(RuntimeException re){
             LOGGER.error("Failed to search patients " , re);
             throw new ServiceException("Hasta arama sonuçları yüklenirken");
@@ -145,9 +146,11 @@ public class PatientServiceImpl implements IPatientService {
         if(search.length() < 3) {
             return 0;
         }
-        try (EntityManager em = emf.createEntityManager()) {
+        try {
             String searchedField = searchForFullName ? "fullName" : "citizenNumber";
-            return patientRepository.countSearchResults(search, searchedField, em);
+            return txRunner.executeReadOnly(em ->
+                    patientRepository.countSearchResults(search, searchedField, em) );
+
         } catch (RuntimeException re) {
             LOGGER.error("Failed to count searched patients" , re);
             throw new ServiceException("Hasta arama sonuçları sayılırken");
@@ -155,9 +158,11 @@ public class PatientServiceImpl implements IPatientService {
     }
 
     @Override
-    public int getPatientIdByCitizenNumber(Long citizenNumber) {
-        try (EntityManager em = emf.createEntityManager()) {
-            return patientRepository.findByCitizenNumLazily(citizenNumber,em).getId();
+    public int getPatientIdByCitizenNumber(long citizenNumber) {
+        try  {
+            return txRunner.executeReadOnly( em->
+                    patientRepository.findByCitizenNumLazily(citizenNumber,em).getId() );
+
         } catch (RuntimeException re) {
             LOGGER.error("Failed to obtain patientId by CitizenNumber" , re);
             throw new ServiceException("Hasta yüklenirken");

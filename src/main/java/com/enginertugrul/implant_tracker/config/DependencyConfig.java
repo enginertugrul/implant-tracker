@@ -15,6 +15,7 @@ import com.enginertugrul.implant_tracker.service.appointment.AppointmentServiceI
 import com.enginertugrul.implant_tracker.service.appointment.IAppointmentService;
 import com.enginertugrul.implant_tracker.service.patient.IPatientService;
 import com.enginertugrul.implant_tracker.service.patient.PatientServiceImpl;
+import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
 import jakarta.persistence.EntityManagerFactory;
 
 public class DependencyConfig {
@@ -22,15 +23,17 @@ public class DependencyConfig {
 
     public static void configureDependencies(EntityManagerFactory emf) {
 
+        TransactionRunner txRunner = new TransactionRunner(emf);
+
         IAdminRepository adminRepository = new AdminRepositoryImpl();
         PasswordHasher passwordHasher = new JBCryptPasswordHasher();
-        IAdminService adminService = new AdminServiceImpl(emf, adminRepository, passwordHasher);
+        IAdminService adminService = new AdminServiceImpl(txRunner, adminRepository, passwordHasher);
 
         IAppointmentRepository appointmentRepository = new AppointmentRepositoryImpl();
-        IAppointmentService appointmentService = new AppointmentServiceImpl(emf, appointmentRepository);
+        IAppointmentService appointmentService = new AppointmentServiceImpl(txRunner, appointmentRepository);
 
         IPatientRepository patientRepository = new PatientRepositoryImpl();
-        IPatientService patientService = new PatientServiceImpl(emf, patientRepository);
+        IPatientService patientService = new PatientServiceImpl(txRunner, patientRepository);
 
 
         ServiceLocator locator = ServiceLocator.getInstance();

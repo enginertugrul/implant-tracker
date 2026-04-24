@@ -85,7 +85,7 @@ public class PatientRepositoryImpl implements IPatientRepository {
     }
 
     @Override
-    public Patient findByCitizenNumLazily(Long citizenNumber, EntityManager em) {
+    public Patient findByCitizenNumLazily(long citizenNumber, EntityManager em) {
 
         TypedQuery<Patient> findQuery = em.createQuery("""
         SELECT p FROM Patient p WHERE p.citizenNumber = :citizenNumber"""

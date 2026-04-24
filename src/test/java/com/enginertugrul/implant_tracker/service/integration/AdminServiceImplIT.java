@@ -1,5 +1,6 @@
 package com.enginertugrul.implant_tracker.service.integration;
 
+import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
 import com.enginertugrul.implant_tracker.exception.AuthenticationException;
 import com.enginertugrul.implant_tracker.exception.DuplicateAdminException;
 import com.enginertugrul.implant_tracker.exception.ServiceException;
@@ -34,7 +35,8 @@ class AdminServiceImplIT {
         emf = Persistence.createEntityManagerFactory("test");
         adminRepository = new AdminRepositoryImpl();
         passwordHasher = new JBCryptPasswordHasher();
-        underTest = new AdminServiceImpl(emf, adminRepository, passwordHasher);
+        TransactionRunner txRunner = new TransactionRunner(emf);
+        underTest = new AdminServiceImpl(txRunner, adminRepository, passwordHasher);
     }
 
     @AfterAll
@@ -337,6 +339,7 @@ class AdminServiceImplIT {
     AdminServiceImpl createBrokenService() {
         EntityManagerFactory brokenEmf = Persistence.createEntityManagerFactory("broken");
         brokenEmf.close();
-        return new AdminServiceImpl(brokenEmf, adminRepository, passwordHasher);
+        TransactionRunner brokenTxRunner = new TransactionRunner(brokenEmf);
+        return new AdminServiceImpl(brokenTxRunner, adminRepository, passwordHasher);
     }
 }

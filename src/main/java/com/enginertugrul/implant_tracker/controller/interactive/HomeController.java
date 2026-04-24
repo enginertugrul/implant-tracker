@@ -494,11 +494,12 @@ public class HomeController extends InteractiveController {
                             popUpAlert(succeedAlert);
 
                             refreshPage();
-                        } catch (ServiceException se) {
-                            Alert errorAlert = Alert.Templates.processFailed("Hasta Silme", se.getMessage());
+                        } catch (IllegalArgumentException | ServiceException ex) {
+                            Alert errorAlert = Alert.Templates.processFailed("Hasta Silme", ex.getMessage());
                             popUpAlert(errorAlert);
                         }
                     }
+
 
                 });
             }

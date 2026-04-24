@@ -11,7 +11,7 @@ public interface IPatientRepository {
     void delete(Patient patient, EntityManager em);
     void update (Patient patient, EntityManager em);
     Long count(EntityManager em);
-    Patient findByCitizenNumLazily(Long citizenNumber, EntityManager em);
+    Patient findByCitizenNumLazily(long citizenNumber, EntityManager em);
     long countSearchResults(String search,String searchedField ,EntityManager em);
 
     List<Patient> findByFieldPaginated(int pageIndex, int pageSize, String search, String searchedField, EntityManager em);
