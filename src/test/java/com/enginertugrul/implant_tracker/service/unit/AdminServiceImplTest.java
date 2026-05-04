@@ -259,14 +259,14 @@ class AdminServiceImplTest {
 
             // When
             when(repoMock.findByUsername(eq(existingUsername),eq(emMock))).thenReturn(adminOpt);
-            doNothing().when(repoMock).delete(eq(adminId), eq(emMock));
+            doNothing().when(repoMock).delete(eq(adminOpt.get()), eq(emMock));
             underTest.deleteAdmin(existingUsername);
 
 
             // Then
             verify(txRunnerMock).executeInTransaction(any());
             verify(repoMock).findByUsername(eq("admin"), eq(emMock));
-            verify(repoMock).delete(eq(adminOpt.get().getId()), eq(emMock));
+            verify(repoMock).delete(eq(adminOpt.get()), eq(emMock));
 
         }
 
@@ -296,7 +296,7 @@ class AdminServiceImplTest {
 
             when(repoMock.findByUsername(eq(targetUsername), eq(emMock))).thenReturn(adminOpt);
 
-            doThrow(new RuntimeException()).when(repoMock).delete(eq(targetId), eq(emMock));
+            doThrow(new RuntimeException()).when(repoMock).delete(eq(adminOpt.get()), eq(emMock));
 
             assertThatExceptionOfType(ServiceException.class)
                     .isThrownBy( () -> underTest.deleteAdmin(targetUsername) )

@@ -3,8 +3,9 @@ package com.enginertugrul.implant_tracker.model.dto.patient;
 import lombok.Getter;
 
 
-
-
+/**
+ * Immutable read-only projection of a {@link com.enginertugrul.implant_tracker.model.entity.Patient} entity
+ */
 @Getter
 public final class PatientViewDTO {
 

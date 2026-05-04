@@ -9,6 +9,24 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.InputStream;
 
+
+/**
+ * <p>System tray bridge for JavaFX stages that hides, restores, and terminates the application via {@link java.awt.SystemTray}.
+ *
+ * <p>Integrates AWT tray support with JavaFX UI flow by coordinating {@link javafx.application.Platform} callbacks that
+ * hide and restore a {@link javafx.stage.Stage} while keeping the JVM alive when the window is hidden.
+ *
+ * @apiNote Call {@code setup} once per application lifecycle before hiding a stage to ensure a single
+ * {@link java.awt.TrayIcon} is registered and user actions can restore the UI.
+ *
+ * @implNote Stores a single static {@code TrayIcon} instance to prevent duplicate registration and to allow teardown via
+ * {@code removeTrayIcon()} when the window is restored or the app exits.
+ *
+ * @see java.awt.SystemTray
+ * @see java.awt.TrayIcon
+ * @see javafx.application.Platform
+ * @see javafx.stage.Stage
+ */
 public class SystemTrayIntegration {
 
     private static TrayIcon trayIcon;

@@ -18,9 +18,32 @@ import com.enginertugrul.implant_tracker.service.patient.PatientServiceImpl;
 import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
 import jakarta.persistence.EntityManagerFactory;
 
+
+/**
+ *<p>Centralized wiring of application services for startup dependency injection.
+ *
+ *<p>Registers concrete repository and service implementations in {@link com.enginertugrul.implant_tracker.di.ServiceLocator} using a {@link jakarta.persistence.EntityManagerFactory} and a shared {@link com.enginertugrul.implant_tracker.transaction.TransactionRunner}.
+ *
+ * @apiNote Invoke {@link #configureDependencies(jakarta.persistence.EntityManagerFactory)} once during application startup
+ * before calling {@link com.enginertugrul.implant_tracker.di.DependencyInjector#injectDependencies(Object)} on controllers.
+ *
+ * @see com.enginertugrul.implant_tracker.ImplantTrackerApp
+ * @see com.enginertugrul.implant_tracker.di.ServiceLocator
+ * @see com.enginertugrul.implant_tracker.di.DependencyInjector
+ */
 public class DependencyConfig {
 
 
+    /**
+     * Registers service implementations in the application {@link com.enginertugrul.implant_tracker.di.ServiceLocator} using the provided {@code EntityManagerFactory}.
+     *
+     * @param emf the {@code EntityManagerFactory} used to create a shared {@link com.enginertugrul.implant_tracker.transaction.TransactionRunner}
+     *            for service construction; must not be {@code null}.
+     *
+     * @apiNote Call this method during startup before any controller injection so {@code @InjectService} fields can be resolved.
+     *
+     * @see com.enginertugrul.implant_tracker.di.ServiceLocator#registerService(Class, Object)
+     */
     public static void configureDependencies(EntityManagerFactory emf) {
 
         TransactionRunner txRunner = new TransactionRunner(emf);

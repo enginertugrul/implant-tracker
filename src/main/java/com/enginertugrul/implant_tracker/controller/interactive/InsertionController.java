@@ -420,16 +420,20 @@ private static class PatientCellFactory extends MFXListCell<PatientViewDTO> {
     }
 
 
-
-
-
     private void handlePatientSelection(PatientViewDTO selectedPatientDTO) {
         if (selectedPatientDTO != null) {
             patientNameField.setText(selectedPatientDTO.getFullName());
             citizenNumberField.setText(selectedPatientDTO.getCitizenNumber().toString());
             phoneNumberField.setText(selectedPatientDTO.getPhoneNumber().toString());
+            try {
+                patientId = patientService.getPatientIdByCitizenNumber(selectedPatientDTO.getCitizenNumber());
+            } catch (ServiceException | IllegalArgumentException ex) {
+                Alert errorAlert = Alert.Templates.processFailed("Hasta yükleme", ex.getMessage());
+                popUpAlert(errorAlert);
+                setInsertionPhaseTwo();
+            }
             setInsertionPhaseThree();
-            patientId = patientService.getPatientIdByCitizenNumber(selectedPatientDTO.getCitizenNumber());
+
         }
     }
 

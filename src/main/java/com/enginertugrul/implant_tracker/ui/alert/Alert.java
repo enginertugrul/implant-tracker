@@ -2,6 +2,19 @@ package com.enginertugrul.implant_tracker.ui.alert;
 
 import lombok.Getter;
 
+
+/**
+ * Immutable alert data carrier for UI dialogs in the application.
+ * <p>
+ * Instances hold the {@link com.enginertugrul.implant_tracker.ui.alert.AlertType} and localized text that
+ * {@code com.enginertugrul.implant_tracker.controller.alert.AlertController} consumes in
+ * {@code com.enginertugrul.implant_tracker.controller.alert.AlertController#setupAlertLabels(Alert)}.
+ *
+ * @implNote The constructor stores values without validation; {@code null} inputs are preserved and may surface
+ * as {@code null} text in UI rendering.
+ *
+ * @see com.enginertugrul.implant_tracker.ui.alert.AlertType
+ */
 @Getter
 public class Alert {
 
@@ -48,6 +61,11 @@ public class Alert {
         }
     }
 
+    /**
+     * Predefined {@link Alert} factory methods for common UI scenarios.
+     *
+     * @implNote Templates embed Turkish UI strings and rely on concatenation for parameter substitution.
+     */
     public static class Templates {
 
         public static Alert selectionError(String processName, String entity) {

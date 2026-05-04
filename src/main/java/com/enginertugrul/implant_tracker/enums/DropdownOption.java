@@ -4,6 +4,14 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import lombok.Getter;
 
+
+/**
+ * Enumeration of dropdown option descriptors that bind a UI title, observable values, and a resource-backed storage path.
+ *
+ * <p>Each constant pairs a {@code title}, an {@code obs} list, and a {@code relativePath} consumed by configuration utilities.
+ *
+ * @see com.enginertugrul.implant_tracker.ui.util.DropdownOptionUtil
+ */
 @Getter
 public enum DropdownOption {
 

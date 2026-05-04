@@ -10,35 +10,51 @@ import jakarta.persistence.criteria.*;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Implements the {@link IAppointmentRepository} contract for JPA-based data access operations on {@link Appointment} entities.
+ *
+ * <p>This implementation executes persistence operations using standard JPA {@link EntityManager} methods,
+ * Java Persistence Query Language (JPQL), and the JPA Criteria API. It handles fundamental lifecycle events
+ * including persisting new appointment records, updating existing ones, and complex queries such as paginated
+ * retrieval and date range filtering.
+ *
+ * <p>All operations within this class are stateless and transaction-agnostic. Transaction boundaries and
+ * persistence contexts must be managed by the caller by passing an active {@code EntityManager} into each method.
+ *
+ * @see IAppointmentRepository
+ * @see Appointment
+ * @see EntityManager
+ */
 public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Appointment getById(int id, EntityManager em) {
         return em.find(Appointment.class, id);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public void delete(int appointmentId , EntityManager em) {
-        try {
-            Appointment managedAppointment = em.find(Appointment.class, appointmentId);
-            if (managedAppointment == null) {
-                throw new IllegalArgumentException("Seçilen randevu bulunamadı.");
-            }
-            em.remove(managedAppointment);
-
-        } catch (Exception e) {
-            throw e;
-        }
-
+    public void delete(Appointment appointment , EntityManager em) {
+            em.remove(appointment);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void save(Appointment appointment , EntityManager em) {
         em.persist(appointment);
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Long countByStatus(boolean status, EntityManager em) {
 
@@ -50,15 +66,17 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void update(Appointment updatedAppointment, EntityManager em) {
         em.merge(updatedAppointment);
     }
 
-
-
-
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<Appointment> getAppointmentsForRecordDate(LocalDate recordDate, EntityManager em) {
 
@@ -72,10 +90,9 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
         return typedQuery.getResultList();
     }
 
-
-
-
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<LocalDate> getRegisteredDaysOfTheMonth(LocalDate firstDayOfMonth, LocalDate lastDayOfMonth, EntityManager em) {
 
@@ -89,9 +106,11 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
         return typedQuery.getResultList();
     }
 
-
-
-
+    /**
+     * {@inheritDoc}
+     *
+     * @implNote Uses an {@link EntityGraph} hint to eagerly fetch the associated {@code patient} and prevent N+1 select issues.
+     */
     @Override
     public List<Appointment> getAppointmentsForPatient(long citizenNumber, boolean status, EntityManager em) {
 
@@ -109,6 +128,12 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @implNote Uses a {@code JOIN FETCH} clause to eagerly load the associated {@code patient} entity
+     *           and sets dynamic pagination offsets.
+     */
     @Override
     public List<Appointment> getNotifiedAppointments(int pageIndex, int pageSize, EntityManager em) {
 
@@ -124,8 +149,12 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
         return typedQuery.getResultList();
     }
 
-
-
+    /**
+     * {@inheritDoc}
+     *
+     * @implNote Uses the JPA Criteria API to dynamically construct a range query based on the target date,
+     *           and eagerly fetches the associated {@code patient} via an inner join.
+     */
     @Override
     public List<Appointment> getPendingAppointmentsUpTo(LocalDate targetDate, EntityManager em) {
         CriteriaBuilder cb = em.getCriteriaBuilder();
@@ -142,7 +171,9 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
                 .getResultList();
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long getOverlapCount(LocalDate scheduledDate, String doctorName, EntityManager em) {
 
@@ -158,16 +189,5 @@ public class AppointmentRepositoryImpl implements IAppointmentRepository {
 
         return overlappedQuery.getSingleResult();
     }
-
-
-
-
-
-
-
-
-
-
-
 
 }

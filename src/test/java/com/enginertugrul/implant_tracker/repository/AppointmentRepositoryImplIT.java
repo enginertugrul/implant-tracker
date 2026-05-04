@@ -172,18 +172,6 @@ class AppointmentRepositoryImplIT {
 
 
             @Test
-            @DisplayName("Should throw IllegalArgumentException when deleting non-existent appointment")
-            void shouldThrowException_whenDeletingNonExistentAppointment() {
-                // Given
-                int nonExistentId = 99999;
-
-                // When/Then
-                assertThatThrownBy(() -> underTest.delete(nonExistentId, em))
-                        .isInstanceOf(IllegalArgumentException.class)
-                        .hasMessage("Seçilen randevu bulunamadı.");
-            }
-
-            @Test
             @DisplayName("Should remove appointment from patient's collection")
             void shouldRemoveAppointmentFromPatientCollection() {
                 // Given
@@ -195,11 +183,10 @@ class AppointmentRepositoryImplIT {
                         false,
                         LocalDate.now().plusDays(7)
                 );
-                int appointmentId = appointment.getId();
                 int patientId = testPatient.getId();
 
                 // When
-                underTest.delete(appointmentId, em);
+                underTest.delete(appointment, em);
                 em.flush();
                 em.clear();
 
@@ -230,7 +217,7 @@ class AppointmentRepositoryImplIT {
                 );
 
                 // When
-                underTest.delete(first.getId(), em);
+                underTest.delete(first, em);
                 em.flush();
                 em.clear();
 
@@ -935,7 +922,7 @@ class AppointmentRepositoryImplIT {
                 assertThat(updated.getDoctorName()).isEqualTo("Dr. Jones");
 
                 // Delete
-                underTest.delete(appointmentId, em);
+                underTest.delete(updated, em);
                 em.flush();
                 em.clear();
 

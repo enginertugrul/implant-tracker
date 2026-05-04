@@ -13,6 +13,17 @@ import java.util.List;
 import java.util.Properties;
 
 
+/**
+ * Programmatic {@link jakarta.persistence.spi.PersistenceUnitInfo} implementation that supplies Hibernate and entity registration metadata.
+ *
+ * <p> Supplies a persistence unit name provided at construction time, declares resource-local transactions, and enumerates managed entity class names for the container factory created in {@link com.enginertugrul.implant_tracker.util.JPAUtil}.
+ *
+ * @apiNote Instantiate with the same persistence unit name expected by {@code JPAUtil} when building the {@code EntityManagerFactory}.
+ *
+ * @see com.enginertugrul.implant_tracker.util.JPAUtil
+ * @see com.enginertugrul.implant_tracker.config.DatabaseConfig
+ * @see org.hibernate.jpa.HibernatePersistenceProvider
+ */
 public class CustomPersistenceUnitInfo implements PersistenceUnitInfo {
 
 

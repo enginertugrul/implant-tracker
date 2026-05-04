@@ -299,6 +299,21 @@ class AppointmentServiceImplIT {
             assertThat(remainingCount).isEqualTo(1L);
         }
 
+
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when deleting non-existent appointment")
+        void shouldThrowException_whenDeletingNonExistentAppointment() {
+            // Given
+            int nonExistentId = 99999;
+
+            // When/Then
+            assertThatThrownBy(() -> underTest.deleteAppointment(nonExistentId))
+                    .isInstanceOf(ServiceException.class)
+                    .hasMessageContaining("Randevu silinirken");
+        }
+
+
         @Test
         @DisplayName("Should throw ServiceException when deleting with closed EMF")
         void shouldThrowServiceExceptionOnDatabaseError() {
@@ -376,7 +391,7 @@ class AppointmentServiceImplIT {
         @DisplayName("Should return appointments for patient filtered by status")
         void shouldReturnAppointmentsForPatientByStatus() {
             // Given
-            Long citizenNumber = 12345678901L;
+            long citizenNumber = 12345678901L;
             createTestAppointment(
                     LocalDate.now().minusDays(60),
                     "Completed appointment",

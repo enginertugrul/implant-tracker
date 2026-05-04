@@ -5,6 +5,22 @@ import javafx.beans.value.ChangeListener;
 import javafx.scene.control.TextInputControl;
 import java.util.function.Predicate;
 
+
+/**
+ * <p>Centralize JavaFX text-input validation wiring and style-class updates for UI controls.
+ * Validation attaches a {@link ChangeListener} to a {@link javafx.scene.control.TextInputControl} and
+ * toggles {@code valid-input}, {@code invalid-input}, and {@code changed-valid-input} style classes
+ * based on a {@link java.util.function.Predicate} supplied by the caller.
+ *
+ * @apiNote Callers are expected to dispose the returned {@link java.lang.Runnable} when the
+ * control is no longer needed to avoid retaining listeners in long-lived scenes.
+ *
+ * @implNote The implementation schedules initial style assignment with {@link javafx.application.Platform#runLater(Runnable)}
+ * so that style changes occur on the JavaFX Application Thread after the control is ready.
+ *
+ * @see javafx.scene.control.TextInputControl
+ * @see java.util.function.Predicate
+ */
 public class InputValidator {
 
     public static final String STYLE_VALID = "valid-input";

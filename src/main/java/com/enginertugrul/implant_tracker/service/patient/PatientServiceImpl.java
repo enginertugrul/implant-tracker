@@ -15,10 +15,33 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
+
+
+/**
+ * Implements the {@link IPatientService} contract for patient registration, updates, deletion, counting, and search operations.
+ *
+ * <p>Coordinates transactional boundaries through {@link com.enginertugrul.implant_tracker.transaction.TransactionRunner}
+ * and delegates persistence operations to {@link com.enginertugrul.implant_tracker.repository.patient.IPatientRepository},
+ * translating persistence-layer uniqueness violations into {@link com.enginertugrul.implant_tracker.exception.DuplicatePatientException}
+ * and unexpected failures into {@link com.enginertugrul.implant_tracker.exception.ServiceException} in line with the
+ * service contract.
+ *
+ * <p>Builds view projections such as {@link com.enginertugrul.implant_tracker.model.dto.patient.PatientViewDTO} from
+ * {@link com.enginertugrul.implant_tracker.model.entity.Patient} data.
+ *
+ * @implNote The implementation runs repository calls inside {@code TransactionRunner} callbacks, uses read-only transactions
+ *           where appropriate, and logs operational outcomes with {@link org.slf4j.Logger}.
+ * @see IPatientService
+ * @see com.enginertugrul.implant_tracker.repository.patient.IPatientRepository
+ * @see com.enginertugrul.implant_tracker.transaction.TransactionRunner
+ * @see com.enginertugrul.implant_tracker.model.entity.Patient
+ */
 public class PatientServiceImpl implements IPatientService {
+
 
     private final TransactionRunner txRunner;
     private final IPatientRepository patientRepository;
+
 
     public PatientServiceImpl(TransactionRunner txRunner, IPatientRepository patientRepository) {
         this.txRunner = txRunner;
@@ -28,6 +51,10 @@ public class PatientServiceImpl implements IPatientService {
     private static final Logger LOGGER = LoggerFactory.getLogger(PatientServiceImpl.class);
 
 
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void createPatient(PatientFormDTO patientFormDTO) {
 
@@ -53,6 +80,11 @@ public class PatientServiceImpl implements IPatientService {
     }
 
 
+
+    /**
+     * {@inheritDoc}
+     */
+
     @Override
     public void deletePatient(long citizenNumber) {
 
@@ -66,7 +98,7 @@ public class PatientServiceImpl implements IPatientService {
 
         } catch (NoResultException nre) {
             LOGGER.warn("Attempted to delete nonexisting patient.", nre);
-            throw new IllegalArgumentException(citizenNumber + " kimlik numarasına sahip hasta mevcut olmadığı için silinemez!");
+            throw new IllegalArgumentException(citizenNumber + " kimlik numarasına sahip hasta, mevcut olmadığı için silinemez!");
         } catch (RuntimeException re) {
             LOGGER.error("Failed to delete patient ", re);
             throw new ServiceException("Hasta silinirken");
@@ -74,14 +106,20 @@ public class PatientServiceImpl implements IPatientService {
 
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
+
     @Override
     public void updatePatient(PatientFormDTO updatedPatientDTO,long prevCitizenNumber) {
 
         try {
-            txRunner.executeInTransaction( em-> {
+            txRunner.executeInTransaction(em -> {
 
                 Patient updatedPatient = patientRepository.findByCitizenNumLazily(prevCitizenNumber, em);
-                updatedPatient.changePatientInfo(updatedPatientDTO.getCitizenNumber(), updatedPatientDTO.getFullName(), updatedPatientDTO.getPhoneNumber());
+                updatedPatient.modifyPatientFields(updatedPatientDTO.getCitizenNumber(), updatedPatientDTO.getFullName(), updatedPatientDTO.getPhoneNumber());
                 patientRepository.update(updatedPatient, em);
                 em.flush(); // Force Hibernate to execute the update immediately to catch any constraint violations
 
@@ -89,16 +127,25 @@ public class PatientServiceImpl implements IPatientService {
             });
 
 
+        } catch (NoResultException nre) {
+            LOGGER.warn("Attempted to update nonexisting patient.", nre);
+            throw new IllegalArgumentException( prevCitizenNumber + " kimlik numarasına sahip hasta, mevcut olmadığı için güncellenemez!");
         } catch (IllegalArgumentException ie) {
             throw ie;
         } catch (ConstraintViolationException cve) {
             throw new DuplicatePatientException("TC kimlik numarası: ` " + updatedPatientDTO.getCitizenNumber() + " ` zaten kayıtlı.");
         } catch (RuntimeException re) {
-            LOGGER.error("Failed to update patient " , re);
+            LOGGER.error("Failed to update patient ", re);
             throw new ServiceException("Hasta güncelleme işlemi esnasında");
         }
 
     }
+
+
+
+    /**
+     * {@inheritDoc}
+     */
 
     @Override
     public Long getNumberOfPatients() {
@@ -110,6 +157,11 @@ public class PatientServiceImpl implements IPatientService {
         }
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
 
     @Override
     public List<PatientViewDTO> search(int pageIndex, int pageSize, String search, boolean searchForFullName) {
@@ -141,6 +193,12 @@ public class PatientServiceImpl implements IPatientService {
 
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
+
     @Override
     public long getSearchResultCountForPagination(String search, boolean searchForFullName) {
         if(search.length() < 3) {
@@ -157,14 +215,23 @@ public class PatientServiceImpl implements IPatientService {
         }
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
+
     @Override
     public int getPatientIdByCitizenNumber(long citizenNumber) {
-        try  {
-            return txRunner.executeReadOnly( em->
-                    patientRepository.findByCitizenNumLazily(citizenNumber,em).getId() );
+        try {
+            return txRunner.executeReadOnly(em ->
+                    patientRepository.findByCitizenNumLazily(citizenNumber, em).getId());
 
+        } catch (NoResultException nre) {
+            LOGGER.warn("Patient id with citizen number : {} not found ",citizenNumber, nre);
+            throw new IllegalArgumentException(citizenNumber + " kimlik numarasına sahip hasta bulunamadı.");
         } catch (RuntimeException re) {
-            LOGGER.error("Failed to obtain patientId by CitizenNumber" , re);
+            LOGGER.error("Failed to obtain patientId by CitizenNumber", re);
             throw new ServiceException("Hasta yüklenirken");
         }
     }

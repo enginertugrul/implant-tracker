@@ -4,6 +4,16 @@ import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+
+/**
+ *<p>Date formatting and holiday lookup helpers for UI presentation and scheduling logic.
+ * Centralizes {@link DateTimeFormatter} patterns and a fixed set of national holidays so
+ * controllers can format {@code LocalDate}, {@code LocalDateTime}, and {@code YearMonth}
+ * consistently and apply the same holiday rules.
+ *
+ * @implNote Holiday data is an immutable {@code Map} keyed by {@code MonthDay} and the
+ * logic treats Sundays as holidays in addition to the configured national dates.
+ */
 public class DateUtil {
 
 

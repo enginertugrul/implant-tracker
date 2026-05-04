@@ -76,7 +76,7 @@ public class HomeController extends InteractiveController {
 
 
     @FXML private TableView<UpcomingAppointmentDTO> upcomingAppointmentsTable;
-    @FXML private TableColumn<UpcomingAppointmentDTO, Integer> upcomingDaysLeftColumn;
+    @FXML private TableColumn<UpcomingAppointmentDTO, Short> upcomingDaysLeftColumn;
     @FXML private TableColumn<UpcomingAppointmentDTO, String> upcomingPatientNameColumn;
     @FXML private TableColumn<UpcomingAppointmentDTO, LocalDate> upcomingRecordDateColumn;
 
@@ -89,7 +89,7 @@ public class HomeController extends InteractiveController {
     @FXML private TableColumn<AlarmedAppointmentDTO,String> alarmedNameColumn;
     @FXML private TableColumn<AlarmedAppointmentDTO,String> alarmedDescriptionColumn;
     @FXML private TableColumn<AlarmedAppointmentDTO,Long> alarmedPhoneNumberColumn;
-    @FXML private TableColumn<AlarmedAppointmentDTO,Long> alarmedDaysLeftColumn;
+    @FXML private TableColumn<AlarmedAppointmentDTO,Short> alarmedDaysLeftColumn;
     @FXML private TableColumn<AlarmedAppointmentDTO,Void> alarmedUpdateColumn;
 
     @FXML private MFXButton goInsertionButton;
@@ -600,7 +600,7 @@ public class HomeController extends InteractiveController {
 
         alarmedDaysLeftColumn.setCellFactory(column -> new TableCell<>() {
             @Override
-            protected void updateItem(Long item, boolean empty) {
+            protected void updateItem(Short item, boolean empty) {
                 super.updateItem(item, empty);
 
                 getStyleClass().removeAll("alarmed-today", "alarmed-yesterday", "alarmed-older");
@@ -609,10 +609,10 @@ public class HomeController extends InteractiveController {
                     setText(null);
                     setOnMouseClicked(null);
                 } else {
-                    if (item == 0L) {
+                    if (item == 0) {
                         setText("Bugün");
                         getStyleClass().add("alarmed-today");
-                    } else if (item == -1L) {
+                    } else if (item == -1) {
                         setText("Dün");
                         getStyleClass().add("alarmed-yesterday");
                     } else {
@@ -874,7 +874,8 @@ public class HomeController extends InteractiveController {
 
     private void checkForAlarmedAppointments() {
         ObservableList<AlarmedAppointmentDTO> alarmedContent = alarmedTable.getItems();
-        if (alarmedContent != null) {
+
+        if (!alarmedContent.isEmpty()) {
             Alert warnAlert = new Alert.Builder(AlertType.WARNING)
                     .title("")
                     .header("Alarm")
@@ -958,6 +959,7 @@ public class HomeController extends InteractiveController {
 
     @FXML
     private void handleDeleteAppointment() {
+
         AppointmentViewDTO selectedAppointment = appointmentTable.getSelectionModel().getSelectedItem();
 
         if (selectedAppointment == null) {
@@ -978,8 +980,8 @@ public class HomeController extends InteractiveController {
                     registeredDaysCache.get(YearMonth.from(selectedAppointment.getRecordDate())).clear(); // will sync cache data to current, in case of associated date has 1 appointment that date
                 }
                 popUpAlert(succeedAlert);
-            } catch (ServiceException se) {
-                Alert errorAlert = Alert.Templates.processFailed("Silme İşlemi", se.getMessage());
+            } catch (ServiceException | IllegalArgumentException ex) {
+                Alert errorAlert = Alert.Templates.processFailed("Silme İşlemi", ex.getMessage());
                 popUpAlert(errorAlert);
                 return;
             }

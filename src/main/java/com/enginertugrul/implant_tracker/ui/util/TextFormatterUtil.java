@@ -6,6 +6,18 @@ import javafx.scene.control.TextFormatter;
 
 import java.util.function.UnaryOperator;
 
+
+/**
+ *<p>Utility methods for configuring {@link TextFormatter} behavior and formatting phone-number text for JavaFX input controls.
+ *<p>Centralizes common formatter setup used by UI controllers to keep input constraints consistent.
+ *
+ * @implNote Implementations delegate formatter installation to {@code applyTextFormatter} to support
+ * both {@link TextField} and {@link MFXTextField} instances with their respective APIs.
+ *
+ * @see TextFormatter
+ * @see TextField
+ * @see MFXTextField
+ */
 public class TextFormatterUtil {
 
 

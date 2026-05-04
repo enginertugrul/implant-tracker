@@ -141,10 +141,33 @@ class AppointmentServiceImplTest {
         @DisplayName("Should successfully delete the Appointment when exists")
         void delete_whenAppointmentExists_thenItsDeleted() {
 
-            doNothing().when(repoMock).delete(anyInt(),eq(emMock));
-            underTest.deleteAppointment(3);
+            // Given
+            int appointmentId = 3;
+            Appointment toBeDeleted = new Appointment( "To be deleted" , LocalDate.now(), "Doctor X" , "Brand X", false , LocalDate.now().plusDays(105),patient);
 
+            when(repoMock.getById(eq(appointmentId),eq(emMock))).thenReturn(toBeDeleted);
+            doNothing().when(repoMock).delete(any(Appointment.class),eq(emMock));
+
+            // When
+            underTest.deleteAppointment(appointmentId);
+
+            // Then
             verify(txRunnerMock).executeInTransaction(any());
+            verify(repoMock).delete(toBeDeleted,emMock);
+
+        }
+
+
+        @Test
+        @DisplayName("Should throw ServiceException when there is no such Appointment with given ID")
+        void delete_whenNoSuch_thenThrowsServiceException() {
+
+            int nonExistentId = 9;
+
+            when(repoMock.getById(nonExistentId,emMock)).thenReturn(null);
+
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy( () -> underTest.deleteAppointment(nonExistentId));
 
         }
 
@@ -154,9 +177,17 @@ class AppointmentServiceImplTest {
         @DisplayName("Should throw ServiceException when unexpected exception occurs during deleteAppointment()")
         void delete_whenUnexpected_thenThrowsServiceException() {
 
-                doThrow(new RuntimeException()).when(repoMock).delete(anyInt(),eq(emMock));
-                assertThatExceptionOfType(ServiceException.class)
-                        .isThrownBy( ()-> underTest.deleteAppointment(3));
+            // Given
+            int appointmentId = 3;
+            Appointment toBeDeleted = new Appointment("To be deleted", LocalDate.now(), "Doctor X", "Brand X", false, LocalDate.now().plusDays(105), patient);
+            when(repoMock.getById(eq(appointmentId),eq(emMock))).thenReturn(toBeDeleted);
+
+            // When
+            doThrow(new RuntimeException()).when(repoMock).delete(eq(toBeDeleted), eq(emMock));
+
+            // Then
+            assertThatExceptionOfType(ServiceException.class)
+                    .isThrownBy(() -> underTest.deleteAppointment(appointmentId));
 
         }
 
@@ -272,11 +303,11 @@ class AppointmentServiceImplTest {
             // Then
             assertThat(alarmedAppointmentDTOs)
                     .hasSize(expectedAlarmedAppointmentCount)
-                    .extracting(AlarmedAppointmentDTO::getDaysLeft).containsExactly(-1L,-2L,-3L,-4L);
+                    .extracting(AlarmedAppointmentDTO::getDaysLeft).containsExactly((short) -1, (short) -2, (short) -3, (short) -4);
 
             assertThat(upcomingAppointmentDTOS)
                     .hasSize(totalDailyAppointments - expectedAlarmedAppointmentCount)
-                    .extracting(UpcomingAppointmentDTO::getDaysLeft).containsExactly(5L,6L,7L,8L,9L,10L);
+                    .extracting(UpcomingAppointmentDTO::getDaysLeft).containsExactly((short)5,(short)6,(short)7,(short)8,(short)9,(short)10);
 
 
         }

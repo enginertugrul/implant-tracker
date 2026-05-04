@@ -1,10 +1,15 @@
 package com.enginertugrul.implant_tracker.model.dto.appointment;
 
 import lombok.Getter;
-
-
 import java.time.LocalDate;
 
+
+
+
+/**
+ * Immutable carrier for raw appointment form input — record date, description, doctor name,
+ * implant brand, scheduled date, and notification status
+ */
 @Getter
 public final class AppointmentFormDTO {
     private final LocalDate recordDate;

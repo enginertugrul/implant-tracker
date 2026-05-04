@@ -6,6 +6,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 
+
+/**
+ * Immutable read-only projection of an {@link com.enginertugrul.implant_tracker.model.entity.Admin}
+ * entity, carrying only the fields that are safe and relevant to display in the admin
+ * management panel.
+ */
 @Getter
 public final class AdminViewDTO {
 

@@ -106,7 +106,7 @@ class AdminRepositoryImplIT {
             assertThat(adminOpt).isPresent();
 
             Admin found = adminOpt.get();
-            underTest.delete(found.getId(), em);
+            underTest.delete(found, em);
             em.flush();
             em.clear();
 
@@ -125,13 +125,6 @@ class AdminRepositoryImplIT {
             assertThat(adminOpt).isEmpty();
         }
 
-        @Test
-        @DisplayName("Should throw IllegalArgumentException when deleting non-existing admin id")
-        void deleteShouldThrowExceptionWhenNotFound() {
-            assertThatExceptionOfType(IllegalArgumentException.class)
-                    .isThrownBy(() -> underTest.delete(99999, em))
-                    .withMessage("Silinecek olan admin bulunumadı!");
-        }
     }
 
     @Nested
@@ -207,7 +200,7 @@ class AdminRepositoryImplIT {
             Admin updated = em.find(Admin.class, reloaded.getId());
             assertThat(updated.getLastLogin()).isEqualTo(lastLogin);
 
-            underTest.delete(updated.getId(), em);
+            underTest.delete(updated, em);
             em.flush();
             em.clear();
 

@@ -50,8 +50,6 @@ build/
 /src/main/resources/config.properties
 
 
-/src/main/resources/com/enginertugrul/implant_tracker/view/Demo.fxml
-/src/main/java/com/enginertugrul/implant_tracker/controller/DemoController.java
-/src/main/java/com/enginertugrul/implant_tracker/model/dto/admin/DemoDTO.java
-/src/main/java/com/enginertugrul/implant_tracker/util/DemoUtil.java
 /src/main/resources/logback-dev.xml
+
+AGENTS.md

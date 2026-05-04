@@ -587,7 +587,7 @@ class PatientRepositoryImplIT {
 
             Patient reloadedPatient = underTest.findByCitizenNumLazily(12345678901L,em);
             assertThat(reloadedPatient).isNotNull();
-            reloadedPatient.changePatientInfo("12345678999","Updated Patient","1234567891");
+            reloadedPatient.modifyPatientFields("12345678999","Updated Patient","1234567891");
             em.flush();
             em.clear();
 
@@ -642,7 +642,7 @@ class PatientRepositoryImplIT {
 
             } while (index < pageCount);
 
-            assertThat(patientSearchResultPagination.keySet().size()).isEqualTo(pageCount); // verifying number of pages retrieved correctly
+            assertThat(patientSearchResultPagination.size()).isEqualTo(pageCount); // verifying number of pages retrieved correctly
             assertThat(index).isEqualTo(pageCount); // verifying number of do-while loop is equal to number of pages
             assertThat(foundPatientCount).isEqualTo(totalPatients); // verifying found number of patients is equal to totalPatients
 

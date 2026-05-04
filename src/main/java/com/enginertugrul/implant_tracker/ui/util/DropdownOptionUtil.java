@@ -19,6 +19,18 @@ import java.util.List;
 import java.util.function.Consumer;
 
 
+
+/**
+ * <p>Utility methods for loading, saving, and configuring
+ * {@link com.enginertugrul.implant_tracker.enums.DropdownOption} values from external text files and classpath resources.
+ *
+ * <p> File-backed options are stored under {@code ${user.home}/implant-takibi} using the per-option relative path,
+ * and missing files are initialized from the packaged resource when available.
+ *
+ * @implNote This utility creates directories and reads or writes plain text files via {@code java.nio.file.Files} to persist option values on demand.
+ *
+ * @see com.enginertugrul.implant_tracker.enums.DropdownOption
+ */
 public class DropdownOptionUtil {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DropdownOptionUtil.class);

@@ -231,7 +231,7 @@ class PatientServiceImplIT {
             PatientFormDTO updatedDTO = new PatientFormDTO("12345678901","Will Smith","1234567890");
 
             // Then
-            assertThatExceptionOfType(ServiceException.class)
+            assertThatExceptionOfType(IllegalArgumentException.class)
                     .isThrownBy( ()-> underTest.updatePatient(updatedDTO,prevCitizenNumberThatDoesntExist));
 
         }

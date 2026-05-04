@@ -20,6 +20,25 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+
+/**
+ * Implements the {@link IAdminService} contract for admin account registration, authentication, retrieval, counting, and deletion.
+ * <p>
+ * Coordinates persistence via {@link com.enginertugrul.implant_tracker.repository.admin.IAdminRepository} and transactional
+ * boundaries via {@link com.enginertugrul.implant_tracker.transaction.TransactionRunner}, while delegating password hashing
+ * and verification to {@link com.enginertugrul.implant_tracker.security.PasswordHasher}.
+ * <p>
+ * Translates persistence-layer uniqueness violations into {@link com.enginertugrul.implant_tracker.exception.DuplicateAdminException}
+ * and wraps unexpected failures in {@link com.enginertugrul.implant_tracker.exception.ServiceException}, consistent with the
+ * interface contract.
+ *
+ * @implNote The implementation executes repository calls inside {@code TransactionRunner} callbacks, uses {@code PasswordHasher}
+ * to hash and verify credentials, and logs operational outcomes with {@link org.slf4j.Logger}.
+ * @see IAdminService
+ * @see com.enginertugrul.implant_tracker.repository.admin.IAdminRepository
+ * @see com.enginertugrul.implant_tracker.transaction.TransactionRunner
+ * @see com.enginertugrul.implant_tracker.security.PasswordHasher
+ */
 public class AdminServiceImpl implements IAdminService {
 
 
@@ -27,7 +46,9 @@ public class AdminServiceImpl implements IAdminService {
     private final TransactionRunner txRunner;
     private final PasswordHasher passwordHasher;
 
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AdminServiceImpl.class);
+
 
     public AdminServiceImpl(TransactionRunner txRunner, IAdminRepository adminRepository, PasswordHasher passwordHasher) {
         this.txRunner = txRunner;
@@ -35,6 +56,11 @@ public class AdminServiceImpl implements IAdminService {
         this.passwordHasher = passwordHasher;
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void register(AdminFormDTO adminFormDTO) {
 
@@ -69,6 +95,10 @@ public class AdminServiceImpl implements IAdminService {
     }
 
 
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean login(AdminFormDTO adminFormDTO) {
 
@@ -76,21 +106,21 @@ public class AdminServiceImpl implements IAdminService {
 
         try {
 
-            boolean result = txRunner.executeInTransaction(em-> {
-            em.setFlushMode(FlushModeType.COMMIT);
+            boolean result = txRunner.executeInTransaction(em -> {
+                em.setFlushMode(FlushModeType.COMMIT);
 
-            Admin admin = adminRepository.findByUsername(normalizedUsername,em)
-                            .orElseThrow(AuthenticationException::new);
+                Admin admin = adminRepository.findByUsername(normalizedUsername, em)
+                        .orElseThrow(AuthenticationException::new);
 
-                if (!passwordHasher.check(adminFormDTO.getRawPassword(),admin.getPasswordHash())) {
-                            throw new AuthenticationException();
+                if (!passwordHasher.check(adminFormDTO.getRawPassword(), admin.getPasswordHash())) {
+                    throw new AuthenticationException();
                 } // if password does not match
 
-                adminRepository.updateLastLogin(admin.getId(), LocalDateTime.now() ,em);
+                adminRepository.updateLastLogin(admin.getId(), LocalDateTime.now(), em);
                 em.detach(admin);
 
-            return true;
-        });
+                return true;
+            });
 
             LOGGER.info("Admin with username: '{}' logged in.", normalizedUsername);
             return result;
@@ -98,13 +128,16 @@ public class AdminServiceImpl implements IAdminService {
         } catch (AuthenticationException ae) {
             throw ae;
         } catch (RuntimeException re) {
-            LOGGER.error("Failed to login admin with username: {} ", adminFormDTO.getUsername() , re);
+            LOGGER.error("Failed to login admin with username: {} ", adminFormDTO.getUsername(), re);
             throw new ServiceException("Giriş yapılırken");
         }
     }
 
 
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<AdminViewDTO> getAdmins() {
 
@@ -123,6 +156,11 @@ public class AdminServiceImpl implements IAdminService {
         }
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void deleteAdmin(String username) {
 
@@ -138,7 +176,7 @@ public class AdminServiceImpl implements IAdminService {
                             LOGGER.warn("Admin to be deleted: '{}' not found.", normalizedUsername);
                             return new IllegalArgumentException("Silmek istediğiniz admin bulunamadı!");
                         });
-                adminRepository.delete(admin.getId(),em);
+                adminRepository.delete(admin,em);
 
                 return null;
             });
@@ -156,6 +194,9 @@ public class AdminServiceImpl implements IAdminService {
 
 
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public long getAdminCount() {
         try{

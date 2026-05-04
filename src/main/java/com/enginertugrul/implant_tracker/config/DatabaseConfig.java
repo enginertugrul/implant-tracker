@@ -11,6 +11,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
+
+/**
+ * <p>Configures the application database connection pool and Flyway migrations from {@code config.properties}.
+ *
+ * <p>Initializes a {@link com.zaxxer.hikari.HikariDataSource} and a {@link org.flywaydb.core.Flyway} instance during class loading, then exposes them for application startup and shutdown coordination.
+ *
+ * @apiNote Callers such as {@link com.enginertugrul.implant_tracker.ImplantTrackerApp}
+ * should invoke {@link #getFlyway()} for migrations and {@link #closeDataSource()} during shutdown.
+ *
+ * @see com.enginertugrul.implant_tracker.util.JPAUtil
+ * @see com.enginertugrul.implant_tracker.config.CustomPersistenceUnitInfo
+ * @see org.flywaydb.core.Flyway
+ */
 public class DatabaseConfig {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DatabaseConfig.class);
@@ -22,7 +35,7 @@ public class DatabaseConfig {
         try (InputStream input = DatabaseConfig.class.getClassLoader().getResourceAsStream("config.properties")) {
             props.load(input);
             dataSource = createDataSource();
-            flyway = createFlyway(dataSource);
+            flyway = createFlyway();
         } catch (IOException ex) {
             LOGGER.error("Failed to load database config", ex);
             throw new RuntimeException("Failed to load database configuration", ex);
@@ -41,9 +54,9 @@ public class DatabaseConfig {
         return new HikariDataSource(config);
     }
 
-    private static Flyway createFlyway(DataSource dataSource) {
+    private static Flyway createFlyway() {
         return Flyway.configure()
-                .dataSource(dataSource)
+                .dataSource(DatabaseConfig.dataSource)
                 .locations("db/migration")
                 .load();
     }

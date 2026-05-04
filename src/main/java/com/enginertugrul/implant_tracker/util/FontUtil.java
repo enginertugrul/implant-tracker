@@ -4,6 +4,18 @@ import javafx.scene.text.Font;
 
 import java.io.InputStream;
 
+
+
+/**
+ * <p>Utility for loading bundled font resources into the JavaFX {@link Font} registry.
+ *
+ * <p>Invoke {@link FontUtil#loadFonts()} during application startup before any UI that depends on these fonts is rendered.
+ *
+ * @implNote The implementation loads fixed classpath resources and wraps any load failure in a {@code RuntimeException}.
+ *
+ * @see FontUtil#loadFonts()
+ * @see com.enginertugrul.implant_tracker.ImplantTrackerApp
+ */
 public class FontUtil {
 
 

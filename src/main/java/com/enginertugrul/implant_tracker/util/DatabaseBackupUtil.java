@@ -14,6 +14,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
+
+/**
+ * <p>Performs MySQL database backups by invoking {@code mysqldump} with credentials loaded from {@code config.properties}.
+ * Loads {@code db.url}, {@code db.user}, and {@code db.password} from the application configuration resource and derives the
+ * database name, host, and port from a {@code jdbc:mysql://host:port/database} URL format before executing the external dump
+ * process.
+ *
+ * <p>Creates a dump file at the caller-provided {@code Path} and captures the command output for error reporting when the
+ * process exits with a non-zero status.
+ *
+ * @implNote Each invocation loads {@code config.properties} anew, searches for {@code mysqldump} via the system {@code PATH}
+ * first, and then recursively under {@code %ProgramFiles%\MySQL} and {@code %ProgramFiles(x86)%\MySQL} for
+ * {@code bin\mysqldump.exe} before constructing the command with {@code --result-file}.
+ *
+ * @apiNote Callers should ensure {@code mysqldump} is installed and that {@code db.url} is a MySQL JDBC URL containing
+ * an explicit host and port; otherwise backup execution will fail with an {@link java.io.IOException}.
+ *
+ */
 public class DatabaseBackupUtil {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DatabaseBackupUtil.class);

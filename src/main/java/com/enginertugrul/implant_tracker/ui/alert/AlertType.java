@@ -2,6 +2,14 @@ package com.enginertugrul.implant_tracker.ui.alert;
 
 import lombok.Getter;
 
+/**
+ * Enum constants mapping alert UI variants to their FXML and sound resources.
+ * Each constant supplies an {@code fxmlFile} name under {@code /com/enginertugrul/implant_tracker/view/alert/} and
+ * a {@code soundFile} path under {@code /sound/}
+ *
+ * @see com.enginertugrul.implant_tracker.ui.alert.Alert
+ * @see com.enginertugrul.implant_tracker.controller.interactive.InteractiveController
+ */
 @Getter
 public enum AlertType {
 

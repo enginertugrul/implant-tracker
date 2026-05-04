@@ -29,6 +29,26 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.Objects;
 
+
+/**
+ * <p>Bootstraps the JavaFX application lifecycle by initializing startup UI, database migration, dependency wiring, and global UI theming.
+ * Starts by installing {@link com.enginertugrul.implant_tracker.exception.handler.FatalExceptionHandler}, loading fonts, and loading the
+ * {@code Launching.fxml} view to show an initial stage, then runs Flyway migrations and JPA initialization on a virtual thread before
+ * injecting dependencies into the launching controller and routing to the first view on the JavaFX application thread.
+ *
+ *<p>Shuts down persistence and connection pool resources by delegating to {@link com.enginertugrul.implant_tracker.util.JPAUtil#shutdown()}
+ *and {@link com.enginertugrul.implant_tracker.config.DatabaseConfig#closeDataSource()} during application stop.
+ *
+ * @implNote Startup work that can block (migration, JPA factory creation, and dependency wiring) runs on a virtual thread, and UI updates
+ * are posted back to the JavaFX thread via {@link javafx.application.Platform#runLater(Runnable)} to keep the UI responsive.
+ *
+ * @see com.enginertugrul.implant_tracker.exception.handler.FatalExceptionHandler
+ * @see com.enginertugrul.implant_tracker.config.DatabaseConfig
+ * @see com.enginertugrul.implant_tracker.util.JPAUtil
+ * @see com.enginertugrul.implant_tracker.config.DependencyConfig
+ * @see com.enginertugrul.implant_tracker.di.DependencyInjector
+ * @see com.enginertugrul.implant_tracker.controller.interactive.LaunchingController
+ */
 public class ImplantTrackerApp extends Application {
 
 

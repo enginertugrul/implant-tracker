@@ -130,7 +130,7 @@ class AppointmentTest {
     @Test
     void shouldCalculateRemaining() {
         Appointment appointment = new Appointment(validDescription,validRecordDate,validDoctorName,validImplantBrand,false,validScheduledDate,validPatient);
-        assertThat(appointment.calculateRemainingForScheduleDate()).isEqualTo(12);
+        assertThat(appointment.calculateRemainingForScheduleDate()).isEqualTo( (short) 12);
 
     }
 

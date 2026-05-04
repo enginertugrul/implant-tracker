@@ -7,11 +7,26 @@ import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.jpa.HibernatePersistenceProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-
 import java.util.HashMap;
 import java.util.Map;
 
+
+/**
+ * Manages creation and shutdown of the JPA {@link jakarta.persistence.EntityManagerFactory} and transaction rollback utilities.
+ * <p>
+ * Builds a container-managed {@code EntityManagerFactory} using {@link org.hibernate.jpa.HibernatePersistenceProvider} and
+ * {@link com.enginertugrul.implant_tracker.config.CustomPersistenceUnitInfo} with Hibernate settings,
+ * then exposes factory access and rollback helpers for transaction coordination.
+ *
+ * @implNote Each call to {@link #getEntityManagerFactory()} rebuilds and replaces the static factory reference rather than reusing an existing instance.
+ *
+ * @apiNote Application startup in {@link com.enginertugrul.implant_tracker.ImplantTrackerApp} should obtain the factory once
+ * and pass it into services via {@link com.enginertugrul.implant_tracker.config.DependencyConfig}.
+ *
+ * @see com.enginertugrul.implant_tracker.config.CustomPersistenceUnitInfo
+ * @see com.enginertugrul.implant_tracker.transaction.TransactionRunner
+ * @see org.hibernate.jpa.HibernatePersistenceProvider
+ */
 public class JPAUtil {
 
 

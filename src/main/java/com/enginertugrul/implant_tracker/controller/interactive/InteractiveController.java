@@ -23,13 +23,37 @@ import org.slf4j.LoggerFactory;
 import java.net.URL;
 
 
-
+/**
+ * <p>Defines shared interaction utilities for scene switching and alert display in interactive controllers.
+ * Coordinates controller dependency injection, FXML loading, and alert dialog orchestration.
+ *
+ * @implNote Scene changes explicitly clear registered title-bar and controller-specific handlers before loading new views.
+ *
+ * @apiNote Subclasses should call {@code switchScene(...)} instead of directly replacing {@code Scene} instances to keep handler cleanup consistent.
+ *
+ * @see com.enginertugrul.implant_tracker.enums.ViewFile
+ * @see com.enginertugrul.implant_tracker.di.DependencyInjector
+ */
 public abstract class InteractiveController extends BaseController {
 
 
     private static final Logger LOGGER = LoggerFactory.getLogger(InteractiveController.class);
 
 
+    /**
+     * Switches the given stage to the specified view and optionally preloads data for alteration flows.
+     * If {@code appointmentViewDTO} is non-{@code null} and the loaded controller is an {@code AlterationController},
+     * {@code AlterationController#loadPageWithData(AppointmentViewDTO)} is invoked before dependency injection.
+     *
+     * @param stage              the target {@code Stage} to update; must not be {@code null}.
+     * @param viewFile           the view descriptor to load; must not be {@code null}.
+     * @param appointmentViewDTO the appointment data to preload; may be {@code null}.
+     *
+     * @throws NullPointerException if {@code stage} or {@code viewFile} is {@code null}.
+     * @throws RuntimeException     if the FXML cannot be loaded or the scene cannot be constructed.
+     *
+     * @see com.enginertugrul.implant_tracker.enums.ViewFile
+     */
     protected void switchScene(Stage stage, ViewFile viewFile, AppointmentViewDTO appointmentViewDTO) {
 
         disposeTitleBarEventHandlers();
@@ -73,14 +97,28 @@ public abstract class InteractiveController extends BaseController {
 
     }
 
-
-    public void switchScene(Stage currentStage, ViewFile viewFile) {
+    /**
+     * Switches the given stage to the specified view without preloaded appointment data.
+     */
+    protected void switchScene(Stage currentStage, ViewFile viewFile) {
         switchScene(currentStage, viewFile, null);
     }
 
 
-
-
+    /**
+     * Displays an alert dialog and returns the user decision when applicable.
+     * Authentication and confirmation alerts are shown modally and block until completion.
+     *
+     * @param alert the alert to display; must not be {@code null}.
+     *
+     * @return the alert result, or {@code null} when the alert does not produce a decision.
+     *
+     * @throws NullPointerException if {@code alert} is {@code null}.
+     * @throws RuntimeException     if the alert FXML cannot be loaded or the dialog cannot be shown.
+     *
+     * @see com.enginertugrul.implant_tracker.ui.alert.Alert
+     * @see com.enginertugrul.implant_tracker.ui.alert.AlertType
+     */
     protected Boolean popUpAlert(Alert alert) {
 
         try {
@@ -122,6 +160,12 @@ public abstract class InteractiveController extends BaseController {
     }
 
 
+    /**
+     * Plays the sound resource by path.
+     * Errors during playback are logged and do not propagate.
+     *
+     * @param fileName the resource path relative to the classpath root; must not be {@code null}.
+     */
     protected void playSound(String fileName) {
 
         URL resource = getClass().getResource("/" + fileName);
@@ -141,6 +185,10 @@ public abstract class InteractiveController extends BaseController {
 
     }
 
+    /**
+     * Removes controller-specific event handlers installed by subclasses.
+     * Implementations must clear any listeners or handlers to prevent leaks during scene switches.
+     */
     protected abstract void disposeEventHandlers();
 
 

@@ -155,7 +155,7 @@ class PatientServiceImplTest {
 
             assertThatExceptionOfType(IllegalArgumentException.class)
                     .isThrownBy(() -> underTest.deletePatient(nonExistingCitizenNumber))
-                    .withMessageContaining("kimlik numarasına sahip hasta mevcut olmadığı için silinemez");
+                    .withMessageContaining("kimlik numarasına sahip hasta, mevcut olmadığı için silinemez");
         }
 
 
@@ -211,7 +211,7 @@ class PatientServiceImplTest {
             InOrder inOrder = inOrder(txRunnerMock, repoMock, patientSpy);
             inOrder.verify(txRunnerMock).executeInTransaction(any());
 
-            inOrder.verify(patientSpy,times(1)).changePatientInfo("12345678912","William Smith","1234567891");
+            inOrder.verify(patientSpy,times(1)).modifyPatientFields("12345678912","William Smith","1234567891");
             inOrder.verify(repoMock).update(patientCaptor.capture(),eq(emMock));
 
             Patient capturedPatient = patientCaptor.getValue();
@@ -446,6 +446,19 @@ class PatientServiceImplTest {
 
             verify(txRunnerMock).executeReadOnly(any());
             verify(repoMock).findByCitizenNumLazily(eq(defaultPatient.getCitizenNumber()),eq(emMock));
+        }
+
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when patient couldn't be found")
+        void getPatientIdByCitizenNumber_whenPatientNotFound_thenThrowsException() {
+
+            long nonExistentCitizenNumber = 99999999999L;
+
+            doThrow( new NoResultException()).when(repoMock).findByCitizenNumLazily(nonExistentCitizenNumber,emMock);
+
+            assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy( () ->  underTest.getPatientIdByCitizenNumber(nonExistentCitizenNumber));
+
         }
 
 

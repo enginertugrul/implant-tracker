@@ -13,6 +13,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+/**
+ * Defines shared window and title-bar behaviors for JavaFX controllers that manage custom title bar and tray interactions.
+ * Stores remover callbacks for event handlers so subclasses can deterministically detach listeners during scene transitions.
+ *
+ * @implNote Maintains a {@code List<runnable>} of handler removers to avoid leaking event handlers across scene changes.
+ *
+ * @see com.enginertugrul.implant_tracker.ui.SystemTrayIntegration
+ * @see com.enginertugrul.implant_tracker.controller.interactive.InteractiveController
+ */
 public abstract class BaseController {
 
     private final List<Runnable> titleBarEventHandlerRemovers = new ArrayList<>();
@@ -25,6 +34,14 @@ public abstract class BaseController {
     public final double SCREEN_HEIGHT = Screen.getPrimary().getVisualBounds().getHeight();
 
 
+    /**
+     * Applies a rounded-rectangle clip to the given region and keeps the clip size bound to the region size.
+     * If {@code region} is {@code null}, this method performs no action.
+     *
+     * @param region    the {@code Region} to clip; may be {@code null} to skip clipping.
+     * @param arcWidth  horizontal diameter of the corner arc
+     * @param arcHeight vertical diameter of the corner arc
+     */
     protected void curveEdgesOnRegion(Region region, double arcWidth, double arcHeight) {
 
         if (region != null) {
@@ -42,6 +59,12 @@ public abstract class BaseController {
     }
 
 
+    /**
+     * Enables window dragging by installing press and drag handlers on the provided title pane.
+     *
+     * @param titlePane the {@code Pane} that captures drag gestures; must not be {@code null}.
+     * @throws NullPointerException if {@code titlePane} is {@code null}.
+     */
     protected void enableWindowDraggingOnPane(Pane titlePane) {
 
         titlePane.setOnMousePressed(event -> {
@@ -61,6 +84,13 @@ public abstract class BaseController {
     }
 
 
+    /**
+     * Wires a button to hide the window to the system tray via {@link com.enginertugrul.implant_tracker.ui.SystemTrayIntegration}.
+     *
+     * @param toTrayButton the {@code MFXButton} that triggers the tray action; must not be {@code null} and must be attached to a {@code Scene}.
+     * @throws NullPointerException if {@code toTrayButton} is {@code null}.
+     * @see SystemTrayIntegration
+     */
     protected void enableHideToTrayOnButton(MFXButton toTrayButton) {
         toTrayButton.setOnAction(e -> {
             Stage stage = (Stage) toTrayButton.getScene().getWindow();
@@ -71,6 +101,12 @@ public abstract class BaseController {
     }
 
 
+    /**
+     * Wires a button to close the current window.
+     *
+     * @param closeButton the {@code MFXButton} that triggers closing; must not be {@code null} and must be attached to a {@code Scene}.
+     * @throws NullPointerException if {@code closeButton} is {@code null}.
+     */
     protected void enableCloseOnButton(MFXButton closeButton) {
         closeButton.setOnAction(e -> {
             Stage stage = (Stage) closeButton.getScene().getWindow();
@@ -80,6 +116,13 @@ public abstract class BaseController {
     }
 
 
+    /**
+     * Wires buttons to maximize to the primary screen bounds and to restore the window size to its scene.
+     *
+     * @param minimizeButton the {@code MFXButton} that restores the window size; must not be {@code null} and must be attached to a {@code Scene}.
+     * @param maximizeButton the {@code MFXButton} that expands the window to screen bounds; must not be {@code null} and must be attached to a {@code Scene}.
+     * @throws NullPointerException if {@code minimizeButton} or {@code maximizeButton} is {@code null}.
+     */
     protected void enableResizeWindowOnButtons(MFXButton minimizeButton, MFXButton maximizeButton) {
 
         maximizeButton.setOnAction(e -> {
@@ -109,6 +152,12 @@ public abstract class BaseController {
     }
 
 
+    /**
+     * Wires a button to iconify the current window to the taskbar.
+     *
+     * @param toTaskBarButton the {@code MFXButton} that triggers iconification; must not be {@code null} and must be attached to a {@code Scene}.
+     * @throws NullPointerException if {@code toTaskBarButton} is {@code null}.
+     */
     protected void enableToTaskBarOnButton(MFXButton toTaskBarButton) {
 
         toTaskBarButton.setOnAction(e -> {
@@ -120,6 +169,13 @@ public abstract class BaseController {
     }
 
 
+    /**
+     * Removes all title‑bar event handlers that were registered
+     * via the {@code enable…} methods and clears the internal handler list.
+     *
+     * <p>Call this method when the controller’s scene is about to be replaced
+     * (e.g. during a scene switch) to prevent memory leaks.
+     */
     protected void disposeTitleBarEventHandlers() {
         titleBarEventHandlerRemovers.forEach(Runnable::run);
         titleBarEventHandlerRemovers.clear();

@@ -422,8 +422,8 @@ public class HistoryController extends InteractiveController {
                 Alert successAlert = Alert.Templates.processSucceed("Silme", "Randevu silindi.");
                 popUpAlert(successAlert);
                 initializeWithAppointmentService();
-            } catch (ServiceException se) {
-                Alert errorAlert = Alert.Templates.processFailed("Randevu Silme", se.getMessage());
+            } catch (ServiceException | IllegalArgumentException ex) {
+                Alert errorAlert = Alert.Templates.processFailed("Randevu Silme", ex.getMessage());
                 popUpAlert(errorAlert);
             }
         }

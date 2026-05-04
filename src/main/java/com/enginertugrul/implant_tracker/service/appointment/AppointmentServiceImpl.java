@@ -20,10 +20,32 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
-
+/**
+ * Implements the {@link IAppointmentService} contract for appointment persistence, queries, and reminder aggregation.
+ * <p>
+ * Coordinates transactional boundaries through {@link com.enginertugrul.implant_tracker.transaction.TransactionRunner}
+ * and delegates persistence operations to {@link com.enginertugrul.implant_tracker.repository.appointment.IAppointmentRepository},
+ * translating unexpected failures into {@link com.enginertugrul.implant_tracker.exception.ServiceException} in line with the
+ * service contract.
+ * <p>
+ * Builds view projections such as {@link com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentViewDTO},
+ * {@link com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentReminderSummaryDTO},
+ * and {@link com.enginertugrul.implant_tracker.model.dto.appointment.AlarmedAppointmentDTO} from
+ * {@link com.enginertugrul.implant_tracker.model.entity.Appointment} and related {@link Patient} data.
+ *
+ * @implNote The implementation runs repository calls inside {@code TransactionRunner} callbacks, uses read-only transactions
+ * where appropriate, and logs operational outcomes with {@link org.slf4j.Logger}.
+ *
+ * @see IAppointmentService
+ * @see com.enginertugrul.implant_tracker.repository.appointment.IAppointmentRepository
+ * @see com.enginertugrul.implant_tracker.transaction.TransactionRunner
+ * @see com.enginertugrul.implant_tracker.model.entity.Appointment
+ */
 public class AppointmentServiceImpl implements IAppointmentService {
 
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AppointmentServiceImpl.class);
+
 
     private final TransactionRunner txRunner;
     private final IAppointmentRepository appointmentRepository;
@@ -37,8 +59,9 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
 
 
-
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int createAppointment(AppointmentFormDTO appointmentFormDTO, int patientId) {
 
@@ -74,12 +97,20 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
 
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void deleteAppointment(int appointmentId) {
 
-        try{
-            txRunner.executeInTransaction( em-> {
-                appointmentRepository.delete(appointmentId,em);
+        try {
+            txRunner.executeInTransaction(em -> {
+                Appointment appointmentToBeDeleted = appointmentRepository.getById(appointmentId, em);
+                if (appointmentToBeDeleted == null) {
+                    LOGGER.warn("Appointment with id: {} couldn't be found", appointmentId);
+                    throw new IllegalArgumentException("Silinecek randevu bulunamadı.");
+                }
+                appointmentRepository.delete(appointmentToBeDeleted, em);
                 return null;
             });
 
@@ -90,6 +121,10 @@ public class AppointmentServiceImpl implements IAppointmentService {
     }
 
 
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Long getNumberOfAppointmentsByStatus(boolean status) {
         try {
@@ -102,6 +137,10 @@ public class AppointmentServiceImpl implements IAppointmentService {
     }
 
 
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void updateAppointment(AppointmentFormDTO updatedAppointmentForm, int appointmentId) {
 
@@ -131,6 +170,11 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<AppointmentViewDTO> getAppointmentsForChosenRecordDate(LocalDate chosenRecordDate) {
 
@@ -160,6 +204,11 @@ public class AppointmentServiceImpl implements IAppointmentService {
         }
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<AppointmentViewDTO> getAppointmentsForPatient(long citizenNumber, boolean status) {
         try{
@@ -186,6 +235,11 @@ public class AppointmentServiceImpl implements IAppointmentService {
         }
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<AppointmentViewDTO> getNotifiedAppointments(int pageIndex, int pageSize) {
 
@@ -228,6 +282,11 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public HashSet<Integer> getRegisteredDaysOfTheMonthAsInteger(YearMonth yearMonth) {
 
@@ -258,6 +317,9 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
 
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public AppointmentReminderSummaryDTO getReminderSummary(int daysLookAhead) {
 
@@ -300,6 +362,11 @@ public class AppointmentServiceImpl implements IAppointmentService {
         }
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getOverlapCountOnScheduledDate(LocalDate scheduledDate, String doctorName) {
 
@@ -314,6 +381,10 @@ public class AppointmentServiceImpl implements IAppointmentService {
     }
 
 
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public LocalDate calculateScheduledDate(LocalDate prevRecordDate, LocalDate recordDate, LocalDate prevScheduledDate, String daysToAddString) {
 
@@ -348,6 +419,11 @@ public class AppointmentServiceImpl implements IAppointmentService {
 
     }
 
+
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public AppointmentViewDTO getAppointmentDetails(int appointmentId) {
         try {

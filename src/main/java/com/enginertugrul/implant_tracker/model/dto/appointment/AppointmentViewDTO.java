@@ -2,9 +2,14 @@ package com.enginertugrul.implant_tracker.model.dto.appointment;
 
 
 import lombok.Getter;
-
 import java.time.LocalDate;
 
+
+
+/**
+ * Immutable full projection of an {@link com.enginertugrul.implant_tracker.model.entity.Appointment}
+ * joined with its owning {@link com.enginertugrul.implant_tracker.model.entity.Patient}
+ */
 @Getter
 public final class AppointmentViewDTO {
 
