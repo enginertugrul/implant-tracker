@@ -594,7 +594,7 @@
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-base</artifactId>
-      <version>23.0.1</version>
+      <version>21.0.9</version>
       <licenses>
         <license>
           <name>GPLv2+CE</name>
@@ -607,7 +607,7 @@
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-controls</artifactId>
-      <version>23.0.1</version>
+      <version>21.0.9</version>
       <licenses>
         <license>
           <name>GPLv2+CE</name>
@@ -620,7 +620,7 @@
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-fxml</artifactId>
-      <version>23.0.1</version>
+      <version>21.0.9</version>
       <licenses>
         <license>
           <name>GPLv2+CE</name>
@@ -633,7 +633,7 @@
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-graphics</artifactId>
-      <version>23.0.1</version>
+      <version>21.0.9</version>
       <licenses>
         <license>
           <name>GPLv2+CE</name>
@@ -646,7 +646,7 @@
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-media</artifactId>
-      <version>23.0.1</version>
+      <version>21.0.9</version>
       <licenses>
         <license>
           <name>GPLv2+CE</name>
@@ -659,7 +659,7 @@
     <dependency>
       <groupId>org.openjfx</groupId>
       <artifactId>javafx-swing</artifactId>
-      <version>23.0.1</version>
+      <version>21.0.9</version>
       <licenses>
         <license>
           <name>GPLv2+CE</name>

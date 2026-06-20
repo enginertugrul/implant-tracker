@@ -309,7 +309,6 @@ public class HomeController extends InteractiveController {
             CompletableFuture<Void> future = loadAppointmentsTableByDate(selectedDate);
             YearMonth displayedMonth = YearMonth.from(selectedDate);
             updateCalendar(displayedMonth);
-            adjustDateLabel();
             appointmentTable.refresh();
             return future;
         }
@@ -324,6 +323,8 @@ public class HomeController extends InteractiveController {
             appointmentTable.setItems(null);
             return CompletableFuture.completedFuture(null);
         }
+
+        adjustDateLabel();
 
         return CompletableFuture.supplyAsync(() ->
                         appointmentService.getAppointmentsForChosenRecordDate(navigateToDate), vtExecutor)

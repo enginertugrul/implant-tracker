@@ -54,8 +54,8 @@
               <version>1.18.38</version>
             </path>
           </annotationProcessorPaths>
-          <source>23</source>
-          <target>23</target>
+          <source>21</source>
+          <target>21</target>
         </configuration>
       </plugin>
       <plugin>
@@ -137,9 +137,9 @@
   </dependencies>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <javafx.version>23.0.1</javafx.version>
-    <maven.compiler.target>23</maven.compiler.target>
+    <javafx.version>21.0.9</javafx.version>
+    <maven.compiler.target>21</maven.compiler.target>
     <junit.version>5.10.2</junit.version>
-    <maven.compiler.source>23</maven.compiler.source>
+    <maven.compiler.source>21</maven.compiler.source>
   </properties>
 </project>

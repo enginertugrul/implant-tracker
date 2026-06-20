@@ -1,0 +1,443 @@
+# İmplant Takibi — Implant Tracker
+
+> A cross-platform desktop application for managing dental implant patients and follow-up appointments.
+> Built with JavaFX 21 using a layered architecture, Hibernate ORM, Flyway migrations, and a custom lightweight dependency injection.
+
+![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
+![JavaFX](https://img.shields.io/badge/JavaFX-21.0.9-blue?logo=java&logoColor=white)
+![Maven](https://img.shields.io/badge/Build-Maven-red?logo=apachemaven&logoColor=white)
+![Hibernate](https://img.shields.io/badge/ORM-Hibernate%206-59666C?logo=hibernate&logoColor=white)
+![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?logo=mysql&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+---
+
+## Table of Contents
+
+- [About the Project](#about-the-project)
+- [Project Goals](#project-goals)
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture Overview](#architecture-overview)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Installation & Setup](#installation--setup)
+- [Running in Development](#running-in-development)
+- [Running Tests](#running-tests)
+- [Building Native Installers](#building-native-installers)
+- [Configuration](#configuration)
+- [Documentation](#documentation)
+- [License](#license)
+
+---
+
+## About the Project
+
+**Implant Tracker** is a desktop GUI application designed for clinics to manage implant patients and track follow-up appointments.
+
+The application includes patient management, appointment scheduling, calendar-based tracking, multi-admin support, database backup utilities, and system tray integration within a fully installable native desktop application.
+
+> **Note:** The UI language is currently Turkish because the application was originally designed for the Turkish healthcare market.
+
+For a detailed account of each architectural decision and its rationale, see [`DECISIONS.md`](docs/DECISIONS.md).
+
+---
+
+## Project Goals
+
+This project was primarily developed as a learning-oriented portfolio application focused on applying software engineering practices commonly used in larger production systems.
+
+The main goals of the project were:
+
+* applying clean code principles
+* designing a layered architecture
+* practicing rich domain-oriented design
+* understanding Hibernate and JPA internals
+* managing transactions explicitly
+* implementing lightweight dependency injection
+* separating DTOs from entities
+* building testable service and repository layers
+* working with asynchronous JavaFX operations
+* exploring logging, migrations, packaging, and deployment concerns
+
+Although the application itself solves a real business problem, some architectural decisions intentionally explore patterns and infrastructure that would typically appear in larger enterprise applications.
+
+The project should therefore be viewed both as:
+
+* a functional desktop application
+* and a technical learning showcase
+
+
+---
+
+## Screenshots
+
+
+
+### Login
+
+![Login Screen](docs/screenshots/login-demo.gif)
+
+> The login screen uses BCrypt-verified credentials and is the application entry point for all admin accounts.
+
+---
+
+
+### Appointment Tracking & Patient Management
+
+![Appointment Tracking](docs/screenshots/home-and-alteration-demo.gif)
+
+> > The dashboard (Home Page) centralizes patient searches, appointment tracking, and actionable appointment alerts. This sequence demonstrates the tracking and alteration flow of appointments , featuring responsive UI components;  real-time input validation, and immediate table updates upon successful database transaction commits.
+
+---
+
+
+
+### Appointment & Patient Creation
+
+![Appointment & Patient Creation](docs/screenshots/insertion-demo.gif)
+
+> The registration interface allows administrators to seamlessly search, add patients, and schedule appointments in a single flow.
+
+---
+
+
+### Admin Panel
+
+![Admin Panel](docs/screenshots/admin-panel-demo.gif)
+
+> The admin panel supports multi-admin management, one-click database backup via `mysqldump`, and log archiving for bug reporting with guides.
+
+---
+
+## Features
+
+* Patient registration and management
+* Appointment scheduling and follow-up tracking
+* Interactive month-grid calendar view
+* Upcoming appointment reminders
+* Alarmed / overdue appointment tracking
+* Multi-admin management system
+* BCrypt-based authentication
+* Database backup utilities
+* Log archiving for bug reporting
+* System tray integration
+* Custom alert/dialog framework
+* Real-time input validation
+* Asynchronous database operations
+* Native installer generation for Windows and Linux
+
+---
+
+## Tech Stack
+
+| Category           | Technology                       |
+|--------------------|----------------------------------|
+| Language           | Java 21                          |
+| UI Framework       | JavaFX 21                        |
+| UI Components      | MaterialFX                       |
+| ORM                | Hibernate ORM 6                  |
+| Database           | MySQL                            |
+| Connection Pool    | HikariCP                         |
+| Database Migration | Flyway                           |
+| Logging            | SLF4J + Logback                  |
+| Build Tool         | Maven                            |
+| Packaging          | Maven Shade Plugin               |
+| Native Packaging   | jpackage + jpackage-maven-plugin |
+| Security           | jBCrypt                          |
+| Testing            | JUnit 5                          |
+| Mocking            | Mockito                          |
+| Assertions         | AssertJ                          |
+| Test Database      | H2                               |
+| Asset Versioning   | Git LFS                          |
+
+---
+
+## Architecture Overview
+
+The application follows a classic four-layer architecture — UI, Service, Repository, and Infrastructure — with all cross-layer dependencies resolved through a custom lightweight dependency injection system.
+
+```mermaid
+flowchart TD
+    A["<b>JavaFX UI Layer</b><br/>Controllers · Alert System · Input Validation"]
+    B["<b>Service Layer</b><br/>IAdminService · IPatientService · IAppointmentService<br/>Business Logic · Validation · Error Mapping"]
+    C["<b>Repository Layer</b><br/>IAdminRepository · IPatientRepository · IAppointmentRepository<br/>JPA / Hibernate · Criteria API · EntityManager"]
+    D["<b>Infrastructure Layer</b><br/>DatabaseConfig · HikariCP · JPAUtil · Flyway · MySQL"]
+
+    A -->|"@InjectService (custom DI)"| B
+    B -->|"TransactionRunner"| C
+    C --> D
+```
+
+### Domain Model
+
+The three core JPA entities — `Admin`, `Patient`, and `Appointment` — are modelled as rich domain objects rather than anemic data holders. Business constraints and invariants (e.g., appointment ownership, patient identity by citizen number) are enforced within the entities and the service layer, not scattered across controllers.
+
+### Key Architectural Decisions
+
+**Custom DI container** — A `ServiceLocator` + `@InjectService` annotation + `DependencyInjector` replaces a full IoC framework. Concrete implementations are wired once in `DependencyConfig` at startup and injected into controllers via annotation based (`@InjectService`) reflection, keeping the application self-contained with no external container overhead.
+
+**TransactionRunner** — A shared abstraction wraps the `EntityManager` lifecycle and handles transaction commit and rollback, keeping all transaction management out of service classes and repositories.
+
+**DTO-based service boundaries** — Every service method accepts or returns a DTO (e.g., `PatientViewDTO`, `AdminFormDTO`). JPA entities never cross into the controller layer, enforcing a clean separation between persistence state and UI state.
+
+**Async with virtual threads** — `CompletableFuture.supplyAsync(..., vtExecutor)` runs all I/O-bound operations on a Java 21 virtual thread executor. Results are marshalled back to the JavaFX Application Thread with `Platform.runLater()`.
+
+**Flyway schema versioning** — All schema changes are tracked as versioned SQL migration scripts under `db/migration/`. Flyway applies them automatically on startup, making it safe to evolve the schema across installations without manual intervention.
+
+For the full package-by-package breakdown, see [`ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+For engineering tradeoffs and rationale behind each decision, see [`DECISIONS.md`](docs/DECISIONS.md).
+
+---
+
+## Project Structure
+
+```text
+implant_tracker/
+├── src/
+│   ├── main/
+│   │   ├── java/com/enginertugrul/implant_tracker/
+│   │   │   ├── config/          # DatabaseConfig, DependencyConfig, CustomPersistenceUnitInfo
+│   │   │   ├── controller/      # BaseController, alert controllers, interactive controllers
+│   │   │   │   ├── alert/       # AlertController, Error/Warning/Confirmation/Auth dialogs
+│   │   │   │   └── interactive/ # HomeController, AdminPanelController, LoginController, ...
+│   │   │   ├── di/              # @InjectService, DependencyInjector, ServiceLocator
+│   │   │   ├── enums/           # ViewFile (FXML path registry)
+│   │   │   ├── exception/       # ServiceException, AuthenticationException, DuplicateAdminException
+│   │   │   ├── model/
+│   │   │   │   ├── dto/         # AdminFormDTO, AdminViewDTO, PatientViewDTO, AppointmentViewDTO, ...
+│   │   │   │   └── entity/      # Admin, Patient, Appointment  (JPA @Entity classes)
+│   │   │   ├── repository/      # IAdminRepository, IPatientRepository, IAppointmentRepository + impls
+│   │   │   ├── security/        # PasswordHasher interface, JBCryptPasswordHasher
+│   │   │   ├── service/         # IAdminService, IPatientService, IAppointmentService + impls
+│   │   │   ├── transaction/     # TransactionRunner
+│   │   │   ├── ui/              # Alert factory, InputValidator, SystemTrayIntegration, util
+│   │   │   ├── util/            # DatabaseBackupUtil, DateUtil, TextFormatterUtil, JPAUtil
+│   │   │   ├── ImplantTrackerApp.java   # JavaFX Application entry point
+│   │   │   └── Launcher.java            # Plain main() to work around JavaFX module restrictions
+│   │   └── resources/
+│   │       ├── com/enginertugrul/implant_tracker/
+│   │       │   ├── fxml/        # FXML layout files per controller
+│   │       │   ├── css/         # Application stylesheets
+│   │       │   └── images/      # App icons and images (.ico, .png, .jpg) — tracked via Git LFS
+│   │       ├── db/migration/    # Flyway SQL migration scripts (V1__, V2__, ...)
+│   │       ├── config.properties        # Database connection settings (gitignored)
+│   │       └── logback.xml              # Production logging configuration
+│   └── test/
+│       ├── java/                # Unit tests (*Test.java) and integration tests (*IT.java)
+│       └── resources/META-INF/persistence.xml   # Test persistence unit (H2 in-memory)
+├── docs/
+│   ├── screenshots/             # Screenshots and GIFs used in this README
+│   ├── ARCHITECTURE.md
+│   └── DECISIONS.md
+├── README.md
+└── pom.xml
+```
+
+---
+
+## Prerequisites
+
+Before running or building the project, ensure the following are installed and available on your `PATH`:
+
+| Requirement  | Minimum Version | Notes                                                                      |
+|--------------|-----------------|----------------------------------------------------------------------------|
+| JDK          | 21              | Must be a full JDK, not just a JRE. Temurin / OpenJDK recommended.         |
+| MySQL Server | 8.0             | Running locally or accessible via network.                                 |
+| Maven        | 3.9             | Or use the `./mvnw` Maven Wrapper if present.                              |
+| Git LFS      | 3.0             | Required to correctly pull binary assets (`.png`, `.jpg`) in `resources/`. |
+
+Additional requirements for native packaging:
+
+| Tool        | Minimum Version | Notes                                                      |
+|-------------|-----------------|------------------------------------------------------------|
+| WiX Toolset | 3.11            | **Windows only** — required by `jpackage` to build `.msi`. |
+| `mysqldump` | —               | Required only for the in-app database backup feature.      |
+
+> **Java 21 is the compile target.** The project will not compile on earlier JDK versions.
+
+---
+
+## Installation & Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/enginertugrul/implant_tracker.git
+cd implant_tracker
+```
+
+> **Git LFS required.** Binary assets under `src/main/resources/.../images/` (`.png`, `.jpg`) are tracked with [Git LFS](https://git-lfs.com) rather than stored directly in Git. If you don't have it installed:
+> ```bash
+> git lfs install
+> git lfs pull
+> ```
+> Without this, those image files will be checked out as small text pointers instead of actual binaries.
+
+
+### 2. Create the database
+
+Connect to your MySQL server and create the application database:
+
+```sql
+CREATE DATABASE implant_tracker;
+```
+
+> Flyway will apply all schema migrations automatically on first launch — you do not need to run any SQL scripts manually.
+
+
+### 3. Configure the database connection
+
+This project expects a local, gitignored config file for sensitive credentials.
+
+1. **Rename the template**:  
+   Rename `src/main/resources/config.properties.example` to `src/main/resources/config.properties`.
+
+2. **Fill in your local credentials**:  
+   Edit `config.properties` with your own database values:
+
+```properties
+db.url=jdbc:mysql://localhost:3306/implant_tracker
+db.user=your_mysql_username
+db.password=your_mysql_password
+```
+
+### 4. Build the project
+
+```bash
+mvn clean package -DskipTests
+```
+
+---
+
+## Running in Development
+
+Use the JavaFX Maven plugin to launch the application directly from source:
+
+```bash
+mvn javafx:run
+```
+
+This uses the `logback-dev.xml` logging configuration, which outputs verbose logs to the console.
+
+> On first run, Flyway will detect an empty database and apply all migrations from `src/main/resources/db/migration/` automatically.
+> You will then be prompted to create the first admin account.
+
+---
+
+## Running Tests
+
+The test suite is split into **unit tests** (mocked dependencies, no database) and **integration tests** (H2 in-memory database):
+
+```bash
+# Run unit tests only
+mvn test
+
+
+# Run unit tests and integration tests
+mvn verify
+
+
+# Skip all tests (not recommended)
+mvn package -DskipTests
+```
+
+Test classes follow these naming conventions:
+
+| Convention     | Type             | Example                       |
+|----------------|------------------|-------------------------------|
+| `*Test.java`   | Unit test        | `PatientServiceImplTest.java` |
+| `*IT.java`     | Integration test | `PatientRepositoryIT.java`    |
+
+Integration tests use an in-memory H2 database configured in `src/test/resources/META-INF/persistence.xml` with `hibernate.hbm2ddl.auto=create-drop`. No external database is required to run the test suite.
+
+---
+
+## Building Native Installers
+
+The project uses `jpackage` via `jpackage-maven-plugin` to produce self-contained native installers with a bundled JRE image. The target format is determined by the active Maven profile.
+
+### Windows (.msi)
+
+```bash
+mvn clean package -P msi
+```
+
+Output: `target/dist/İmplant Takibi-1.0.0.msi`
+
+> Requires the **WiX Toolset 3.11** to be installed and available on your `PATH`.
+
+### Debian / Ubuntu (.deb)
+
+```bash
+mvn clean package -P deb
+```
+
+Output: `target/dist/implant-takibi_1.0.0_amd64.deb`
+
+### Red Hat / Fedora (.rpm)
+
+```bash
+mvn clean package -P rpm
+```
+
+Output: `target/dist/implant-takibi-1.0.0.x86_64.rpm`
+
+> The build first assembles a shaded (fat) JAR via `maven-shade-plugin`, copies it to `target/jpackage-input/`, and then `jpackage` bundles it with a trimmed JRE into the final native installer.
+
+---
+
+## Configuration
+
+### `config.properties`
+
+| Property      | Description                   | Example                                               |
+|---------------|-------------------------------|-------------------------------------------------------|
+| `db.url`      | JDBC connection URL for MySQL | `jdbc:mysql://localhost:3306/implant_tracker`         |
+| `db.user`     | Database username             | `root`                                                |
+| `db.password` | Database password             | `your_password`                                       |
+
+### HikariCP Connection Pool
+
+Configured in `DatabaseConfig.java`:
+
+| Setting             | Value      | Description                               |
+|---------------------|------------|-------------------------------------------|
+| `maximumPoolSize`   | 10         | Maximum number of connections in the pool |
+| `minimumIdle`       | 5          | Minimum idle connections maintained       |
+| `idleTimeout`       | 300 000 ms | Time before idle connections are released |
+| `connectionTimeout` | 300 000 ms | Max wait time when acquiring a connection |
+
+### Logging
+
+| Environment | Config file       | Output                                                      |
+|-------------|-------------------|-------------------------------------------------------------|
+| Production  | `logback.xml`     | Rolling file appender (`${user.home}/implant-takibi/logs/`) |
+| Development | `logback-dev.xml` | Console with verbose output (activated by `mvn javafx:run`) |
+
+Log files are written to the application's working directory. The admin panel provides a one-click button to zip and export logs to the desktop for bug reporting.
+
+---
+
+## Documentation
+
+| File              | Purpose                                         |
+|-------------------|-------------------------------------------------|
+| `README.md`       | Project overview, setup, and usage              |
+| `ARCHITECTURE.md` | Full package-by-package technical breakdown     |
+| `DECISIONS.md`    | Engineering decisions, tradeoffs, and rationale |
+
+---
+
+## License
+
+This project is licensed under the **MIT License**. See the [`LICENSE`](LICENSE) file for details.
+
+
+### Third-Party Software
+This application utilizes several open-source libraries and frameworks. Full details regarding third-party dependencies, including their respective licenses and copyright notices, can be found in the [`THIRD-PARTY.txt`](THIRD-PARTY.txt) file.
+
+---
+
+*Developed by [Engin Ertuğrul](https://github.com/enginertugrul)*

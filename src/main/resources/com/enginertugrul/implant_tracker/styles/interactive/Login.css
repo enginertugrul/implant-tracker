@@ -208,10 +208,6 @@
 }
 
 
-.mfx-password-field {
-    -fx-font-size: 15px;
-}
-
 
 .mfx-password-field .mfx-icon-wrapper .eye-icon {
     -mfx-color: linear-gradient(to right, mediumblue, orangered);
