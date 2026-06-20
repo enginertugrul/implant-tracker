@@ -3,12 +3,19 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+
 ### IntelliJ IDEA ###
+*.idea
 .idea/modules.xml
 .idea/jarRepositories.xml
 .idea/compiler.xml
 .idea/libraries/
 .idea/dataSources
+.idea/copilot.data.migration.agent.xml
+.idea/copilot.data.migration.ask.xml
+.idea/copilot.data.migration.ask2agent.xml
+.idea/material_theme_project_new.xml
+.idea/copilot.data.migration.edit.xml
 *.iws
 *.iml
 *.ipr
@@ -37,3 +44,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+
+.todo/*
+/src/main/resources/config.properties
+
+
+AGENTS.md

@@ -1,0 +1,14 @@
+#apprCenterPane {
+    -fx-background-color: linear-gradient(to bottom right, #1a3d2a, #1a1a1a);
+    -fx-border-color: #4dff88;
+    -fx-border-width: 0 0 0 5;
+}
+
+#apprCenterPane .label{
+    -fx-text-fill: #ccffdd;
+}
+
+
+#apprCenterPane .image-view {
+    -fx-effect: dropshadow(three-pass-box, #ccffdd,2 ,0,0,0);
+}

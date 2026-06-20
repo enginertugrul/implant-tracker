@@ -1,0 +1,14 @@
+
+.root,
+.mfx-radio-button,
+.mfx-button,
+.mfx-text-field,
+.mfx-text-field .floating-text,
+.mfx-date-picker .date-picker-popup .week-day,
+.mfx-checkbox,
+.mfx-combo-box .combo-popup .virtual-flow .mfx-combo-box-cell .label,
+.dialog-pane .label
+{
+    -fx-font-family: "Ubuntu";
+    -fx-font-smoothing-type: gray;
+}

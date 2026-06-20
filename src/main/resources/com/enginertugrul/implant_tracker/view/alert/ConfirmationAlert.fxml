@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.MFXButton?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+
+<BorderPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="237.0"
+            prefWidth="458.0" stylesheets="@../../styles/alert/Alert.css" xmlns="http://javafx.com/javafx/21.0.9"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.enginertugrul.implant_tracker.controller.alert.ConfirmationAlertController">
+
+    <top>
+        <HBox fx:id="titlePane">
+            <ImageView fitHeight="28.0" fitWidth="34.0" pickOnBounds="true" preserveRatio="true">
+                <Image url="@../../images/app-bar-logo.png"/>
+                <HBox.margin>
+                    <Insets left="5.0"/>
+                </HBox.margin>
+            </ImageView>
+            <Label fx:id="conTitleLabel" prefHeight="19.0" prefWidth="284.0" text="Başlık" textFill="WHITE">
+                <HBox.margin>
+                    <Insets left="3.0" top="3.0"/>
+                </HBox.margin>
+            </Label>
+            <MFXButton id="closeButton" fx:id="closeButton" prefHeight="25.0" prefWidth="25.0" text="">
+                <HBox.margin>
+                    <Insets left="103.0" top="1.0"/>
+                </HBox.margin>
+            </MFXButton>
+        </HBox>
+    </top>
+
+    <center>
+        <AnchorPane id="confCenterPane" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER" stylesheets="@../../styles/alert/ConfirmationAlert.css">
+            <ImageView fitHeight="64.0" fitWidth="64.0" layoutX="27.0" layoutY="32.0" pickOnBounds="true"
+                       preserveRatio="true">
+                <Image url="@../../images/confirmation.png"/>
+            </ImageView>
+            <Label id="headerLabel" fx:id="conHeaderLabel" alignment="CENTER" contentDisplay="CENTER" layoutX="117.0"
+                   layoutY="32.0" prefHeight="14.0" prefWidth="297.0" text="Gövde Başlığı"/>
+            <Label id="bodyLabel" fx:id="conBodyLabel" alignment="TOP_LEFT" layoutX="117.0" layoutY="70.0"
+                   prefHeight="70.0" prefWidth="322.0" text="Gövde Metni"/>
+            <Separator layoutX="118.0" layoutY="53.0" prefHeight="11.0" prefWidth="297.0"/>
+            <MFXButton fx:id="sureButton" layoutX="236.0" layoutY="154.0" onAction="#sureClicked" text="Eminim" styleClass="default-alert-button"/>
+            <MFXButton fx:id="cancelButton" layoutX="314.0" layoutY="154.0" text="Vazgeç" styleClass="default-alert-button"/>
+        </AnchorPane>
+    </center>
+
+</BorderPane>

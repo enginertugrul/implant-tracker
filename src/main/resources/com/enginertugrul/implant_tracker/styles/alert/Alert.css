@@ -1,0 +1,84 @@
+@import '../../styles/common/Global.css';
+
+
+/*   Title Pane Components  */
+
+
+#closeButton {
+    -fx-background-color: radial-gradient(focus-distance 59% , center 50% 50% , radius 55% , red, orangered);
+    -fx-background-image : url('../../images/close-icon.png');
+    -fx-background-radius: 20;
+    -fx-background-size: 16px 16px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 0);
+}
+
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, #ff6347, #ff0000);
+}
+
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #ff4500, #ff0000);
+}
+
+
+#titlePane {
+    -fx-background-color: #121212;
+    -fx-border-color: rgba(255, 255, 255, 0.05);
+    -fx-border-width: 0 0 1 0;
+}
+
+#titlePane .label {
+    -fx-text-fill: #bbbbbb;
+    -fx-font-weight: 700;
+    -fx-font-size: 13px;
+    -fx-translate-y: 1;
+}
+
+
+
+#titlePane:pressed {
+    -fx-opacity: 0.7;
+}
+
+
+#headerLabel {
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+}
+
+
+#bodyLabel {
+    -fx-font-size: 13px;
+    -fx-font-weight: 400;
+    -fx-text-fill: black;
+}
+
+
+.default-alert-button{
+    -fx-cursor: hand;
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-text-fill: white;
+    -fx-background-radius: 4;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-radius: 4;
+    -fx-padding: 6 10 6 10;
+    -fx-font-weight: bold;
+}
+
+.default-alert-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+}
+
+
+
+
+
+/*   Buttons   */
+
+.mfx-button {
+    -fx-cursor: hand;
+}
+

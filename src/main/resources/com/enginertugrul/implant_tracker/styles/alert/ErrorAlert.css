@@ -1,0 +1,16 @@
+#errCenterPane {
+    -fx-background-color: linear-gradient(to bottom right, #3d1a1a, #1a1a1a);
+    -fx-border-color: #ff4d4d;
+    -fx-border-width: 0 0 0 5;
+}
+
+#errCenterPane .label {
+    -fx-text-fill: #ffcccc;
+    -fx-effect: dropshadow(three-pass-box,navajowhite,2 ,0,0,0);
+}
+
+
+#errCenterPane .image-view {
+    -fx-effect: dropshadow(gaussian, #ff4d4d, 15, 0.3, 0, 0);
+}
+

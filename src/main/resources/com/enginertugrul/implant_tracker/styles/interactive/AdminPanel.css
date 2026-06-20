@@ -1,0 +1,471 @@
+@import '../../styles/common/Global.css';
+
+
+.root {
+    -fx-background-color: transparent;
+}
+
+
+/*   Title Pane Components  */
+
+#titlePane {
+    -fx-background-color: linear-gradient(
+            to bottom,
+            rgba(0, 105, 92, 0.82) 0%,
+            rgba(0, 77, 64, 0.88) 100%
+    );
+
+    -fx-pref-height: 26px;
+    -fx-padding: 1.5 14 1.5 14;
+
+    -fx-border-color: transparent transparent linear-gradient(
+            to right,
+            transparent 0%,
+            rgba(0, 150, 136, 0.5) 8%,
+            rgba(0, 229, 255, 0.9) 30%,
+            rgba(21, 244, 238, 1.0) 50%,
+            rgba(0, 229, 255, 0.9) 70%,
+            rgba(0, 150, 136, 0.5) 92%,
+            transparent 100%
+    ) transparent,
+    transparent transparent linear-gradient(
+            to right,
+            transparent 0%,
+            rgba(0, 200, 200, 0.2) 20%,
+            rgba(0, 229, 255, 0.3) 50%,
+            rgba(0, 200, 200, 0.2) 80%,
+            transparent 100%
+    ) transparent;
+
+    -fx-border-width: 0 0 2px 0, 0 0 5px 0;
+    -fx-border-insets: 0, 0 0 -3px 0;
+
+    -fx-effect: dropshadow(gaussian, rgba(0, 229, 255, 0.25), 14, 0.3, 0, 5),
+    dropshadow(three-pass-box, rgba(0, 0, 0, 0.65), 16, 0, 0, 4);
+}
+
+#titlePane:pressed {
+    -fx-opacity: 0.7;
+}
+
+#titlePane .label {
+    -fx-text-fill: linear-gradient(to bottom, #FFFFFF, #B2EBF2);
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+    -fx-translate-x: -7;
+}
+
+#titlePane .image-view {
+    -fx-effect: dropshadow(gaussian, rgba(21, 244, 238, 0.80), 10, 0.55, 0, 0);
+    -fx-translate-x: -7px;
+}
+
+
+
+
+#toTrayButton, #toTaskBarButton {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 50%;
+    -fx-border-radius: 50%;
+    -fx-border-color: linear-gradient(
+            to bottom right,
+            rgba(21, 244, 238, 0.55),
+            rgba(0, 150, 136, 0.40)
+    );
+    -fx-border-width: 1.3px;
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-background-size: 14px 14px;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+}
+
+#toTrayButton:hover, #toTaskBarButton:hover {
+    -fx-background-color: linear-gradient(
+            to bottom,
+            rgba(21, 244, 238, 0.38),
+            rgba(0, 229, 255, 0.30)
+    );
+    -fx-border-color: rgba(224, 255, 255, 0.95);
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(21, 244, 238, 0.90), 15, 0.55, 0, 0);
+    -fx-scale-x: 1.08;
+    -fx-scale-y: 1.08;
+}
+
+#toTrayButton:pressed, #toTaskBarButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, rgba(0, 77, 64, 0.9), rgba(0, 44, 36, 0.95));
+    -fx-border-color: transparent;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.75), 6, 0, 0, 1);
+    -fx-scale-x: 0.93;
+    -fx-scale-y: 0.93;
+}
+
+#toTaskBarButton {
+    -fx-background-image: url('../../images/to-task-bar-icon.png');
+}
+
+#toTrayButton {
+    -fx-background-image: url('../../images/to-system-tray-icon.png');
+}
+
+#closeButton {
+    -fx-background-color: rgba(255, 23, 68, 0.11);
+    -fx-background-radius: 50%;
+    -fx-border-radius: 50%;
+    -fx-min-width: 26px;
+    -fx-min-height: 26px;
+    -fx-background-image: url('../../images/close-icon.png');
+    -fx-background-size: 14px 14px;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-border-color: rgba(255, 23, 68, 0.30);
+    -fx-border-width: 1.2px;
+    -fx-cursor: hand;
+}
+
+#closeButton:hover {
+    -fx-background-color: linear-gradient(to bottom, rgba(255, 82, 82, 1.0), rgba(229, 57, 53, 1.0));
+    -fx-border-color: rgba(255, 82, 82, 0.95);
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(229, 57, 53, 0.85), 14, 0.5, 0, 0);
+    -fx-scale-x: 1.12;
+    -fx-scale-y: 1.12;
+}
+
+#closeButton:pressed {
+    -fx-background-color: linear-gradient(to bottom, #C62828, #B71C1C);
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.75), 6, 0, 0, 1);
+    -fx-scale-x: 0.93;
+    -fx-scale-y: 0.93;
+}
+
+
+
+
+
+/*   Image View   */
+
+.custom-image-view {
+    -fx-effect: dropshadow(three-pass-box, #15f4ee, 10, 0, 0, 0);
+}
+
+
+
+
+
+
+
+/*   TableView   */
+
+
+
+
+.table-view {
+
+    -fx-background-color: linear-gradient(to bottom, rgba(210, 245, 240, 0.4), rgba(0, 229, 255, 0.2));
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-border-color: rgba(0, 229, 255, 0.3);
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.1), 10, 0, 0, 2);
+    -fx-padding: 8 0 8 10;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: transparent;
+    -fx-background-radius: 15;
+    -fx-padding: 0 0 4 10;
+}
+
+.table-view .column-header {
+    -fx-background-color: linear-gradient(to bottom, #26a69a, #00897b);
+    -fx-size: 25px;
+    -fx-border-width: 0 2 0 0;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-radius: 15;
+}
+
+
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.2px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-effect: dropshadow(gaussian, #00e5ff, 20, 0.4, 0, 0);
+}
+
+.table-view .table-cell {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 0 0 10;
+    -fx-border-color: transparent;
+    -fx-text-fill: #37474f;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: rgba(224, 242, 241, 0.6);
+    -fx-background-insets: 0;
+}
+
+.table-view .table-row-cell:even {
+    -fx-background-color: rgba(255, 255, 255, 0.6);
+    -fx-background-insets: 0;
+}
+
+
+.table-view .table-row-cell:selected,
+.table-view .table-row-cell:hover {
+    -fx-background-color: #b2dfdb;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 150, 136, 0.2), 5, 0, 0, 1);
+}
+
+.table-view .table-row-cell:selected .text {
+    -fx-fill: #004d40;
+    -fx-font-weight: bold;
+}
+
+
+.table-view .placeholder .label {
+    -fx-text-fill: #78909c;
+    -fx-font-size: 16px;
+    -fx-font-style: italic;
+}
+
+
+.table-view .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10; /* Daha ince */
+}
+
+.table-view .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(0, 137, 123, 0.5);
+    -fx-background-radius: 20px;
+}
+
+.table-view .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: rgba(0, 137, 123, 0.9);
+}
+
+
+.table-view .corner {
+    -fx-background-color: transparent;
+}
+
+
+
+
+
+
+/*   TextField & PasswordField   */
+
+
+.mfx-text-field .floating-text {
+    -fx-text-fill: linear-gradient(to right, #004A2C, #0078BD);
+    -fx-background-color: transparent;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+
+.mfx-text-field:floating .floating-text {
+    -fx-translate-y: -8;
+}
+
+
+.mfx-password-field .mfx-icon-wrapper .eye-icon {
+    -mfx-color: linear-gradient(to right, #004A2C, #0078BD);
+    -fx-cursor: hand;
+}
+
+.mfx-password-field .mfx-icon-wrapper .eye-icon:hover {
+    -mfx-color: linear-gradient(to right, seagreen, cornflowerblue);
+}
+
+
+
+/*       Buttons       */
+
+
+.button-frames {
+
+    -fx-background-color: linear-gradient(to bottom, rgba(210, 245, 240, 0.2), rgba(0, 229, 255, 0.1));
+    -fx-background-radius: 15px;
+    -fx-border-color: linear-gradient(to right, #00e5ff, #008c9e);
+    -fx-border-radius: 15px;
+    -fx-border-width: 1px;
+    -fx-padding: 10 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 229, 255, 0.3), 10, 0, 0, 0);
+}
+
+.custom-buttons {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+    -fx-text-fill: #00e5ff;
+    -fx-background-radius: 50px;
+    -fx-cursor: hand;
+    -fx-border-color: rgba(0, 229, 255, 0.3);
+    -fx-border-radius: 50px;
+}
+
+.custom-buttons:hover {
+    -fx-background-color: linear-gradient(to right, #15f4ee, #7CB9E8, #15f4ee);
+    -fx-text-fill: #00332c;
+    -fx-effect: dropshadow(gaussian, #00e5ff, 20, 0.4, 0, 0);
+}
+
+
+
+
+
+
+
+/*        Guide Panes         */
+
+
+#closeBugReportGuideButton, #closeBackupGuideButton {
+    -fx-background-color: red;
+    -fx-background-image: url('../../images/close-icon.png');
+    -fx-background-size: 12px 12px cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, red, 8, 0.4, 0, 0);
+}
+
+
+#closeBugReportGuideButton:hover, #closeBackupGuideButton:hover {
+    -fx-background-color: orangered;
+}
+
+
+#backupGuidePane, #bugReportGuidePane {
+    -fx-background-color: linear-gradient(to bottom, rgba(210, 245, 240, 0.2), rgba(0, 229, 255, 0.4));
+    -fx-background-radius: 15px;
+    -fx-border-color: linear-gradient(to right, #00e5ff, #008c9e);
+    -fx-border-radius: 15px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 229, 255, 0.3), 10, 0, 0, 0);
+}
+
+
+#bugReportGuidePane .tool-bar:horizontal,
+#backupGuidePane .tool-bar:horizontal {
+    -fx-background-color: rgba(0, 0, 0, 0.8);
+    -fx-background-radius: 15px;
+}
+
+
+#bugReportGuidePane .titled-pane:collapsed .title:hover,
+#bugReportGuidePane .titled-pane:expanded .title,
+#backupGuidePane .tab-pane:top .tab:hover,
+#backupGuidePane .tab-pane:top .tab:selected {
+    -fx-background-color: rgba(0, 0, 0, 0.8);
+    -fx-background-radius: 5;
+}
+
+
+#bugReportGuidePane .tool-bar:horizontal .label,
+#backupGuidePane .tool-bar:horizontal .label {
+
+    -fx-text-fill: #E0F7FA;
+    -fx-font-size: 12;
+    -fx-translate-x: 5;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.3), 3, 0, 0, 1);
+
+}
+
+
+#bugReportGuidePane .titled-pane:collapsed .title,
+#backupGuidePane .tab-pane:top .tab {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+    -fx-background-radius: 5;
+    -fx-border-color: transparent;
+    -fx-font-size: 11;
+}
+
+
+#bugReportGuidePane .titled-pane:expanded .title .text,
+#bugReportGuidePane .titled-pane:collapsed .title:hover .text,
+#backupGuidePane .tab-pane:top .tab:hover .text,
+#backupGuidePane .tab-pane:top .tab:selected .text {
+
+    -fx-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 229, 255, 0.6), 8, 0.4, 0, 0);
+
+
+}
+
+#bugReportGuidePane .titled-pane:collapsed .title .text,
+#backupGuidePane .tab-pane:top .tab .text {
+    -fx-fill: white;
+    -fx-font-weight: bold;
+}
+
+
+#bugReportGuidePane .titled-pane:collapsed,
+#bugReportGuidePane .titled-pane:expanded {
+    -fx-border-color: linear-gradient(to right, #00e5ff, #008c9e);;
+    -fx-border-radius: 15;
+}
+
+#bugReportGuidePane .titled-pane:expanded .content,
+#bugReportGuidePane .titled-pane:collapsed .content,
+#backupGuidePane .tab-pane:top .tab-content-area {
+    -fx-background-color: linear-gradient(to top, rgba(210, 245, 240, 0.2), rgba(0, 229, 255, 0.5));;
+    -fx-border-color: transparent;
+    -fx-background-radius: 15px;
+}
+
+
+#backupGuidePane .tab-pane:top .tab-header-area .tab-header-background {
+    -fx-background-color: linear-gradient(to bottom, rgba(210, 245, 240, 0.1), rgba(0, 229, 255, 0.2));
+    -fx-border-color: linear-gradient(to right, #00e5ff, #008c9e);
+    -fx-border-radius: 5;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 229, 255, 0.3), 10, 0, 0, 0);
+}
+
+
+#backupGuidePane .tab-pane:top .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+
+#backupGuidePane .tab-pane:top .tab-content-area .label,
+#bugReportGuidePane .titled-pane:expanded .label {
+    -fx-effect: dropshadow(gaussian, ghostwhite, 10, 0, 0, 0);
+}
+
+
+.guide-content-text {
+    -fx-text-fill: #263238;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+}
+
+
+.guide-highlight-text {
+    -fx-text-fill: #006064;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+
+.guide-warning-text {
+    -fx-text-fill: #bf360c;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+
+#bugReportGuidePane .titled-pane:expanded .content,
+#backupGuidePane .tab-pane:top .tab-content-area {
+    -fx-background-color: linear-gradient(to top, rgba(224, 247, 250, 0.90), rgba(178, 235, 242, 0.95));
+}
+
+
+
+
