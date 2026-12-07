@@ -194,7 +194,7 @@ For engineering tradeoffs and rationale behind each decision, see [`DECISIONS.md
 ## Project Structure
 
 ```text
-implant_tracker/
+implant-tracker/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/enginertugrul/implant_tracker/
@@ -264,8 +264,8 @@ Additional requirements for native packaging:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/enginertugrul/implant_tracker.git
-cd implant_tracker
+git clone https://github.com/enginertugrul/implant-tracker.git
+cd implant-tracker
 ```
 
 > **Git LFS required.** Binary assets under `src/main/resources/.../images/` (`.png`, `.jpg`) are tracked with [Git LFS](https://git-lfs.com) rather than stored directly in Git. If you don't have it installed:
