@@ -3,6 +3,8 @@
 > A cross-platform desktop application for managing dental implant patients and follow-up appointments.
 > Built with JavaFX 21 using a layered architecture, Hibernate ORM, Flyway migrations, and a custom lightweight dependency injection.
 
+[![CI](https://github.com/enginertugrul/implant-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/enginertugrul/implant-tracker/actions/workflows/ci.yml)
+
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21.0.9-blue?logo=java&logoColor=white)
 ![Maven](https://img.shields.io/badge/Build-Maven-red?logo=apachemaven&logoColor=white)
