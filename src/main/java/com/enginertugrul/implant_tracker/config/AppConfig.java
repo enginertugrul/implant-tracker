@@ -5,7 +5,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -49,6 +51,7 @@ public final class AppConfig {
     static final String KEY_DB_PASSWORD = "db.password";
 
     private static final String FILE_NAME = "config.properties";
+    private static final String TEMPLATE_RESOURCE = "/config.properties.example";
     private static final List<String> REQUIRED_KEYS = List.of(KEY_DB_URL, KEY_DB_USER, KEY_DB_PASSWORD);
     private static final int BYTE_ORDER_MARK = 0xFEFF;
     private static final Logger LOGGER = LoggerFactory.getLogger(AppConfig.class);
@@ -101,6 +104,24 @@ public final class AppConfig {
             throw new IllegalStateException("AppConfig.load() has not completed successfully");
         }
         return config;
+    }
+
+    /**
+     * Creates a config file with empty values at the given path, together with any missing parent folders.
+     *
+     * <p>An existing file is never overwritten.
+     *
+     * @param path the absolute path of the file to create; must not be {@code null}
+     * @throws IOException if the file already exists, or the folder or file cannot be created
+     */
+    public static void createTemplate(Path path) throws IOException {
+        try (InputStream template = AppConfig.class.getResourceAsStream(TEMPLATE_RESOURCE)) {
+            if (template == null) {
+                throw new FileNotFoundException("Config template is missing from the application: " + TEMPLATE_RESOURCE);
+            }
+            Files.createDirectories(path.getParent());
+            Files.copy(template, path);
+        }
     }
 
     /**
