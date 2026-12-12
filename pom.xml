@@ -329,6 +329,10 @@
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
+                <excludes>
+                    <!-- Holds real database credentials, so it must never be packaged. -->
+                    <exclude>config.properties</exclude>
+                </excludes>
             </resource>
         </resources>
 
