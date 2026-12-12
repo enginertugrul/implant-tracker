@@ -35,7 +35,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,7 +43,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -224,7 +222,7 @@ public class AdminPanelController extends InteractiveController {
         Path targetPath = selected.toPath();
 
         try {
-            DatabaseBackupUtil.backupDB(targetPath);
+            DatabaseBackupUtil.backupDB(AppConfig.get(), targetPath);
 
             Alert successAlert = Alert.Templates.processSucceed(
                     "Veritabanı Yedeği",

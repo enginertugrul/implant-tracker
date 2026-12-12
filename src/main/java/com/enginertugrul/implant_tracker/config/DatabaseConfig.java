@@ -5,17 +5,13 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.flywaydb.core.Flyway;
 
 import javax.sql.DataSource;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.util.Properties;
 
 
 /**
- * Configures the application database connection pool and Flyway migrations from {@code config.properties}.
+ * Configures the application database connection pool and Flyway migrations from the settings in {@link AppConfig}.
  *
- * <p>{@link #init()} creates a {@link com.zaxxer.hikari.HikariDataSource} and a {@link org.flywaydb.core.Flyway}
- * instance; the getters expose them afterwards.
+ * <p>{@link #init(AppConfig)} creates a {@link com.zaxxer.hikari.HikariDataSource} and a
+ * {@link org.flywaydb.core.Flyway} instance; the getters expose them afterwards.
  *
  * <p>Thread safety: {@code init()} is synchronized and both instances are published through {@code volatile} fields, so
  * other threads see them after {@code init()} has returned.
@@ -37,34 +33,24 @@ public class DatabaseConfig {
     /**
      * Creates the connection pool and the Flyway instance, and opens a first database connection.
      *
+     * @param config the loaded application settings; must not be {@code null}
      * @throws IllegalStateException if the connection pool already exists
-     * @throws UncheckedIOException if the configuration cannot be read
      * @throws com.zaxxer.hikari.pool.HikariPool.PoolInitializationException if the database cannot be reached or
      *         refuses the connection; the cause is usually a {@link java.sql.SQLException}
      */
-    public static synchronized void init() {
+    public static synchronized void init(AppConfig config) {
         if (dataSource != null) {
             throw new IllegalStateException("DatabaseConfig.init() has already been called");
         }
-        dataSource = createDataSource(loadProperties());
+        dataSource = createDataSource(config);
         flyway = createFlyway(dataSource);
     }
 
-    private static Properties loadProperties() {
-        try (InputStream input = DatabaseConfig.class.getClassLoader().getResourceAsStream("config.properties")) {
-            Properties props = new Properties();
-            props.load(input);
-            return props;
-        } catch (IOException ex) {
-            throw new UncheckedIOException("Failed to load database configuration", ex);
-        }
-    }
-
-    private static HikariDataSource createDataSource(Properties props) {
+    private static HikariDataSource createDataSource(AppConfig appConfig) {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(props.getProperty("db.url"));
-        config.setUsername(props.getProperty("db.user"));
-        config.setPassword(props.getProperty("db.password"));
+        config.setJdbcUrl(appConfig.dbUrl());
+        config.setUsername(appConfig.dbUser());
+        config.setPassword(appConfig.dbPassword());
         config.setMaximumPoolSize(10);
         config.setMinimumIdle(5);
         config.setIdleTimeout(300000);
@@ -82,8 +68,8 @@ public class DatabaseConfig {
     /**
      * Returns the connection pool.
      *
-     * @return the data source created by {@link #init()}; never {@code null}
-     * @throws IllegalStateException if {@code init()} has not completed successfully yet
+     * @return the data source created by {@link #init(AppConfig)}; never {@code null}
+     * @throws IllegalStateException if {@link #init(AppConfig)} has not completed successfully yet
      */
     public static DataSource getDataSource() {
         return requireInitialized(dataSource);
@@ -92,8 +78,8 @@ public class DatabaseConfig {
     /**
      * Returns the Flyway instance that runs the schema migrations.
      *
-     * @return the instance created by {@link #init()}; never {@code null}
-     * @throws IllegalStateException if {@code init()} has not completed successfully yet
+     * @return the instance created by {@link #init(AppConfig)}; never {@code null}
+     * @throws IllegalStateException if {@link #init(AppConfig)} has not completed successfully yet
      */
     public static Flyway getFlyway() {
         return requireInitialized(flyway);

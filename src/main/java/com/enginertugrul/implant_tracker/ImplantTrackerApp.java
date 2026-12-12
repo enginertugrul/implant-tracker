@@ -99,7 +99,7 @@ public class ImplantTrackerApp extends Application {
         Thread.startVirtualThread(() -> {
             try {
 
-                DatabaseConfig.init();
+                DatabaseConfig.init(AppConfig.get());
                 DatabaseConfig.getFlyway().migrate();
 
                 EntityManagerFactory emf = JPAUtil.getEntityManagerFactory();

@@ -1,30 +1,28 @@
 package com.enginertugrul.implant_tracker.util;
 
+import com.enginertugrul.implant_tracker.config.AppConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
 
 
 /**
- * <p>Performs MySQL database backups by invoking {@code mysqldump} with credentials loaded from {@code config.properties}.
- * Loads {@code db.url}, {@code db.user}, and {@code db.password} from the application configuration resource and derives the
- * database name, host, and port from a {@code jdbc:mysql://host:port/database} URL format before executing the external dump
- * process.
+ * <p>Performs MySQL database backups by invoking {@code mysqldump} with the credentials from {@link AppConfig}.
+ * Derives the database name, host, and port from a {@code jdbc:mysql://host:port/database} URL before executing the
+ * external dump process.
  *
  * <p>Creates a dump file at the caller-provided {@code Path} and captures the command output for error reporting when the
  * process exits with a non-zero status.
  *
- * @implNote Each invocation loads {@code config.properties} anew, searches for {@code mysqldump} via the system {@code PATH}
+ * @implNote Each invocation searches for {@code mysqldump} via the system {@code PATH}
  * first, and then recursively under {@code %ProgramFiles%\MySQL} and {@code %ProgramFiles(x86)%\MySQL} for
  * {@code bin\mysqldump.exe} before constructing the command with {@code --result-file}.
  *
@@ -37,18 +35,18 @@ public class DatabaseBackupUtil {
     private static final Logger LOGGER = LoggerFactory.getLogger(DatabaseBackupUtil.class);
 
 
-    public static void backupDB(Path targetPath) throws IOException, InterruptedException {
-        Properties props = new Properties();
-        try (InputStream input = DatabaseBackupUtil.class.getClassLoader().getResourceAsStream("config.properties")) {
-            if (input == null) {
-                throw new IOException("config.properties not found");
-            }
-            props.load(input);
-        }
-
-        String jdbcUrl = props.getProperty("db.url");
-        String user = props.getProperty("db.user");
-        String password = props.getProperty("db.password");
+    /**
+     * Writes a dump of the configured database to the given file and waits until {@code mysqldump} finishes.
+     *
+     * @param config the loaded application settings; must not be {@code null}
+     * @param targetPath the dump file to write; must not be {@code null}
+     * @throws IOException if {@code mysqldump} cannot be found or started, or exits with a non-zero status
+     * @throws InterruptedException if the current thread is interrupted while waiting for {@code mysqldump}
+     */
+    public static void backupDB(AppConfig config, Path targetPath) throws IOException, InterruptedException {
+        String jdbcUrl = config.dbUrl();
+        String user = config.dbUser();
+        String password = config.dbPassword();
 
         // Extract database connection info
         String dbName = jdbcUrl.substring(jdbcUrl.lastIndexOf("/") + 1);
@@ -119,8 +117,7 @@ public class DatabaseBackupUtil {
         }
 
         if (programFilesX86 != null) {
-            String found = searchForMysqldump(Paths.get(programFilesX86, "MySQL"));
-            if (found != null) return found;
+            return searchForMysqldump(Paths.get(programFilesX86, "MySQL"));
         }
 
         return null;
