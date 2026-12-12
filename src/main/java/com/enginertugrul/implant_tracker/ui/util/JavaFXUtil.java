@@ -1,51 +1,41 @@
 package com.enginertugrul.implant_tracker.ui.util;
 
+import com.enginertugrul.implant_tracker.config.AppConfig;
 import javafx.scene.control.Alert;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.*;
 
 
 /**
- * <p>JavaFX UI utility helpers for error alerts and configuration-backed crash messaging.
+ * <p>Shows the general crash alert of the application.
  *
- * <p>Loads the developer contact email from {@code config.properties} and displays a modal crash alert through JavaFX {@link Alert}.
+ * <p>The alert asks the user to contact the software provider and adds the support email from {@link AppConfig} when one
+ * is configured.
  *
- * @see com.enginertugrul.implant_tracker.config.DatabaseConfig
+ * <p><b>This class is not thread-safe. Call {@link #popAppCrashAlert()} only on the JavaFX application thread.</b>
+ *
  * @see com.enginertugrul.implant_tracker.exception.handler.FatalExceptionHandler
+ * @see StartupErrorAlert
  * @see javafx.scene.control.Alert
  */
 public class JavaFXUtil {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(JavaFXUtil.class);
-
-
-
+    /**
+     * Shows a modal crash alert and waits until the user closes it.
+     *
+     * <p>The email line is left out when {@code dev.email} is empty or the configuration is not loaded yet. The method
+     * never reads the config file itself, so it also works after the configuration failed to load.
+     */
     public static void popAppCrashAlert() {
         String crashMessage = "Uygulama beklenmedik bir hatayla karşılaştı. Lütfen yazılım sağlayıcınızla iletişime geçiniz.";
-        String contactEmail = "";
+        String contactLine = AppConfig.find()
+                .flatMap(AppConfig::devEmail)
+                .map(email -> "\n" + email)
+                .orElse("");
 
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("");
         alert.setHeaderText("Hata");
-
-
-        try(InputStream input = JavaFXUtil.class.getClassLoader().getResourceAsStream("config.properties")) {
-            Properties prop = new Properties();
-            prop.load(input);
-            contactEmail = prop.getProperty("dev.email");
-        } catch (IOException ioe) {
-            LOGGER.error("Unable to load config.properties", ioe);
-            alert.setContentText(crashMessage);
-            alert.showAndWait();
-        }
-
-        alert.setContentText(crashMessage + "\n" + contactEmail);
+        alert.setContentText(crashMessage + contactLine);
         alert.showAndWait();
     }
 
-
-    }
-
+}

@@ -1,5 +1,6 @@
 package com.enginertugrul.implant_tracker.controller.interactive;
 
+import com.enginertugrul.implant_tracker.config.AppConfig;
 import com.enginertugrul.implant_tracker.ui.alert.Alert;
 import com.enginertugrul.implant_tracker.enums.ViewFile;
 import com.enginertugrul.implant_tracker.di.InjectService;
@@ -174,25 +175,20 @@ public class AdminPanelController extends InteractiveController {
         backupButton.setOnAction( e -> handleBackupDatabase());
 
 
-        String contactEmail = "";
-        try(InputStream input = getClass().getClassLoader().getResourceAsStream("config.properties")) {
-            Properties prop = new Properties();
-            prop.load(input);
-            contactEmail = prop.getProperty("dev.email");
-        } catch (IOException ioe) {
-            LOGGER.error("Failed to get contact email from config.properties", ioe);
-        }
+        String recipient = AppConfig.get().devEmail()
+                .map(email -> email + " adresine")
+                .orElse("yazılım sağlayıcınıza");
 
-        bugReportSecondStepLabel.setText(("Masaüstünde oluşturulan Hata_Kayıtları.zip adlı dosyayı %s adresine ekleyerek mail göndererek raporlama işlemini tamamlayabilirsiniz." +
+        bugReportSecondStepLabel.setText(("Masaüstünde oluşturulan Hata_Kayıtları.zip adlı dosyayı mail ekine ekleyip %s göndererek raporlama işlemini tamamlayabilirsiniz." +
                 " Sizinle en kısa zamanda iletişime geçilecektir.")
-                .formatted(contactEmail));
+                .formatted(recipient));
 
 
         backupThirdStepLabel.setText(("Yedekleri tekrar yüklemek için; \n\n"
                 + "# Daha önceden yedeklemiş olduğunuz .sql uzantılı dosyayı hazırlamanız \n" +
-                "# %s adresine \"Yedeklediğim verileri yüklemem gerekiyor.\" şeklinde mail atmanız yeterlidir.\n" +
+                "# \"Yedeklediğim verileri yüklemem gerekiyor.\" şeklinde %s mail atmanız yeterlidir.\n" +
                 "Sizinle en kısa zamanda iletişime geçilecektir.")
-                .formatted(contactEmail));
+                .formatted(recipient));
 
 
 

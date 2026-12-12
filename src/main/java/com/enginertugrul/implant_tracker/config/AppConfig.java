@@ -14,6 +14,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Properties;
 
 /**
@@ -30,7 +31,7 @@ import java.util.Properties;
  * </ul>
  *
  * <p>The file is read as UTF-8, and a leading byte order mark (U+FEFF, written by some Windows editors) is skipped.
- * The keys {@code db.url}, {@code db.user} and {@code db.password} are required.
+ * The keys {@code db.url}, {@code db.user} and {@code db.password} are required; {@code dev.email} is optional.
  *
  * @implNote Loading is an explicit call instead of a static initializer. A static initializer that throws becomes an
  * {@link ExceptionInInitializerError}, which {@code catch (Exception)} blocks miss, and every later access to the class
@@ -49,6 +50,7 @@ public final class AppConfig {
     static final String KEY_DB_URL = "db.url";
     static final String KEY_DB_USER = "db.user";
     static final String KEY_DB_PASSWORD = "db.password";
+    static final String KEY_DEV_EMAIL = "dev.email";
 
     private static final String FILE_NAME = "config.properties";
     private static final String TEMPLATE_RESOURCE = "/config.properties.example";
@@ -62,12 +64,14 @@ public final class AppConfig {
     private final String dbUrl;
     private final String dbUser;
     private final String dbPassword;
+    private final String devEmail;
 
-    private AppConfig(Path path, String dbUrl, String dbUser, String dbPassword) {
+    private AppConfig(Path path, String dbUrl, String dbUser, String dbPassword, String devEmail) {
         this.path = path;
         this.dbUrl = dbUrl;
         this.dbUser = dbUser;
         this.dbPassword = dbPassword;
+        this.devEmail = devEmail;
     }
 
     /**
@@ -104,6 +108,17 @@ public final class AppConfig {
             throw new IllegalStateException("AppConfig.load() has not completed successfully");
         }
         return config;
+    }
+
+    /**
+     * Returns the settings stored by the last successful {@link #load()}, if there are any.
+     *
+     * @return the loaded settings, or an empty {@code Optional} if {@code load()} has not completed successfully yet
+     * @apiNote Use it in code that can run before or without a loaded configuration, such as the crash alert. Everywhere
+     *          else, use {@code get()}.
+     */
+    public static Optional<AppConfig> find() {
+        return Optional.ofNullable(instance);
     }
 
     /**
@@ -187,11 +202,14 @@ public final class AppConfig {
             throw ConfigurationException.missingValues(path, missingKeys);
         }
 
+        String devEmail = props.getProperty(KEY_DEV_EMAIL);
+
         return new AppConfig(
                 path,
                 props.getProperty(KEY_DB_URL).strip(),
                 props.getProperty(KEY_DB_USER).strip(),
-                props.getProperty(KEY_DB_PASSWORD));
+                props.getProperty(KEY_DB_PASSWORD),
+                isBlank(devEmail) ? null : devEmail.strip());
     }
 
     private static void skipByteOrderMark(BufferedReader reader) throws IOException {
@@ -241,6 +259,16 @@ public final class AppConfig {
      */
     public String dbPassword() {
         return dbPassword;
+    }
+
+    /**
+     * Returns the support email address shown in error messages and in the admin panel guides.
+     *
+     * @return the value of {@code dev.email} without surrounding whitespace, or an empty {@code Optional} if the key is
+     *         missing or blank
+     */
+    public Optional<String> devEmail() {
+        return Optional.ofNullable(devEmail);
     }
 
     /**
