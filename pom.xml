@@ -349,6 +349,7 @@
                     <mainClass>com.enginertugrul.implant_tracker/com.enginertugrul.implant_tracker.Launcher</mainClass>
                     <options>
                         -Dlogback.configurationFile=logback-dev.xml
+                        -Dimplant.config=config.properties
                     </options>
                 </configuration>
             </plugin>
