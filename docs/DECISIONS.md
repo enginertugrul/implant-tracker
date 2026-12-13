@@ -74,7 +74,7 @@ Now the app reads the file from a fixed place outside the build: `%ProgramData%\
 
 This keeps my credentials out of the installer, but it doesn't hide a clinic's credentials from the people who use the app. The app connects to MySQL directly and runs with the rights of the logged-in Windows user, so anyone who can start it can also read the file. The login screen protects the app, not the database: with the password from that file, someone can skip the app and open the data in any MySQL client. Encrypting the password in the file wouldn't change much, because the key would have to ship with the app.
 
-For a desktop app on a clinic's computer, I accept that gap and limit the damage instead, with a separate MySQL user, file permissions and disk encryption. Two things would really close it: a server between the app and the database, so the credentials never reach the user's computer, or encrypting the database password with a key derived from the admin's login password, so the file is useless without that login. Both are much bigger changes than this app needs today.
+For a desktop app on a clinic's computer, I accept that gap and limit the damage instead: the app has its own MySQL user, which can connect only from the same computer and can reach only this database ([README, step 2](../README.md#2-create-the-database)). Two things would really close it: a server between the app and the database, so the credentials never reach the user's computer, or encrypting the database password with a key derived from the admin's login password, so the file is useless without that login. Both are much bigger changes than this app needs today.
 
 ---
 

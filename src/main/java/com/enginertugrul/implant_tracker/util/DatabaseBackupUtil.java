@@ -1,6 +1,8 @@
 package com.enginertugrul.implant_tracker.util;
 
 import com.enginertugrul.implant_tracker.config.AppConfig;
+import com.mysql.cj.conf.ConnectionUrl;
+import com.mysql.cj.conf.HostInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,22 +14,24 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
 
 /**
  * <p>Performs MySQL database backups by invoking {@code mysqldump} with the credentials from {@link AppConfig}.
- * Derives the database name, host, and port from a {@code jdbc:mysql://host:port/database} URL before executing the
- * external dump process.
+ * Reads the host, port, and database name from {@code db.url} before executing the external dump process.
  *
  * <p>Creates a dump file at the caller-provided {@code Path} and captures the command output for error reporting when the
  * process exits with a non-zero status.
  *
  * @implNote Each invocation searches for {@code mysqldump} via the system {@code PATH}
  * first, and then recursively under {@code %ProgramFiles%\MySQL} and {@code %ProgramFiles(x86)%\MySQL} for
- * {@code bin\mysqldump.exe} before constructing the command with {@code --result-file}.
+ * {@code bin\mysqldump.exe} before constructing the command with {@code --result-file}. The URL is parsed by
+ * {@link ConnectionUrl}, the parser of the MySQL driver itself, so a backup always reads {@code db.url} in the same way
+ * as the database connection. {@code ConnectionUrl} is not part of the JDBC API, so a driver update can change it.
  *
- * @apiNote Callers should ensure {@code mysqldump} is installed and that {@code db.url} is a MySQL JDBC URL containing
- * an explicit host and port; otherwise backup execution will fail with an {@link java.io.IOException}.
+ * @apiNote Callers should ensure {@code mysqldump} is installed; otherwise backup execution will fail with an
+ * {@link java.io.IOException}. Connection parameters in {@code db.url} are not passed to {@code mysqldump}.
  *
  */
 public class DatabaseBackupUtil {
@@ -44,14 +48,9 @@ public class DatabaseBackupUtil {
      * @throws InterruptedException if the current thread is interrupted while waiting for {@code mysqldump}
      */
     public static void backupDB(AppConfig config, Path targetPath) throws IOException, InterruptedException {
-        String jdbcUrl = config.dbUrl();
+        HostInfo database = parseUrl(config.dbUrl());
         String user = config.dbUser();
         String password = config.dbPassword();
-
-        // Extract database connection info
-        String dbName = jdbcUrl.substring(jdbcUrl.lastIndexOf("/") + 1);
-        String host = extractHost(jdbcUrl);
-        String port = extractPort(jdbcUrl);
 
         // Try to find mysqldump executable
         String mysqldumpPath = findMysqldump();
@@ -66,14 +65,14 @@ public class DatabaseBackupUtil {
         List<String> command = new ArrayList<>();
         command.add(mysqldumpPath);
         command.add("-h");
-        command.add(host);
+        command.add(database.getHost());
         command.add("-P");
-        command.add(port);
+        command.add(String.valueOf(database.getPort()));
         command.add("-u");
         command.add(user);
         command.add("-p" + password);
         command.add("--result-file=" + targetPath.toAbsolutePath());
-        command.add(dbName);
+        command.add(database.getDatabase());
 
         ProcessBuilder pb = new ProcessBuilder(command);
         pb.redirectErrorStream(true);
@@ -99,7 +98,6 @@ public class DatabaseBackupUtil {
 
         LOGGER.info("Database backup created successfully at: {}", targetPath);
     }
-
 
     private static String findMysqldump() {
         // First, try to use mysqldump from PATH
@@ -164,15 +162,15 @@ public class DatabaseBackupUtil {
         return null;
     }
 
-    private static String extractHost(String jdbcUrl) {
-        String withoutPrefix = jdbcUrl.replace("jdbc:mysql://", "");
-        return withoutPrefix.split(":")[0];
-    }
-
-    private static String extractPort(String jdbcUrl) {
-        String withoutPrefix = jdbcUrl.replace("jdbc:mysql://", "");
-        String portAndDb = withoutPrefix.split(":")[1];
-        return portAndDb.split("/")[0];
+    /**
+     * Reads the host, the port and the database name from a MySQL JDBC URL.
+     *
+     * @param jdbcUrl the value of {@code db.url}; must not be {@code null}
+     * @return the first host of the URL with its port and database name; the port is 3306 when the URL has none
+     * @throws com.mysql.cj.exceptions.CJException if {@code jdbcUrl} is not a valid MySQL JDBC URL
+     */
+    static HostInfo parseUrl(String jdbcUrl) {
+        return ConnectionUrl.getConnectionUrlInstance(jdbcUrl, new Properties()).getMainHost();
     }
 
 

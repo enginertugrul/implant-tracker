@@ -424,7 +424,6 @@ If the file is missing, the app creates it from a template, shows its location, 
 - Restart the app after you change the file.
 - If a value contains a backslash, write it twice: `pass\word` becomes `pass\\word`.
 - Spaces after the password count as part of the password.
-- Keep the port in `db.url` and do not add parameters (`?key=value`). The backup feature reads the host, the port and the database name from this URL.
 - Save the file as UTF-8.
 
 ### HikariCP Connection Pool
