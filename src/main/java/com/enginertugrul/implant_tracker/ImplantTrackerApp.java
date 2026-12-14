@@ -15,7 +15,6 @@ import io.github.palexdev.materialfx.theming.JavaFXThemes;
 import io.github.palexdev.materialfx.theming.MaterialFXStylesheets;
 import io.github.palexdev.materialfx.theming.UserAgentBuilder;
 import io.github.palexdev.materialfx.theming.base.Theme;
-import jakarta.persistence.EntityManagerFactory;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -102,8 +101,8 @@ public class ImplantTrackerApp extends Application {
                 DatabaseConfig.init(AppConfig.get());
                 DatabaseConfig.getFlyway().migrate();
 
-                EntityManagerFactory emf = JPAUtil.getEntityManagerFactory();
-                DependencyConfig.configureDependencies(emf);
+                JPAUtil.init();
+                DependencyConfig.configureDependencies(JPAUtil.getEntityManagerFactory());
 
                 DependencyInjector.injectDependencies(launchingController);
 

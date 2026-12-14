@@ -100,7 +100,7 @@ flowchart TD
     subgraph VT["Virtual Thread (background)"]
         H --> DBI["DatabaseConfig.init(AppConfig.get())\n(creates the connection pool and Flyway)"]
         DBI --> I["DatabaseConfig.getFlyway().migrate()\n(Flyway applies pending SQL scripts)"]
-        I --> J["JPAUtil.getEntityManagerFactory()\n(HibernatePersistenceProvider builds EMF)"]
+        I --> J["JPAUtil.init()\n(HibernatePersistenceProvider builds EMF)"]
         J --> K["DependencyConfig.configureDependencies(emf)\n(wires all repositories and services into ServiceLocator)"]
         K --> L["DependencyInjector.injectDependencies(launchingController)\n(@InjectService fields populated via reflection)"]
         L --> M["Platform.runLater()"]
@@ -357,7 +357,7 @@ flowchart TB
 
  - **CustomPersistenceUnitInfo** : A programmatic implementation of the JPA `PersistenceUnitInfo` SPI, eliminating the need for a `META-INF/persistence.xml` in production. It declares `RESOURCE_LOCAL` transactions, returns `DatabaseConfig.getDataSource()` as the non-JTA data source, and explicitly lists all three managed entity class names.
 
- - **JPAUtil** : Builds the `EntityManagerFactory` using `HibernatePersistenceProvider` and `CustomPersistenceUnitInfo`. Hibernate settings are passed as a `Map`.
+- **JPAUtil** : `JPAUtil.init()` builds the `EntityManagerFactory` once at startup, using `HibernatePersistenceProvider` and `CustomPersistenceUnitInfo`. Hibernate settings are passed as a `Map`. `getEntityManagerFactory()` returns this instance, and `shutdown()` closes it during `ImplantTrackerApp.stop()`.
 `rollBackTransaction()` is a static helper that safely rolls back a transaction only if it is non-null and still active.
 
 ### HikariCP Configuration
