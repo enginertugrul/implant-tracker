@@ -79,7 +79,9 @@ flowchart TD
 ## Application Startup Sequence
 
 
-All I/O-bound startup work (Flyway migration, EntityManagerFactory creation, dependency wiring) runs on a Java 21 virtual thread to keep the splash screen responsive. Results are posted back to the JavaFX Application Thread via Platform.runLater().
+`ImplantTrackerApp.start()` first calls `AppConfig.load()`, because nothing else can start without the database settings. If the config file is missing or incomplete, `StartupErrorAlert` explains the problem and the application exits. A missing file is created from a template first, so the user only has to fill it in.
+
+All I/O-bound startup work (connection pool creation, Flyway migration, EntityManagerFactory creation, dependency wiring) runs on a Java 21 virtual thread to keep the splash screen responsive. Results are posted back to the JavaFX Application Thread via Platform.runLater().
 
 During stop(), ImplantTrackerApp calls JPAUtil.shutdown() and DatabaseConfig.closeDataSource() to release the connection pool and Hibernate resources cleanly.
 
@@ -88,13 +90,16 @@ flowchart TD
     A["Launcher.main()"] --> B["Application.launch(ImplantTrackerApp)"]
     B --> C["ImplantTrackerApp.start(primaryStage)"]
     C --> D["FatalExceptionHandler.initialize()\n(FX thread + default uncaught handler)"]
-    D --> E["FontUtil.loadFonts()\n(Ubuntu font family)"]
+    D --> CFG{"AppConfig.load() succeeds?"}
+    CFG -->|"No"| CFGERR["StartupErrorAlert.showConfigError()\n→ Platform.exit()"]
+    CFG -->|"Yes"| E["FontUtil.loadFonts()\n(Ubuntu font family)"]
     E --> F["FXMLLoader loads Launching.fxml\nLaunchingController obtained"]
     F --> G["primaryStage shown\n(transparent, undecorated)"]
     G --> H["Thread.startVirtualThread()"]
 
     subgraph VT["Virtual Thread (background)"]
-        H --> I["DatabaseConfig.getFlyway().migrate()\n(Flyway applies pending SQL scripts)"]
+        H --> DBI["DatabaseConfig.init(AppConfig.get())\n(creates the connection pool and Flyway)"]
+        DBI --> I["DatabaseConfig.getFlyway().migrate()\n(Flyway applies pending SQL scripts)"]
         I --> J["JPAUtil.getEntityManagerFactory()\n(HibernatePersistenceProvider builds EMF)"]
         J --> K["DependencyConfig.configureDependencies(emf)\n(wires all repositories and services into ServiceLocator)"]
         K --> L["DependencyInjector.injectDependencies(launchingController)\n(@InjectService fields populated via reflection)"]
@@ -107,7 +112,10 @@ flowchart TD
         O -->|"Yes — first run"| P["switchScene → AdminPanel\n(first admin registration)"]
         O -->|"No"| Q["switchScene → Login"]
         M --> R["UserAgentBuilder applies\nMaterialFX + MODENA theme globally"]
-    end
+        FAIL["StartupErrorAlert.showStartupFailure()\n→ Platform.exit()"]
+      end
+  
+    VT -.->|"on any exception"| FAIL
 
     C -->|"stop() on JVM shutdown"| S["JPAUtil.shutdown()\nDatabaseConfig.closeDataSource()"]
 ```
@@ -320,7 +328,8 @@ This boundary prevents UI code from depending on Hibernate persistence state and
 ```mermaid
 flowchart TB
     subgraph Infrastructure
-        DC["DatabaseConfig\n(static initializer)"]
+        AC["AppConfig\n(config.properties)"]
+        DC["DatabaseConfig\n(init at startup)"]
         HC["HikariDataSource\n(pool: max=10, idle=5)"]
         FW["Flyway\n(db/migration/*.sql)"]
         CPUI["CustomPersistenceUnitInfo\nimplements PersistenceUnitInfo"]
@@ -331,6 +340,7 @@ flowchart TB
 
     DB[(MySQL Database)]
 
+    AC -- "database settings" --> DC
     DC -- "creates" --> HC
     DC -- "creates" --> FW
     HC -- "DataSource" --> CPUI
@@ -341,7 +351,9 @@ flowchart TB
     FW -- "applies migrations" --> DB
 ```
 
- - **DatabaseConfig** : Loaded by a `static {}` block, `DatabaseConfig` reads `config.properties` from the classpath and creates a `HikariDataSource` and a `Flyway` instance. Both are exposed as static singletons for the lifetime of the application. `closeDataSource()` is called during `ImplantTrackerApp.stop()`.
+- **AppConfig** : Loads `config.properties` once at startup and offers typed getters. The file lives outside the JAR: the `implant.config` system property can name its path, otherwise `AppConfig` uses `%ProgramData%\ImplantTracker` on Windows and `~/.config/implant-tracker` (or `$XDG_CONFIG_HOME/implant-tracker`) elsewhere. A missing, unreadable or incomplete file causes a `ConfigurationException`. `AppConfig.get()` returns the loaded settings, and `AppConfig.find()` returns an `Optional` for code that can run before loading, such as the crash alert.
+
+- **DatabaseConfig** : `DatabaseConfig.init(AppConfig)` creates a `HikariDataSource` and a `Flyway` instance from the loaded settings. Both are exposed as static singletons for the lifetime of the application. It is an explicit call instead of a `static {}` block, so a connection failure reaches `ImplantTrackerApp` as a normal exception and not as an `ExceptionInInitializerError`. `closeDataSource()` is called during `ImplantTrackerApp.stop()`.
 
  - **CustomPersistenceUnitInfo** : A programmatic implementation of the JPA `PersistenceUnitInfo` SPI, eliminating the need for a `META-INF/persistence.xml` in production. It declares `RESOURCE_LOCAL` transactions, returns `DatabaseConfig.getDataSource()` as the non-JTA data source, and explicitly lists all three managed entity class names.
 
@@ -716,12 +728,14 @@ flowchart TD
     AE["AuthenticationException\nfixed message — does not reveal\nwhether username or password was wrong"]
     DAE["DuplicateAdminException\nfixed message — username already exists"]
     DPE["DuplicatePatientException\ncaller-supplied message — includes conflicting citizen number"]
+    CE["ConfigurationException\nconfig file missing, unreadable or incomplete\ncarries the file path and the reason"]
     IAE["IllegalArgumentException\nused for domain validation failures\npropagated directly from entity or service"]
 
     RE --> SE
     RE --> AE
     RE --> DAE
     RE --> DPE
+    RE --> CE
     RE --> IAE
 ```
 
@@ -733,7 +747,8 @@ The general flow is:
 2. Repositories allow persistence exceptions to propagate.
 3. Services translate known persistence exceptions into application exceptions.
 4. Controllers catch service/domain exceptions and display localized , user informative alerts.
-5. Fatal startup or uncaught UI errors are handled by `FatalExceptionHandler` and JavaFX crash alert utilities.
+5. `ImplantTrackerApp` catches startup failures. `StartupErrorAlert` explains config file problems and known database connection errors, and shows the general crash alert for everything else.
+6. Uncaught errors on any thread are handled by `FatalExceptionHandler`, which shows the general crash alert.
 
 
 
@@ -747,7 +762,7 @@ Installed in `ImplantTrackerApp.start()` before any background work begins. It r
 1. **FX thread handler** — `Thread.currentThread().setUncaughtExceptionHandler()` — filters known benign MaterialFX bugs (specific `IllegalArgumentException` and `IndexOutOfBoundsException` messages from `MFXComboBox` and `MFXListView`) before logging and showing a crash dialog.
 2. **Default handler** — `Thread.setDefaultUncaughtExceptionHandler()` — catches anything escaping background threads and posts a crash dialog via `Platform.runLater()`.
 
-Both handlers call `JavaFXUtil.popAppCrashAlert()` (which reads the developer contact email from `config.properties`) and then `Platform.exit()`.
+Both handlers call `JavaFXUtil.popAppCrashAlert()` (which adds the support email from `AppConfig` if `dev.email` is set) and then `Platform.exit()`.
 
 
 
@@ -820,6 +835,7 @@ Security-related decisions:
 - Login failure uses a single authentication exception for both missing user and wrong password
 - After 5 consecutive authentication failures, `LoginController` calls `Platform.exit()` and logs the event, preventing brute-force attempts at the UI level.
 - Admin panel access from `LoginController` require authentication through a modal authentication alert
+- The login protects the app's screens, not the database. Anyone who can start the app can also read the credentials in `config.properties`; see [`DECISIONS.md`](DECISIONS.md#why-does-the-configuration-live-outside-the-jar)
 
 
 ---
@@ -865,7 +881,7 @@ mvn test
 mvn verify
 
 # Skip all tests (not recommended)
-mvn package -DskipTests
+mvn clean package -DskipTests
 ```
 
 

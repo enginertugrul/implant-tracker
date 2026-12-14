@@ -10,6 +10,7 @@
 - [Why Layered Architecture?](#why-layered-architecture)
 - [Why Manual Dependency Injection and Transaction Management Instead of Spring Boot?](#why-manual-dependency-injection-and-transaction-management-instead-of-spring-boot)
 - [Why MySQL (Instead of SQLite)?](#why-mysql-instead-of-sqlite)
+- [Why Does the Configuration Live Outside the JAR?](#why-does-the-configuration-live-outside-the-jar)
 - [Why Mostly Pure JPA, with a Few Hibernate Exceptions?](#why-mostly-pure-jpa-with-a-few-hibernate-exceptions)
 - [Why Is There a Dedicated "Broken" Persistence Unit?](#why-is-there-a-dedicated-broken-persistence-unit)
 - [Why Rich Domain Model Over Anemic Domain Model?](#why-rich-domain-model-over-anemic-domain-model)
@@ -62,6 +63,18 @@ That shift is also the real reason there's no Spring Boot anywhere in this codeb
 -> Most desktop GUI apps reach for SQLite, since it's easy to set up from the user's side — it's just an embedded database file bundled with the app. My main reason for choosing MySQL instead goes back to the plan I mentioned in [the motivation section above](#from-a-favor-to-a-learning-project): one database meant to serve both the desktop app and the web app I'd originally planned to build alongside it, a decision explained more in [why I went with manual DI and transaction management](#why-manual-dependency-injection-and-transaction-management-instead-of-spring-boot). At the dental clinic, the idea was that MySQL and that web app would run from the clinic's PC, while admins — most likely the front-desk staff or the doctors themselves — could reach the web app from their own phones.
 
 Second, Hibernate and Flyway work flawlessly with MySQL, but not nearly as cleanly with SQLite — some of the SQL features Flyway's migrations lean on, and some Hibernate dialect behavior, just aren't there in SQLite. And since one of my goals was learning tools that are actually used in the industry, MySQL and Hibernate's own query DSL were the obvious pick. I'd also just finished a MySQL course on Udemy and wanted an excuse to actually apply what I'd learned instead of letting it go stale.
+
+---
+
+## Why Does the Configuration Live Outside the JAR?
+
+-> At first, `config.properties` sat in `src/main/resources`. It was gitignored, so it never reached GitHub, but Maven copies that whole folder into the JAR. Every installer I built contained my own database user and password, and a JAR is just a ZIP file that anyone can open. It also meant that nobody could change the database settings without rebuilding the app. That worked for one clinic, but not for a public release.
+
+Now the app reads the file from a fixed place outside the build: `%ProgramData%\ImplantTracker` on Windows, so all accounts on the computer share one file, and `~/.config/implant-tracker` on Linux. On the first start, the app creates the file from a template and asks the user to fill it in. `pom.xml` also excludes the file from the build, so I can't package it by accident again.
+
+This keeps my credentials out of the installer, but it doesn't hide a clinic's credentials from the people who use the app. The app connects to MySQL directly and runs with the rights of the logged-in Windows user, so anyone who can start it can also read the file. The login screen protects the app, not the database: with the password from that file, someone can skip the app and open the data in any MySQL client. Encrypting the password in the file wouldn't change much, because the key would have to ship with the app.
+
+For a desktop app on a clinic's computer, I accept that gap and limit the damage instead: the app has its own MySQL user, which can connect only from the same computer and can reach only this database ([README, step 2](../README.md#2-create-the-database)). Two things would really close it: a server between the app and the database, so the credentials never reach the user's computer, or encrypting the database password with a key derived from the admin's login password, so the file is useless without that login. Both are much bigger changes than this app needs today.
 
 ---
 

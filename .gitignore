@@ -39,6 +39,6 @@ build/
 
 .todo/*
 /src/main/resources/config.properties
-
+/config.properties
 
 AGENTS.md

@@ -1,13 +1,15 @@
 package com.enginertugrul.implant_tracker;
 
+import com.enginertugrul.implant_tracker.config.AppConfig;
 import com.enginertugrul.implant_tracker.config.DatabaseConfig;
 import com.enginertugrul.implant_tracker.config.DependencyConfig;
 import com.enginertugrul.implant_tracker.controller.interactive.LaunchingController;
 import com.enginertugrul.implant_tracker.di.DependencyInjector;
+import com.enginertugrul.implant_tracker.exception.ConfigurationException;
+import com.enginertugrul.implant_tracker.ui.util.StartupErrorAlert;
 import com.enginertugrul.implant_tracker.util.FontUtil;
 import com.enginertugrul.implant_tracker.exception.handler.FatalExceptionHandler;
 import com.enginertugrul.implant_tracker.util.JPAUtil;
-import com.enginertugrul.implant_tracker.ui.util.JavaFXUtil;
 //import fr.brouillard.oss.cssfx.CSSFX;
 import io.github.palexdev.materialfx.theming.JavaFXThemes;
 import io.github.palexdev.materialfx.theming.MaterialFXStylesheets;
@@ -27,14 +29,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Objects;
 
 
 /**
- * <p>Bootstraps the JavaFX application lifecycle by initializing startup UI, database migration, dependency wiring, and global UI theming.
- * Starts by installing {@link com.enginertugrul.implant_tracker.exception.handler.FatalExceptionHandler}, loading fonts, and loading the
- * {@code Launching.fxml} view to show an initial stage, then runs Flyway migrations and JPA initialization on a virtual thread before
- * injecting dependencies into the launching controller and routing to the first view on the JavaFX application thread.
+ * <p>Bootstraps the JavaFX application lifecycle by loading the configuration and initializing startup UI, database migration, dependency wiring, and global UI theming.
+ * Starts by installing {@link com.enginertugrul.implant_tracker.exception.handler.FatalExceptionHandler} and loading
+ * {@link com.enginertugrul.implant_tracker.config.AppConfig}; if the configuration is missing or incomplete, shows a dialog and exits.
+ * Otherwise, loads fonts and the {@code Launching.fxml} view, then initializes the database, runs Flyway migrations and JPA initialization
+ * on a virtual thread before injecting dependencies into the launching controller and routing to the first view on the JavaFX application thread.
  *
  *<p>Shuts down persistence and connection pool resources by delegating to {@link com.enginertugrul.implant_tracker.util.JPAUtil#shutdown()}
  *and {@link com.enginertugrul.implant_tracker.config.DatabaseConfig#closeDataSource()} during application stop.
@@ -59,6 +63,11 @@ public class ImplantTrackerApp extends Application {
     public void start(Stage primaryStage) {
 
         FatalExceptionHandler.initialize();
+
+        if (!loadConfig()) {
+            Platform.exit();
+            return;
+        }
 
         FontUtil.loadFonts();
 
@@ -90,6 +99,7 @@ public class ImplantTrackerApp extends Application {
         Thread.startVirtualThread(() -> {
             try {
 
+                DatabaseConfig.init(AppConfig.get());
                 DatabaseConfig.getFlyway().migrate();
 
                 EntityManagerFactory emf = JPAUtil.getEntityManagerFactory();
@@ -101,28 +111,53 @@ public class ImplantTrackerApp extends Application {
 
 
                 Platform.runLater(() -> {
-                        launchingController.routeToInitialView(primaryStage);
+                    launchingController.routeToInitialView(primaryStage);
 
-                        UserAgentBuilder.builder()
-                                .themes(new Theme[]{JavaFXThemes.MODENA})
-                                .themes(MaterialFXStylesheets.forAssemble(true))
-                                .setDeploy(true)
-                                .setResolveAssets(true)
-                                .build()
-                                .setGlobal();
+                    UserAgentBuilder.builder()
+                            .themes(new Theme[]{JavaFXThemes.MODENA})
+                            .themes(MaterialFXStylesheets.forAssemble(true))
+                            .setDeploy(true)
+                            .setResolveAssets(true)
+                            .build()
+                            .setGlobal();
 
-                        // For development environment.
-                        // Applies CSS to ui components while app is running by IDE.
+                    // For development environment.
+                    // Applies CSS to ui components while app is running by IDE.
 //                        CSSFX.start();
 
                 });
 
             } catch (Exception ex) {
                 LOGGER.error("Background initialization failed during application startup", ex);
-                JavaFXUtil.popAppCrashAlert();
-                Platform.exit();
+                Platform.runLater(() -> {
+                    StartupErrorAlert.showStartupFailure(ex, AppConfig.get().path(), getHostServices());
+                    Platform.exit();
+                });
             }
         });
+    }
+
+    private boolean loadConfig() {
+        try {
+            AppConfig.load();
+            return true;
+        } catch (ConfigurationException ex) {
+            LOGGER.error("Configuration could not be loaded", ex);
+            boolean templateCreated = ex.getReason() == ConfigurationException.Reason.FILE_NOT_FOUND
+                    && createConfigTemplate(ex.getConfigPath());
+            StartupErrorAlert.showConfigError(ex, templateCreated, getHostServices());
+            return false;
+        }
+    }
+
+    private boolean createConfigTemplate(Path path) {
+        try {
+            AppConfig.createTemplate(path);
+            return true;
+        } catch (IOException ex) {
+            LOGGER.error("Config template could not be created at {}", path, ex);
+            return false;
+        }
     }
 
     @Override

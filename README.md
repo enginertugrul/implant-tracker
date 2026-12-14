@@ -200,13 +200,13 @@ implant-tracker/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/enginertugrul/implant_tracker/
-│   │   │   ├── config/          # DatabaseConfig, DependencyConfig, CustomPersistenceUnitInfo
+│   │   │   ├── config/          # AppConfig, DatabaseConfig, DependencyConfig, CustomPersistenceUnitInfo
 │   │   │   ├── controller/      # BaseController, alert controllers, interactive controllers
 │   │   │   │   ├── alert/       # AlertController, Error/Warning/Confirmation/Auth dialogs
 │   │   │   │   └── interactive/ # HomeController, AdminPanelController, LoginController, ...
 │   │   │   ├── di/              # @InjectService, DependencyInjector, ServiceLocator
 │   │   │   ├── enums/           # ViewFile (FXML path registry)
-│   │   │   ├── exception/       # ServiceException, AuthenticationException, DuplicateAdminException
+│   │   │   ├── exception/       # ServiceException, ConfigurationException, AuthenticationException, ...
 │   │   │   ├── model/
 │   │   │   │   ├── dto/         # AdminFormDTO, AdminViewDTO, PatientViewDTO, AppointmentViewDTO, ...
 │   │   │   │   └── entity/      # Admin, Patient, Appointment  (JPA @Entity classes)
@@ -224,7 +224,7 @@ implant-tracker/
 │   │       │   ├── css/         # Application stylesheets
 │   │       │   └── images/      # App icons and images (.ico, .png, .jpg) — tracked via Git LFS
 │   │       ├── db/migration/    # Flyway SQL migration scripts (V1__, V2__, ...)
-│   │       ├── config.properties        # Database connection settings (gitignored)
+│   │       ├── config.properties.example # Template for config.properties
 │   │       └── logback.xml              # Production logging configuration
 │   └── test/
 │       ├── java/                # Unit tests (*Test.java) and integration tests (*IT.java)
@@ -233,6 +233,7 @@ implant-tracker/
 │   ├── screenshots/             # Screenshots and GIFs used in this README
 │   ├── ARCHITECTURE.md
 │   └── DECISIONS.md
+├── config.properties            # Local development settings (gitignored, you create it)
 ├── README.md
 └── pom.xml
 ```
@@ -280,30 +281,41 @@ cd implant-tracker
 
 ### 2. Create the database
 
-Connect to your MySQL server and create the application database:
+Connect to your MySQL server as an administrator (for example `root`), then create the database and a separate user for the app:
 
 ```sql
 CREATE DATABASE implant_tracker;
+
+CREATE USER 'implant_app'@'localhost' IDENTIFIED BY 'choose_a_strong_password';
+GRANT ALL PRIVILEGES ON implant_tracker.* TO 'implant_app'@'localhost';
 ```
+
+This user can connect only from the same computer and can reach only this database. It needs all privileges there, because Flyway creates and changes the tables. If MySQL runs on another computer, replace `localhost` with the address of the computer that runs the app.
 
 > Flyway will apply all schema migrations automatically on first launch — you do not need to run any SQL scripts manually.
 
 
 ### 3. Configure the database connection
 
-This project expects a local, gitignored config file for sensitive credentials.
+The app reads its database settings from a `config.properties` file. This file is never packaged into the JAR or the installer, so your credentials stay on your computer.
 
-1. **Rename the template**:  
-   Rename `src/main/resources/config.properties.example` to `src/main/resources/config.properties`.
+- **Running from source:** copy the template to the project root, where Git ignores it:
 
-2. **Fill in your local credentials**:  
-   Edit `config.properties` with your own database values:
+  ```bash
+  cp src/main/resources/config.properties.example config.properties
+  ```
+
+- **Using an installer:** start the app once. It creates the file, shows you where it is, and closes.
+
+Then fill in the user and the password from step 2:
 
 ```properties
 db.url=jdbc:mysql://localhost:3306/implant_tracker
-db.user=your_mysql_username
-db.password=your_mysql_password
+db.user=implant_app
+db.password=choose_a_strong_password
 ```
+
+For all settings and file locations, see [Configuration](#configuration).
 
 ### 4. Build the project
 
@@ -321,7 +333,7 @@ Use the JavaFX Maven plugin to launch the application directly from source:
 mvn javafx:run
 ```
 
-This uses the `logback-dev.xml` logging configuration, which outputs verbose logs to the console.
+This reads `config.properties` from the project root and uses the `logback-dev.xml` logging configuration, which outputs verbose logs to the console.
 
 > On first run, Flyway will detect an empty database and apply all migrations from `src/main/resources/db/migration/` automatically.
 > You will then be prompted to create the first admin account.
@@ -342,7 +354,7 @@ mvn verify
 
 
 # Skip all tests (not recommended)
-mvn package -DskipTests
+mvn clean package -DskipTests
 ```
 
 Test classes follow these naming conventions:
@@ -394,11 +406,25 @@ Output: `target/dist/implant-takibi-1.0.0.x86_64.rpm`
 
 ### `config.properties`
 
-| Property      | Description                   | Example                                               |
-|---------------|-------------------------------|-------------------------------------------------------|
-| `db.url`      | JDBC connection URL for MySQL | `jdbc:mysql://localhost:3306/implant_tracker`         |
-| `db.user`     | Database username             | `root`                                                |
-| `db.password` | Database password             | `your_password`                                       |
+| Situation                        | File location                                                                                                                  |
+|----------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| `-Dimplant.config=<path>` is set | The given path. `mvn javafx:run` uses this option to read the file in the project root.                                        |
+| Windows                          | `%ProgramData%\ImplantTracker\config.properties`, shared by all Windows accounts on the computer                               |
+| Linux                            | `~/.config/implant-tracker/config.properties`, or `$XDG_CONFIG_HOME/implant-tracker/config.properties` if that variable is set |
+
+If the file is missing, the app creates it from a template, shows its location, and closes.
+
+| Property      | Required | Description                                                          | Example                                       |
+|---------------|----------|----------------------------------------------------------------------|-----------------------------------------------|
+| `db.url`      | Yes      | JDBC connection URL, in the form `jdbc:mysql://host:port/database`   | `jdbc:mysql://localhost:3306/implant_tracker` |
+| `db.user`     | Yes      | Database username                                                    | `implant_app`                                 |
+| `db.password` | Yes      | Database password                                                    | `your_password`                               |
+| `dev.email`   | No       | Support email, shown in error messages and in the admin panel guides | `support@example.com`                         |
+
+- Restart the app after you change the file.
+- If a value contains a backslash, write it twice: `pass\word` becomes `pass\\word`.
+- Spaces after the password count as part of the password.
+- Save the file as UTF-8.
 
 ### HikariCP Connection Pool
 

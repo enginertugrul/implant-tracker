@@ -1,4 +1,9 @@
-db.url=jdbc:mysql://localhost:3306/your_database_name
-db.user=your_username
-db.password=your_password
-dev.email=dev@example.com
+# Implant Tracker database settings.
+# Fill in the empty values, save this file and start the app again.
+# If a value contains a backslash, write it twice (\\).
+db.url=jdbc:mysql://localhost:3306/implant_tracker
+db.user=
+db.password=
+
+# Optional: contact address shown in error messages.
+dev.email=
