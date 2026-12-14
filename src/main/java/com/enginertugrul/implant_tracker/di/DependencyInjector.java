@@ -22,6 +22,7 @@ public final class DependencyInjector {
      *
      * @param controller the controller instance whose declared fields are inspected for {@code @InjectService}; must not be {@code null}.
      * @throws NullPointerException if {@code controller} is {@code null}.
+     * @throws IllegalStateException if the type of an {@code @InjectService} field has no registered service.
      * @see ServiceLocator#getService(Class)
      */
     public static void injectDependencies(Object controller) {
@@ -29,7 +30,6 @@ public final class DependencyInjector {
         for (Field field : controller.getClass().getDeclaredFields()) {
             if (!field.isAnnotationPresent(InjectService.class)) continue;
             Object service = locator.getService(field.getType());
-            if (service == null) continue;
             boolean accessible = field.canAccess(controller);
             try {
                 field.setAccessible(true);

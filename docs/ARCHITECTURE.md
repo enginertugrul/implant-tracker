@@ -132,7 +132,7 @@ The DI system consists of three classes and one annotation, built to replicate t
 ```mermaid
 flowchart LR
     DC["DependencyConfig\n(startup wiring)"]
-    SL["ServiceLocator\n(singleton HashMap)"]
+    SL["ServiceLocator\n(singleton ConcurrentHashMap)"]
     DI["DependencyInjector\n(reflection injection)"]
     IS["@InjectService\n(field annotation)"]
     IC["InteractiveController.switchScene()"]
@@ -146,7 +146,7 @@ flowchart LR
 
 The three components work together as follows:
 
-`ServiceLocator` is a singleton registry. `DependencyConfig` Instantiates all concrete repository and service implementations, wires them together manually (constructor injection), and registers each implementation under its interface type in `ServiceLocator`. `DependencyInjector` reads `@InjectService`-annotated fields on any controller by reflection and sets them from the registry. `InteractiveController.switchScene()` calls `DependencyInjector.injectDependencies(controller)` immediately after loading every FXML ( each scene switch between interactive controllers [e.g. Login -> Home] ), so no controller is ever in an un-injected state when its `initialize()` runs.
+`ServiceLocator` is a singleton registry. `DependencyConfig` Instantiates all concrete repository and service implementations, wires them together manually (constructor injection), and registers each implementation under its interface type in `ServiceLocator`. `DependencyInjector` reads `@InjectService`-annotated fields on any controller by reflection and sets them from the registry. `InteractiveController.switchScene()` calls `DependencyInjector.injectDependencies(controller)` immediately after loading every FXML ( each scene switch between interactive controllers [e.g. Login -> Home] ). `FXMLLoader` runs the controller's `initialize()` before the injection, so pages that need data at startup load it inside `Platform.runLater(...)`, when their services are ready. If a service is not registered, `ServiceLocator` throws an `IllegalStateException` that names it.
 
 
 ---
