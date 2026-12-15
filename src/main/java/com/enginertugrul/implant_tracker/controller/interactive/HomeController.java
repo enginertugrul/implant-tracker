@@ -19,6 +19,9 @@ import io.github.palexdev.materialfx.controls.MFXRadioButton;
 import io.github.palexdev.materialfx.controls.MFXTextField;
 import io.github.palexdev.materialfx.effects.DepthLevel;
 import io.github.palexdev.mfxresources.fonts.MFXFontIcon;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -122,6 +125,7 @@ public class HomeController extends InteractiveController {
     private Boolean highlightRecordDateColumn = true;
     private final ConcurrentHashMap<YearMonth,HashSet<Integer>> registeredDaysCache = new ConcurrentHashMap<>();
     private final Integer ENTRIES_PER_PAGE_FOR_PATIENT_TABLE = 4;
+    private LocalDate remindersDate;
     private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
 
     private final Integer SPAN_OF_APPOINTMENTS_REMINDER = 10;
@@ -140,6 +144,12 @@ public class HomeController extends InteractiveController {
 
         selectedDate = LocalDate.now();
         displayedMonth = YearMonth.from(selectedDate);
+
+
+        Timeline dateChangeCheck = new Timeline(new KeyFrame(Duration.minutes(1), e -> reloadIfDateChanged()));
+        dateChangeCheck.setCycleCount(Animation.INDEFINITE);
+        dateChangeCheck.play();
+        eventHandlerRemovers.add(dateChangeCheck::stop);
 
         patientPagination.setMaxPageIndicatorCount(ENTRIES_PER_PAGE_FOR_PATIENT_TABLE);
 
@@ -539,6 +549,16 @@ public class HomeController extends InteractiveController {
     }
 
 
+
+    private void reloadIfDateChanged() {
+        if (!LocalDate.now().equals(remindersDate)) {
+            selectedDate = LocalDate.now();
+            displayedMonth = YearMonth.from(selectedDate);
+            refreshPage();
+        }
+    }
+
+
     private void handlePatientCellClick(PatientViewDTO selectedPatientDto) {
         selectedDate = null;
         calendarTable.refresh();
@@ -853,6 +873,9 @@ public class HomeController extends InteractiveController {
 
 
     private void loadReminderTables() {
+
+        remindersDate = LocalDate.now();
+
         CompletableFuture.supplyAsync( () ->
             appointmentService.getReminderSummary(SPAN_OF_APPOINTMENTS_REMINDER),
                         BackgroundExecutor.get())

@@ -144,16 +144,19 @@ public class Appointment {
 
 
     /**
-     * Calculates the number of whole days remaining until {@code scheduledDate};
+     * Calculates the number of whole days from {@code today} until {@code scheduledDate}.
      *
-     * <p>The result is computed using {@link java.time.temporal.ChronoUnit#DAYS} between
-     * {@link java.time.LocalDate#now()} and {@code scheduledDate}. A negative value
+     * <p>The result is computed using {@link java.time.temporal.ChronoUnit#DAYS}. A negative value
      * indicates that the scheduled date has already passed.
      *
-     * @return the signed number of days between today and {@code scheduledDate};
+     * @param today the date to count from; must not be {@code null}
+     * @return the signed number of days between {@code today} and {@code scheduledDate}
+     * @throws NullPointerException if {@code today} is {@code null}
+     * @apiNote Pass the same date that was used to select the appointment, so that the result matches that
+     * selection, also around midnight.
      */
-    public Short calculateRemainingForScheduleDate() {
-        return (short) ChronoUnit.DAYS.between(LocalDate.now(), this.scheduledDate);
+    public Short calculateRemainingForScheduleDate(LocalDate today) {
+        return (short) ChronoUnit.DAYS.between(today, this.scheduledDate);
     }
 
 
