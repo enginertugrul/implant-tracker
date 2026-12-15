@@ -7,6 +7,7 @@ import com.enginertugrul.implant_tracker.controller.interactive.LaunchingControl
 import com.enginertugrul.implant_tracker.di.DependencyInjector;
 import com.enginertugrul.implant_tracker.exception.ConfigurationException;
 import com.enginertugrul.implant_tracker.ui.util.StartupErrorAlert;
+import com.enginertugrul.implant_tracker.util.BackgroundExecutor;
 import com.enginertugrul.implant_tracker.util.FontUtil;
 import com.enginertugrul.implant_tracker.exception.handler.FatalExceptionHandler;
 import com.enginertugrul.implant_tracker.util.JPAUtil;
@@ -39,8 +40,9 @@ import java.util.Objects;
  * Otherwise, loads fonts and the {@code Launching.fxml} view, then initializes the database, runs Flyway migrations and JPA initialization
  * on a virtual thread before injecting dependencies into the launching controller and routing to the first view on the JavaFX application thread.
  *
- *<p>Shuts down persistence and connection pool resources by delegating to {@link com.enginertugrul.implant_tracker.util.JPAUtil#shutdown()}
- *and {@link com.enginertugrul.implant_tracker.config.DatabaseConfig#closeDataSource()} during application stop.
+ * <p>During application stop, waits for running background tasks with {@link com.enginertugrul.implant_tracker.util.BackgroundExecutor#shutdown()},
+ * then closes the persistence and connection pool resources with {@link com.enginertugrul.implant_tracker.util.JPAUtil#shutdown()}
+ * and {@link com.enginertugrul.implant_tracker.config.DatabaseConfig#closeDataSource()}.
  *
  * @implNote Startup work that can block (migration, JPA factory creation, and dependency wiring) runs on a virtual thread, and UI updates
  * are posted back to the JavaFX thread via {@link javafx.application.Platform#runLater(Runnable)} to keep the UI responsive.
@@ -161,6 +163,7 @@ public class ImplantTrackerApp extends Application {
 
     @Override
     public void stop() {
+        BackgroundExecutor.shutdown(); // waits for running tasks, so it must come before the database is closed
         JPAUtil.shutdown();
         DatabaseConfig.closeDataSource();
     }

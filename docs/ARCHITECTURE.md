@@ -83,8 +83,7 @@ flowchart TD
 
 All I/O-bound startup work (connection pool creation, Flyway migration, EntityManagerFactory creation, dependency wiring) runs on a Java 21 virtual thread to keep the splash screen responsive. Results are posted back to the JavaFX Application Thread via Platform.runLater().
 
-During stop(), ImplantTrackerApp calls JPAUtil.shutdown() and DatabaseConfig.closeDataSource() to release the connection pool and Hibernate resources cleanly.
-
+During stop(), ImplantTrackerApp calls BackgroundExecutor.shutdown() to wait for running background tasks. Then it calls JPAUtil.shutdown() and DatabaseConfig.closeDataSource() to release the connection pool and Hibernate resources cleanly.
 ```mermaid
 flowchart TD
     A["Launcher.main()"] --> B["Application.launch(ImplantTrackerApp)"]
@@ -117,7 +116,7 @@ flowchart TD
   
     VT -.->|"on any exception"| FAIL
 
-    C -->|"stop() on JVM shutdown"| S["JPAUtil.shutdown()\nDatabaseConfig.closeDataSource()"]
+    C -->|"stop() on JVM shutdown"| S["BackgroundExecutor.shutdown()\nJPAUtil.shutdown()\nDatabaseConfig.closeDataSource()"]
 ```
 
 
@@ -359,6 +358,8 @@ flowchart TB
 
 - **JPAUtil** : `JPAUtil.init()` builds the `EntityManagerFactory` once at startup, using `HibernatePersistenceProvider` and `CustomPersistenceUnitInfo`. Hibernate settings are passed as a `Map`. `getEntityManagerFactory()` returns this instance, and `shutdown()` closes it during `ImplantTrackerApp.stop()`.
 `rollBackTransaction()` is a static helper that safely rolls back a transaction only if it is non-null and still active.
+
+- **BackgroundExecutor** : Holds one virtual thread executor for background work that must finish before the database is closed. `ImplantTrackerApp.stop()` calls `shutdown()` first, which waits for running tasks.
 
 ### HikariCP Configuration
 
@@ -778,7 +779,7 @@ Examples:
 
 - On startup, The entire database initialization block in `ImplantTrackerApp.start()` runs on a virtual thread via `Thread.startVirtualThread(...)`. This keeps the JavaFX Application Thread free to render the splash screen while Flyway, JPA, and dependency wiring complete. All UI updates after initialization are posted back with `Platform.runLater(...)`. 
 - Login authentication runs on a virtual thread
-- Dashboard calendar and table loading use `CompletableFuture.supplyAsync`
+- Dashboard calendar and table loading use `CompletableFuture.supplyAsync` with the shared `BackgroundExecutor`
 - Reminder counts and patient counts are loaded asynchronously
 - `HomeController` caches registered appointment days per `YearMonth` in a `ConcurrentHashMap`. Calendar navigation for already-viewed months renders synchronously from cache, skipping the service call entirely. The cache is cleared on any mutation via `refreshPage()`.
 - Callers of `handleDayCellClick` chain `.thenRun()` callbacks to coordinate sequential async operations — for example, user clicks on `UpcomingAppointmentsTable`'s appointment row and that appointment row selection on `AppointmentTable` occurs only after the async table load (`loadAppointmentTableByDate()`) has completed.
