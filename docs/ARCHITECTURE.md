@@ -368,7 +368,7 @@ flowchart TB
 | `maximumPoolSize`   | 10         | Maximum concurrent connections    |
 | `minimumIdle`       | 5          | Connections kept warm             |
 | `idleTimeout`       | 300 000 ms | Idle connection eviction          |
-| `connectionTimeout` | 300 000 ms | Max wait when acquiring from pool |
+| `connectionTimeout` | 10 000 ms  | Max wait when acquiring from pool |
 
 
 ---

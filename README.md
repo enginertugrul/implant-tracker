@@ -435,7 +435,7 @@ Configured in `DatabaseConfig.java`:
 | `maximumPoolSize`   | 10         | Maximum number of connections in the pool |
 | `minimumIdle`       | 5          | Minimum idle connections maintained       |
 | `idleTimeout`       | 300 000 ms | Time before idle connections are released |
-| `connectionTimeout` | 300 000 ms | Max wait time when acquiring a connection |
+| `connectionTimeout` | 10 000 ms  | Max wait time when acquiring a connection |
 
 ### Logging
 
