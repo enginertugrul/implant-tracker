@@ -760,7 +760,7 @@ The general flow is:
 
 Installed in `ImplantTrackerApp.start()` before any background work begins. It registers:
 
-1. **FX thread handler** — `Thread.currentThread().setUncaughtExceptionHandler()` — filters known benign MaterialFX bugs (specific `IllegalArgumentException` and `IndexOutOfBoundsException` messages from `MFXComboBox` and `MFXListView`) before logging and showing a crash dialog.
+1. **FX thread handler** — `Thread.currentThread().setUncaughtExceptionHandler()` — ignores `IllegalArgumentException` and `IndexOutOfBoundsException` errors that started in MaterialFX code and logs them as a warning. Every other error is logged and shows a crash dialog.
 2. **Default handler** — `Thread.setDefaultUncaughtExceptionHandler()` — catches anything escaping background threads and posts a crash dialog via `Platform.runLater()`.
 
 Both handlers call `JavaFXUtil.popAppCrashAlert()` (which adds the support email from `AppConfig` if `dev.email` is set) and then `Platform.exit()`.
