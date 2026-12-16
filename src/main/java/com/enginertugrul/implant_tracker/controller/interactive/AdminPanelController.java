@@ -8,6 +8,7 @@ import com.enginertugrul.implant_tracker.exception.DuplicateAdminException;
 import com.enginertugrul.implant_tracker.exception.ServiceException;
 import com.enginertugrul.implant_tracker.model.dto.admin.AdminFormDTO;
 import com.enginertugrul.implant_tracker.model.dto.admin.AdminViewDTO;
+import com.enginertugrul.implant_tracker.util.BackgroundExecutor;
 import com.enginertugrul.implant_tracker.util.DatabaseBackupUtil;
 import com.enginertugrul.implant_tracker.service.admin.IAdminService;
 import com.enginertugrul.implant_tracker.util.DateUtil;
@@ -221,25 +222,30 @@ public class AdminPanelController extends InteractiveController {
 
         Path targetPath = selected.toPath();
 
-        try {
-            DatabaseBackupUtil.backupDB(AppConfig.get(), targetPath);
+        backupButton.setDisable(true);
+        BackgroundExecutor.get().execute(() -> {
+            try {
+                DatabaseBackupUtil.backupDB(AppConfig.get(), targetPath);
+                showBackupResult(Alert.Templates.processSucceed(
+                        "Veritabanı Yedeği",
+                        "Yedek başarıyla oluşturuldu:\n" + targetPath
+                ));
+            } catch (Exception e) {
+                LOGGER.error("Unexpected error during database backup", e);
+                showBackupResult(Alert.Templates.processFailed(
+                        "Veritabanı Yedeği",
+                        "Veritabanı yedeği alınırken beklenmeyen bir hata oluştu. Lütfen sistem sağlayıcınızla iletişime geçiniz."
+                ));
+            }
+        });
+    }
 
-            Alert successAlert = Alert.Templates.processSucceed(
-                    "Veritabanı Yedeği",
-                    "Yedek başarıyla oluşturuldu:\n" + targetPath
-            );
-            popUpAlert(successAlert);
-            LOGGER.info("Database backup created successfully at: {}", targetPath);
 
-        }catch (Exception e) {
-            Alert errorAlert = Alert.Templates.processFailed(
-                    "Veritabanı Yedeği",
-                    "Veritabanı yedeği alınırken beklenmeyen bir hata oluştu. Lütfen sistem sağlayıcınızla iletişime geçiniz."
-            );
-            popUpAlert(errorAlert);
-
-            LOGGER.error("Unexpected error during database backup", e);
-        }
+    private void showBackupResult(Alert alert) {
+        Platform.runLater(() -> {
+            backupButton.setDisable(false);
+            popUpAlert(alert);
+        });
     }
 
 

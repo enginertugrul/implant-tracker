@@ -139,13 +139,10 @@
                         </AnchorPane>
                     </Tab>
                     <Tab text="Adım 2">
-                        <AnchorPane>
-                            <Label alignment="TOP_LEFT" layoutX="12.0" layoutY="8.0" style="-fx-font-weight: BOLD; -fx-text-fill: #006064;" text="Yedeklediğiniz dosyayı; " wrapText="true" />
-                            <Label layoutX="12.0" layoutY="28.0" prefHeight="35.0" prefWidth="201.0" text="• Google Drive , Microsoft Outlook vb. bulut platformlarına," wrapText="true" />
-                            <Label layoutX="12.0" layoutY="70.0" text="• USB bellek gibi harici bir diske," wrapText="true" />
-                            <Label layoutX="12.0" layoutY="95.0" prefHeight="20.0" prefWidth="209.0" text="• Veya WhatsApp / Email aracılığıyla" wrapText="true" />
-                            <Label layoutX="13.0" layoutY="117.0" prefHeight="14.0" prefWidth="200.0" style="-fx-font-weight: BOLD; -fx-text-fill: blue;" text="kopyalamanız gerekmektedir. " wrapText="true" />
-                            <Label alignment="CENTER" layoutX="12.0" layoutY="150.0" prefHeight="20.0" prefWidth="212.0" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: red;" text="Dosyayı kimseyle paylaşmayınız !" />
+                        <AnchorPane>                            <Label layoutX="12.0" layoutY="15.0" prefHeight="35.0" prefWidth="209.0" text="• USB bellek gibi harici bir diske (önerilen)," wrapText="true" />
+                            <Label layoutX="12.0" layoutY="51.0" prefHeight="50.0" prefWidth="209.0" text="• Veya yalnızca size ait bir hesaba (Google Drive, OneDrive, e-posta ya da WhatsApp)" wrapText="true" />
+                            <Label layoutX="13.0" layoutY="110.0" prefWidth="200.0" style="-fx-font-weight: BOLD; -fx-text-fill: blue;" text="kopyalamanız gerekmektedir." wrapText="true" />
+                            <Label alignment="CENTER" layoutX="12.0" layoutY="142.0" prefHeight="35.0" prefWidth="212.0" style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: red;" text="Dosya hasta bilgileri içerir.&#10;Kimseyle paylaşmayınız !" textAlignment="CENTER" wrapText="true" />
                         </AnchorPane>
                     </Tab>
                     <Tab text="Adım 3">

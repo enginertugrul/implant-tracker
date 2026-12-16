@@ -781,6 +781,7 @@ Examples:
 - Login authentication runs on a virtual thread
 - Dashboard calendar and table loading use `CompletableFuture.supplyAsync` with the shared `BackgroundExecutor`
 - Reminder counts and patient counts are loaded asynchronously
+- Database backups run on `BackgroundExecutor`, so closing the application waits for a running backup
 - `HomeController` caches registered appointment days per `YearMonth` in a `ConcurrentHashMap`. Calendar navigation for already-viewed months renders synchronously from cache, skipping the service call entirely. The cache is cleared on any mutation via `refreshPage()`.
 - Callers of `handleDayCellClick` chain `.thenRun()` callbacks to coordinate sequential async operations — for example, user clicks on `UpcomingAppointmentsTable`'s appointment row and that appointment row selection on `AppointmentTable` occurs only after the async table load (`loadAppointmentTableByDate()`) has completed.
 

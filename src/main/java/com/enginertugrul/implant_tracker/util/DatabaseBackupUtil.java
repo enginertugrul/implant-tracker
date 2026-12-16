@@ -21,12 +21,14 @@ import java.util.Properties;
  * <p>Performs MySQL database backups by invoking {@code mysqldump} with the credentials from {@link AppConfig}.
  * Reads the host, port, and database name from {@code db.url} before executing the external dump process.
  *
- * <p>Creates a dump file at the caller-provided {@code Path} and captures the command output for error reporting when the
- * process exits with a non-zero status.
+ * <p>Creates a dump file at the caller-provided {@code Path} and captures the error output of the command for error reporting
+ * when the process exits with a non-zero status.
  *
  * @implNote Each invocation searches for {@code mysqldump} via the system {@code PATH}
  * first, and then recursively under {@code %ProgramFiles%\MySQL} and {@code %ProgramFiles(x86)%\MySQL} for
- * {@code bin\mysqldump.exe} before constructing the command with {@code --result-file}. The URL is parsed by
+ * {@code bin\mysqldump.exe} before constructing the command. Java opens the dump file and redirects the standard output of
+ * {@code mysqldump} into it. {@code --result-file} is not used, because {@code mysqldump} cannot open a path with letters that
+ * are missing in the Windows code page, such as {@code ş} on a Windows with an English system locale. The URL is parsed by
  * {@link ConnectionUrl}, the parser of the MySQL driver itself, so a backup always reads {@code db.url} in the same way
  * as the database connection. {@code ConnectionUrl} is not part of the JDBC API, so a driver update can change it.
  *
@@ -71,18 +73,17 @@ public class DatabaseBackupUtil {
         command.add("-u");
         command.add(user);
         command.add("-p" + password);
-        command.add("--result-file=" + targetPath.toAbsolutePath());
         command.add(database.getDatabase());
 
         ProcessBuilder pb = new ProcessBuilder(command);
-        pb.redirectErrorStream(true);
+        pb.redirectOutput(targetPath.toFile());
 
         LOGGER.info("Executing backup command...");
         Process process = pb.start();
 
-        // Capture output for debugging
+        // Capture error messages for debugging
         StringBuilder output = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getErrorStream()))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 output.append(line).append("\n");
