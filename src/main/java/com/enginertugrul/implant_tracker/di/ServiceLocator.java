@@ -1,15 +1,17 @@
 package com.enginertugrul.implant_tracker.di;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
  * Holds application service instances and returns them by type at injection time.
  *
- * <p> Stores mappings registered by {@link com.enginertugrul.implant_tracker.config.DependencyConfig} and queried by {@link DependencyInjector}.
+ * <p>Stores mappings registered by {@link com.enginertugrul.implant_tracker.config.DependencyConfig} and queried by {@link DependencyInjector}.
  *
- * @implNote The singleton instance is lazily created without synchronization and the backing {@link java.util.Map} is a {@link java.util.HashMap}.
+ * <p>Thread safety: the only instance is created when the class is initialized, and the services are stored in a
+ * {@link ConcurrentHashMap}, so one thread can register services while other threads read them.
+ *
  * @apiNote Callers should register all services during application startup before any controller injection occurs.
  * @see com.enginertugrul.implant_tracker.config.DependencyConfig
  * @see DependencyInjector
@@ -17,8 +19,8 @@ import java.util.Map;
  */
 public class ServiceLocator {
 
-    private static ServiceLocator instance;
-    private final Map< Class<?>, Object> services = new HashMap<>();
+    private static final ServiceLocator INSTANCE = new ServiceLocator();
+    private final Map<Class<?>, Object> services = new ConcurrentHashMap<>();
 
     private ServiceLocator() {
         // This private constructor ensures concrete ServiceLocator object can't be created outside of this class, using the keyword 'new'.
@@ -26,18 +28,21 @@ public class ServiceLocator {
     }
 
 
+    /**
+     * Returns the only {@code ServiceLocator} of the application.
+     *
+     * @return the shared instance; never {@code null}
+     */
     public static ServiceLocator getInstance() {
-        if (instance == null) {
-            instance = new ServiceLocator();
-        }
-        return instance;
+        return INSTANCE;
     }
 
     /**
-     * Registers a service instance under its service type.
-     * <p>
-     * @param serviceClass the class token used as the lookup key; may be {@code null} but will be stored as-is in the map.
-     * @param serviceInstance the service instance to register; may be {@code null}.
+     * Registers a service instance under its service type. A second registration for the same type replaces the first.
+     *
+     * @param serviceClass the class token used as the lookup key; must not be {@code null}
+     * @param serviceInstance the service instance to register; must not be {@code null}
+     * @throws NullPointerException if {@code serviceClass} or {@code serviceInstance} is {@code null}
      */
     public void registerService(Class<?> serviceClass, Object serviceInstance) {
         services.put(serviceClass, serviceInstance);
@@ -45,18 +50,21 @@ public class ServiceLocator {
 
     /**
      * Retrieves a previously registered service instance by its service type.
-     * <p>
-     * @param serviceClass the class token used as the lookup key; may be {@code null}.
-     * @return the registered service instance cast to {@code T}, or {@code null} if no mapping exists for {@code serviceClass}.
+     *
+     * @param serviceClass the class token used as the lookup key; must not be {@code null}
+     * @return the registered service instance cast to {@code T}; never {@code null}
+     * @throws IllegalStateException if no service is registered for {@code serviceClass}
+     * @throws NullPointerException if {@code serviceClass} is {@code null}
      * @implNote The implementation performs an unchecked cast. The caller is
      *           responsible for using the correct class token to obtain a
      *           compatible type.
      */
     @SuppressWarnings("unchecked")
     public <T> T getService(Class<?> serviceClass) {
+        if (!services.containsKey(serviceClass)) {
+            throw new IllegalStateException("No service registered for " + serviceClass.getSimpleName());
+        }
         return (T) services.get(serviceClass);
     }
-
-
 
 }

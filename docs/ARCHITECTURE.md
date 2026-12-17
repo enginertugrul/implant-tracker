@@ -83,8 +83,7 @@ flowchart TD
 
 All I/O-bound startup work (connection pool creation, Flyway migration, EntityManagerFactory creation, dependency wiring) runs on a Java 21 virtual thread to keep the splash screen responsive. Results are posted back to the JavaFX Application Thread via Platform.runLater().
 
-During stop(), ImplantTrackerApp calls JPAUtil.shutdown() and DatabaseConfig.closeDataSource() to release the connection pool and Hibernate resources cleanly.
-
+During stop(), ImplantTrackerApp calls BackgroundExecutor.shutdown() to wait for running background tasks. Then it calls JPAUtil.shutdown() and DatabaseConfig.closeDataSource() to release the connection pool and Hibernate resources cleanly.
 ```mermaid
 flowchart TD
     A["Launcher.main()"] --> B["Application.launch(ImplantTrackerApp)"]
@@ -100,7 +99,7 @@ flowchart TD
     subgraph VT["Virtual Thread (background)"]
         H --> DBI["DatabaseConfig.init(AppConfig.get())\n(creates the connection pool and Flyway)"]
         DBI --> I["DatabaseConfig.getFlyway().migrate()\n(Flyway applies pending SQL scripts)"]
-        I --> J["JPAUtil.getEntityManagerFactory()\n(HibernatePersistenceProvider builds EMF)"]
+        I --> J["JPAUtil.init()\n(HibernatePersistenceProvider builds EMF)"]
         J --> K["DependencyConfig.configureDependencies(emf)\n(wires all repositories and services into ServiceLocator)"]
         K --> L["DependencyInjector.injectDependencies(launchingController)\n(@InjectService fields populated via reflection)"]
         L --> M["Platform.runLater()"]
@@ -117,7 +116,7 @@ flowchart TD
   
     VT -.->|"on any exception"| FAIL
 
-    C -->|"stop() on JVM shutdown"| S["JPAUtil.shutdown()\nDatabaseConfig.closeDataSource()"]
+    C -->|"stop() on JVM shutdown"| S["BackgroundExecutor.shutdown()\nJPAUtil.shutdown()\nDatabaseConfig.closeDataSource()"]
 ```
 
 
@@ -132,7 +131,7 @@ The DI system consists of three classes and one annotation, built to replicate t
 ```mermaid
 flowchart LR
     DC["DependencyConfig\n(startup wiring)"]
-    SL["ServiceLocator\n(singleton HashMap)"]
+    SL["ServiceLocator\n(singleton ConcurrentHashMap)"]
     DI["DependencyInjector\n(reflection injection)"]
     IS["@InjectService\n(field annotation)"]
     IC["InteractiveController.switchScene()"]
@@ -146,7 +145,7 @@ flowchart LR
 
 The three components work together as follows:
 
-`ServiceLocator` is a singleton registry. `DependencyConfig` Instantiates all concrete repository and service implementations, wires them together manually (constructor injection), and registers each implementation under its interface type in `ServiceLocator`. `DependencyInjector` reads `@InjectService`-annotated fields on any controller by reflection and sets them from the registry. `InteractiveController.switchScene()` calls `DependencyInjector.injectDependencies(controller)` immediately after loading every FXML ( each scene switch between interactive controllers [e.g. Login -> Home] ), so no controller is ever in an un-injected state when its `initialize()` runs.
+`ServiceLocator` is a singleton registry. `DependencyConfig` Instantiates all concrete repository and service implementations, wires them together manually (constructor injection), and registers each implementation under its interface type in `ServiceLocator`. `DependencyInjector` reads `@InjectService`-annotated fields on any controller by reflection and sets them from the registry. `InteractiveController.switchScene()` calls `DependencyInjector.injectDependencies(controller)` immediately after loading every FXML ( each scene switch between interactive controllers [e.g. Login -> Home] ). `FXMLLoader` runs the controller's `initialize()` before the injection, so pages that need data at startup load it inside `Platform.runLater(...)`, when their services are ready. If a service is not registered, `ServiceLocator` throws an `IllegalStateException` that names it.
 
 
 ---
@@ -357,8 +356,10 @@ flowchart TB
 
  - **CustomPersistenceUnitInfo** : A programmatic implementation of the JPA `PersistenceUnitInfo` SPI, eliminating the need for a `META-INF/persistence.xml` in production. It declares `RESOURCE_LOCAL` transactions, returns `DatabaseConfig.getDataSource()` as the non-JTA data source, and explicitly lists all three managed entity class names.
 
- - **JPAUtil** : Builds the `EntityManagerFactory` using `HibernatePersistenceProvider` and `CustomPersistenceUnitInfo`. Hibernate settings are passed as a `Map`.
+- **JPAUtil** : `JPAUtil.init()` builds the `EntityManagerFactory` once at startup, using `HibernatePersistenceProvider` and `CustomPersistenceUnitInfo`. Hibernate settings are passed as a `Map`. `getEntityManagerFactory()` returns this instance, and `shutdown()` closes it during `ImplantTrackerApp.stop()`.
 `rollBackTransaction()` is a static helper that safely rolls back a transaction only if it is non-null and still active.
+
+- **BackgroundExecutor** : Holds one virtual thread executor for background work that must finish before the database is closed. `ImplantTrackerApp.stop()` calls `shutdown()` first, which waits for running tasks.
 
 ### HikariCP Configuration
 
@@ -367,7 +368,7 @@ flowchart TB
 | `maximumPoolSize`   | 10         | Maximum concurrent connections    |
 | `minimumIdle`       | 5          | Connections kept warm             |
 | `idleTimeout`       | 300 000 ms | Idle connection eviction          |
-| `connectionTimeout` | 300 000 ms | Max wait when acquiring from pool |
+| `connectionTimeout` | 10 000 ms  | Max wait when acquiring from pool |
 
 
 ---
@@ -759,7 +760,7 @@ The general flow is:
 
 Installed in `ImplantTrackerApp.start()` before any background work begins. It registers:
 
-1. **FX thread handler** — `Thread.currentThread().setUncaughtExceptionHandler()` — filters known benign MaterialFX bugs (specific `IllegalArgumentException` and `IndexOutOfBoundsException` messages from `MFXComboBox` and `MFXListView`) before logging and showing a crash dialog.
+1. **FX thread handler** — `Thread.currentThread().setUncaughtExceptionHandler()` — ignores `IllegalArgumentException` and `IndexOutOfBoundsException` errors that started in MaterialFX code and logs them as a warning. Every other error is logged and shows a crash dialog.
 2. **Default handler** — `Thread.setDefaultUncaughtExceptionHandler()` — catches anything escaping background threads and posts a crash dialog via `Platform.runLater()`.
 
 Both handlers call `JavaFXUtil.popAppCrashAlert()` (which adds the support email from `AppConfig` if `dev.email` is set) and then `Platform.exit()`.
@@ -778,8 +779,9 @@ Examples:
 
 - On startup, The entire database initialization block in `ImplantTrackerApp.start()` runs on a virtual thread via `Thread.startVirtualThread(...)`. This keeps the JavaFX Application Thread free to render the splash screen while Flyway, JPA, and dependency wiring complete. All UI updates after initialization are posted back with `Platform.runLater(...)`. 
 - Login authentication runs on a virtual thread
-- Dashboard calendar and table loading use `CompletableFuture.supplyAsync`
+- Dashboard calendar and table loading use `CompletableFuture.supplyAsync` with the shared `BackgroundExecutor`
 - Reminder counts and patient counts are loaded asynchronously
+- Database backups run on `BackgroundExecutor`, so closing the application waits for a running backup
 - `HomeController` caches registered appointment days per `YearMonth` in a `ConcurrentHashMap`. Calendar navigation for already-viewed months renders synchronously from cache, skipping the service call entirely. The cache is cleared on any mutation via `refreshPage()`.
 - Callers of `handleDayCellClick` chain `.thenRun()` callbacks to coordinate sequential async operations — for example, user clicks on `UpcomingAppointmentsTable`'s appointment row and that appointment row selection on `AppointmentTable` occurs only after the async table load (`loadAppointmentTableByDate()`) has completed.
 

@@ -11,6 +11,7 @@ import com.enginertugrul.implant_tracker.model.dto.patient.PatientViewDTO;
 import com.enginertugrul.implant_tracker.service.appointment.IAppointmentService;
 import com.enginertugrul.implant_tracker.service.patient.IPatientService;
 import com.enginertugrul.implant_tracker.ui.alert.AlertType;
+import com.enginertugrul.implant_tracker.util.BackgroundExecutor;
 import com.enginertugrul.implant_tracker.util.DateUtil;
 import com.enginertugrul.implant_tracker.ui.util.TextFormatterUtil;
 import io.github.palexdev.materialfx.controls.MFXButton;
@@ -18,6 +19,9 @@ import io.github.palexdev.materialfx.controls.MFXRadioButton;
 import io.github.palexdev.materialfx.controls.MFXTextField;
 import io.github.palexdev.materialfx.effects.DepthLevel;
 import io.github.palexdev.mfxresources.fonts.MFXFontIcon;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -37,8 +41,6 @@ import java.time.YearMonth;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 
 public class HomeController extends InteractiveController {
@@ -116,8 +118,6 @@ public class HomeController extends InteractiveController {
     @InjectService
     private IPatientService patientService;
 
-    private final ExecutorService vtExecutor = Executors.newVirtualThreadPerTaskExecutor();
-
 
     private Boolean searchMode = true;
     private LocalDate selectedDate;
@@ -125,6 +125,7 @@ public class HomeController extends InteractiveController {
     private Boolean highlightRecordDateColumn = true;
     private final ConcurrentHashMap<YearMonth,HashSet<Integer>> registeredDaysCache = new ConcurrentHashMap<>();
     private final Integer ENTRIES_PER_PAGE_FOR_PATIENT_TABLE = 4;
+    private LocalDate remindersDate;
     private final List<Runnable> eventHandlerRemovers = new ArrayList<>();
 
     private final Integer SPAN_OF_APPOINTMENTS_REMINDER = 10;
@@ -143,6 +144,12 @@ public class HomeController extends InteractiveController {
 
         selectedDate = LocalDate.now();
         displayedMonth = YearMonth.from(selectedDate);
+
+
+        Timeline dateChangeCheck = new Timeline(new KeyFrame(Duration.minutes(1), e -> reloadIfDateChanged()));
+        dateChangeCheck.setCycleCount(Animation.INDEFINITE);
+        dateChangeCheck.play();
+        eventHandlerRemovers.add(dateChangeCheck::stop);
 
         patientPagination.setMaxPageIndicatorCount(ENTRIES_PER_PAGE_FOR_PATIENT_TABLE);
 
@@ -327,7 +334,7 @@ public class HomeController extends InteractiveController {
         adjustDateLabel();
 
         return CompletableFuture.supplyAsync(() ->
-                        appointmentService.getAppointmentsForChosenRecordDate(navigateToDate), vtExecutor)
+                        appointmentService.getAppointmentsForChosenRecordDate(navigateToDate), BackgroundExecutor.get())
                 .thenAccept(appointmentsForDate -> Platform.runLater(() -> appointmentTable.setItems(FXCollections.observableArrayList(appointmentsForDate))))
                 .exceptionally(ex -> handleAsyncError(ex, "Randevuların Yüklenmesi"));
     }
@@ -351,7 +358,7 @@ public class HomeController extends InteractiveController {
     private void updateCalendar(YearMonth newDisplayedMonth) {
         if (!registeredDaysCache.containsKey(newDisplayedMonth)) {
 
-            CompletableFuture.supplyAsync(() -> appointmentService.getRegisteredDaysOfTheMonthAsInteger(newDisplayedMonth), vtExecutor)
+            CompletableFuture.supplyAsync(() -> appointmentService.getRegisteredDaysOfTheMonthAsInteger(newDisplayedMonth), BackgroundExecutor.get())
                     .thenAccept(registeredDays -> Platform.runLater(() -> {
 
                         registeredDaysCache.put(newDisplayedMonth, registeredDays);
@@ -539,6 +546,16 @@ public class HomeController extends InteractiveController {
 
         searchMode = true;
         calendarTable.refresh();
+    }
+
+
+
+    private void reloadIfDateChanged() {
+        if (!LocalDate.now().equals(remindersDate)) {
+            selectedDate = LocalDate.now();
+            displayedMonth = YearMonth.from(selectedDate);
+            refreshPage();
+        }
     }
 
 
@@ -846,7 +863,7 @@ public class HomeController extends InteractiveController {
 
 
     private void setupAppointmentCountLabel() {
-        CompletableFuture.supplyAsync(() -> appointmentService.getNumberOfAppointmentsByStatus(false), vtExecutor)
+        CompletableFuture.supplyAsync(() -> appointmentService.getNumberOfAppointmentsByStatus(false), BackgroundExecutor.get())
                 .thenAccept(appointmentCount -> Platform.runLater(() -> appointmentCountLabel.setText("Toplam alarmlı randevu sayısı : " + appointmentCount)
                 ))
                 .exceptionally(ex -> handleAsyncError(ex, "Randevuların Sayımı"));
@@ -856,9 +873,12 @@ public class HomeController extends InteractiveController {
 
 
     private void loadReminderTables() {
+
+        remindersDate = LocalDate.now();
+
         CompletableFuture.supplyAsync( () ->
             appointmentService.getReminderSummary(SPAN_OF_APPOINTMENTS_REMINDER),
-                vtExecutor )
+                        BackgroundExecutor.get())
                 .thenAccept( summary -> Platform.runLater( ()-> {
 
                     ObservableList<UpcomingAppointmentDTO> upcomingAppointmentDTOS = FXCollections.observableArrayList(summary.getUpcomingAppointments());
@@ -897,7 +917,7 @@ public class HomeController extends InteractiveController {
 
 
     private void setupPatientCountLabel() {
-        CompletableFuture.supplyAsync(() -> patientService.getNumberOfPatients(), vtExecutor)
+        CompletableFuture.supplyAsync(() -> patientService.getNumberOfPatients(), BackgroundExecutor.get())
                 .thenAccept(number -> Platform.runLater(() -> patientCountLabel.setText("Toplam hasta sayısı " + number.toString())))
                 .exceptionally(ex -> handleAsyncError(ex, "Hasta Sayısı Alma"));
     }

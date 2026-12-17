@@ -340,13 +340,13 @@ public class AppointmentServiceImpl implements IAppointmentService {
                                 appt.getPatient().getFullName()
                                 , appt.getDescription()
                                 , appt.getPatient().getPhoneNumber()
-                                ,appt.calculateRemainingForScheduleDate());
+                                ,appt.calculateRemainingForScheduleDate(today));
                         alarmedAppointments.add(alarmedDTO);
                     } else {
                         UpcomingAppointmentDTO upcomingAppointmentDTO = new UpcomingAppointmentDTO(appt.getId(),
                                 appt.getRecordDate(),
                                 appt.getPatient().getFullName(),
-                                appt.calculateRemainingForScheduleDate());
+                                appt.calculateRemainingForScheduleDate(today));
                         upcomingAppointments.add(upcomingAppointmentDTO);
                     }
                 }

@@ -1,10 +1,8 @@
 package com.enginertugrul.implant_tracker.service.integration;
 
+import com.enginertugrul.implant_tracker.model.dto.appointment.*;
 import com.enginertugrul.implant_tracker.transaction.TransactionRunner;
 import com.enginertugrul.implant_tracker.exception.ServiceException;
-import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentFormDTO;
-import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentViewDTO;
-import com.enginertugrul.implant_tracker.model.dto.appointment.AppointmentReminderSummaryDTO;
 import com.enginertugrul.implant_tracker.model.entity.Patient;
 import com.enginertugrul.implant_tracker.repository.appointment.AppointmentRepositoryImpl;
 import com.enginertugrul.implant_tracker.service.appointment.AppointmentServiceImpl;
@@ -808,6 +806,29 @@ class AppointmentServiceImplIT {
             // Then
             assertThat(reminderAppointments.getAlarmedAppointments()).hasSize(2);
             assertThat(reminderAppointments.getUpcomingAppointments()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Should sort appointments on the boundary dates into the right table")
+        void shouldSortBoundaryDatesCorrectly() {
+            // Given
+            LocalDate today = LocalDate.now();
+            createTestAppointment(today.minusDays(30), "Yesterday", "Dr. Smith", "BrandX", today.minusDays(1), false);
+            createTestAppointment(today.minusDays(30), "Today", "Dr. Smith", "BrandX", today, false);
+            createTestAppointment(today.minusDays(30), "Tomorrow", "Dr. Smith", "BrandX", today.plusDays(1), false);
+            createTestAppointment(today.minusDays(30), "Last day", "Dr. Smith", "BrandX", today.plusDays(10), false);
+            createTestAppointment(today.minusDays(30), "Too late", "Dr. Smith", "BrandX", today.plusDays(11), false);
+
+            // When
+            AppointmentReminderSummaryDTO reminderAppointments = underTest.getReminderSummary(10);
+
+            // Then
+            assertThat(reminderAppointments.getAlarmedAppointments())
+                    .extracting(AlarmedAppointmentDTO::getDaysLeft)
+                    .containsExactly((short) -1, (short) 0);
+            assertThat(reminderAppointments.getUpcomingAppointments())
+                    .extracting(UpcomingAppointmentDTO::getDaysLeft)
+                    .containsExactly((short) 1, (short) 10);
         }
 
         @Test

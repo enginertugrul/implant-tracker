@@ -184,7 +184,7 @@ The three core JPA entities — `Admin`, `Patient`, and `Appointment` — are mo
 
 **DTO-based service boundaries** — Every service method accepts or returns a DTO (e.g., `PatientViewDTO`, `AdminFormDTO`). JPA entities never cross into the controller layer, enforcing a clean separation between persistence state and UI state.
 
-**Async with virtual threads** — `CompletableFuture.supplyAsync(..., vtExecutor)` runs all I/O-bound operations on a Java 21 virtual thread executor. Results are marshalled back to the JavaFX Application Thread with `Platform.runLater()`.
+**Async with virtual threads** — `CompletableFuture.supplyAsync(..., BackgroundExecutor.get())` loads the dashboard data on a Java 21 virtual thread executor. Results are marshalled back to the JavaFX Application Thread with `Platform.runLater()`.
 
 **Flyway schema versioning** — All schema changes are tracked as versioned SQL migration scripts under `db/migration/`. Flyway applies them automatically on startup, making it safe to evolve the schema across installations without manual intervention.
 
@@ -215,7 +215,7 @@ implant-tracker/
 │   │   │   ├── service/         # IAdminService, IPatientService, IAppointmentService + impls
 │   │   │   ├── transaction/     # TransactionRunner
 │   │   │   ├── ui/              # Alert factory, InputValidator, SystemTrayIntegration, util
-│   │   │   ├── util/            # DatabaseBackupUtil, DateUtil, TextFormatterUtil, JPAUtil
+│   │   │   ├── util/            # BackgroundExecutor, DatabaseBackupUtil, DateUtil, FontUtil, JPAUtil
 │   │   │   ├── ImplantTrackerApp.java   # JavaFX Application entry point
 │   │   │   └── Launcher.java            # Plain main() to work around JavaFX module restrictions
 │   │   └── resources/
@@ -435,7 +435,7 @@ Configured in `DatabaseConfig.java`:
 | `maximumPoolSize`   | 10         | Maximum number of connections in the pool |
 | `minimumIdle`       | 5          | Minimum idle connections maintained       |
 | `idleTimeout`       | 300 000 ms | Time before idle connections are released |
-| `connectionTimeout` | 300 000 ms | Max wait time when acquiring a connection |
+| `connectionTimeout` | 10 000 ms  | Max wait time when acquiring a connection |
 
 ### Logging
 

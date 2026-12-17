@@ -168,7 +168,9 @@ So I leaned on the inheritance relationship already shared by every controller t
 
 ## Why Are There Exception Filters on `FatalExceptionHandler.java`?
 
--> Some MaterialFX UI nodes — `MFXComboBox` in particular — throw harmless, meaningless exceptions during completely normal user interaction. They're bugs in the library, not real problems. Without filtering them out with a few `if` checks, `FatalExceptionHandler`'s global `UncaughtExceptionHandler` would treat them like any other crash and take the whole app down over nothing.
+-> Some MaterialFX UI nodes — `MFXComboBox` in particular — throw harmless, meaningless exceptions during completely normal user interaction. They're bugs in the library, not real problems. Without a filter, `FatalExceptionHandler`'s global `UncaughtExceptionHandler` would treat them like any other crash and take the whole app down over nothing.
+
+The filter checks where an error started, not its message: the first MaterialFX or app class in the stack trace has to be a MaterialFX one. The message can't tell them apart, because my own code can cause the same one, and the index in it changes with the content of the control. Ignored errors are logged as a warning, so an unknown one still leaves a trace.
 
 ---
 

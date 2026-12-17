@@ -54,7 +54,7 @@ public class DatabaseConfig {
         config.setMaximumPoolSize(10);
         config.setMinimumIdle(5);
         config.setIdleTimeout(300000);
-        config.setConnectionTimeout(300000);
+        config.setConnectionTimeout(10000);
         return new HikariDataSource(config);
     }
 
