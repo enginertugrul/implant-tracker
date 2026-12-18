@@ -220,11 +220,14 @@ implant-tracker/
 │   │   │   └── Launcher.java            # Plain main() to work around JavaFX module restrictions
 │   │   └── resources/
 │   │       ├── com/enginertugrul/implant_tracker/
-│   │       │   ├── fxml/        # FXML layout files per controller
-│   │       │   ├── css/         # Application stylesheets
-│   │       │   └── images/      # App icons and images (.ico, .png, .jpg) — tracked via Git LFS
+│   │       │   ├── fonts/       # Ubuntu font files
+│   │       │   ├── images/      # App icons and images (.ico, .png, .jpg); PNG and JPG files use Git LFS
+│   │       │   ├── styles/      # Stylesheets: interactive/ (pages), alert/ (dialogs), common/
+│   │       │   └── view/        # FXML files: interactive/ (pages), alert/ (dialogs)
 │   │       ├── db/migration/    # Flyway SQL migration scripts (V1__, V2__, ...)
+│   │       ├── sound/           # Alert sounds (.mp3)
 │   │       ├── config.properties.example # Template for config.properties
+│   │       ├── logback-dev.xml          # Development logging configuration (console)
 │   │       └── logback.xml              # Production logging configuration
 │   └── test/
 │       ├── java/                # Unit tests (*Test.java) and integration tests (*IT.java)
@@ -248,7 +251,7 @@ Before running or building the project, ensure the following are installed and a
 |--------------|-----------------|----------------------------------------------------------------------------|
 | JDK          | 21              | Must be a full JDK, not just a JRE. Temurin / OpenJDK recommended.         |
 | MySQL Server | 8.0             | Running locally or accessible via network.                                 |
-| Maven        | 3.9             | Or use the `./mvnw` Maven Wrapper if present.                              |
+| Maven        | —               | Not needed: the Maven Wrapper (`./mvnw`) downloads Maven on the first run. |
 | Git LFS      | 3.0             | Required to correctly pull binary assets (`.png`, `.jpg`) in `resources/`. |
 
 Additional requirements for native packaging:
@@ -320,8 +323,10 @@ For all settings and file locations, see [Configuration](#configuration).
 ### 4. Build the project
 
 ```bash
-mvn clean package -DskipTests
+./mvnw clean package -DskipTests
 ```
+
+> **On Windows,** run `.\mvnw.cmd` instead of `./mvnw`, here and in the commands below.
 
 ---
 
@@ -330,7 +335,7 @@ mvn clean package -DskipTests
 Use the JavaFX Maven plugin to launch the application directly from source:
 
 ```bash
-mvn javafx:run
+./mvnw javafx:run
 ```
 
 This reads `config.properties` from the project root and uses the `logback-dev.xml` logging configuration, which outputs verbose logs to the console.
@@ -346,15 +351,15 @@ The test suite is split into **unit tests** (mocked dependencies, no database) a
 
 ```bash
 # Run unit tests only
-mvn test
+./mvnw test
 
 
 # Run unit tests and integration tests
-mvn verify
+./mvnw verify
 
 
 # Skip all tests (not recommended)
-mvn clean package -DskipTests
+./mvnw clean package -DskipTests
 ```
 
 Test classes follow these naming conventions:
@@ -374,18 +379,18 @@ The project uses `jpackage` via `jpackage-maven-plugin` to produce self-containe
 
 ### Windows (.msi)
 
-```bash
-mvn clean package -P msi
+```powershell
+.\mvnw.cmd clean package -P msi
 ```
 
-Output: `target/dist/İmplant Takibi-1.0.0.msi`
+Output: `target/dist/Implant Takibi-1.0.0.msi`
 
 > Requires the **WiX Toolset 3.11** to be installed and available on your `PATH`.
 
 ### Debian / Ubuntu (.deb)
 
 ```bash
-mvn clean package -P deb
+./mvnw clean package -P deb
 ```
 
 Output: `target/dist/implant-takibi_1.0.0_amd64.deb`
@@ -393,12 +398,12 @@ Output: `target/dist/implant-takibi_1.0.0_amd64.deb`
 ### Red Hat / Fedora (.rpm)
 
 ```bash
-mvn clean package -P rpm
+./mvnw clean package -P rpm
 ```
 
 Output: `target/dist/implant-takibi-1.0.0.x86_64.rpm`
 
-> The build first assembles a shaded (fat) JAR via `maven-shade-plugin`, copies it to `target/jpackage-input/`, and then `jpackage` bundles it with a trimmed JRE into the final native installer.
+> The build first assembles a shaded (fat) JAR via `maven-shade-plugin`, copies it to `target/jpackage-input/`, and then `jpackage` bundles it with a Java runtime into the final native installer. The runtime contains the JDK's default set of modules, not only the ones the app uses; see [`DECISIONS.md`](docs/DECISIONS.md#why-i-didnt-package-the-app-using-jlinks-custom-jre).
 
 ---
 
@@ -408,7 +413,7 @@ Output: `target/dist/implant-takibi-1.0.0.x86_64.rpm`
 
 | Situation                        | File location                                                                                                                  |
 |----------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| `-Dimplant.config=<path>` is set | The given path. `mvn javafx:run` uses this option to read the file in the project root.                                        |
+| `-Dimplant.config=<path>` is set | The given path. `./mvnw javafx:run` uses this option to read the file in the project root.                                     |
 | Windows                          | `%ProgramData%\ImplantTracker\config.properties`, shared by all Windows accounts on the computer                               |
 | Linux                            | `~/.config/implant-tracker/config.properties`, or `$XDG_CONFIG_HOME/implant-tracker/config.properties` if that variable is set |
 
@@ -439,12 +444,12 @@ Configured in `DatabaseConfig.java`:
 
 ### Logging
 
-| Environment | Config file       | Output                                                      |
-|-------------|-------------------|-------------------------------------------------------------|
-| Production  | `logback.xml`     | Rolling file appender (`${user.home}/implant-takibi/logs/`) |
-| Development | `logback-dev.xml` | Console with verbose output (activated by `mvn javafx:run`) |
+| Environment | Config file       | Output                                                         |
+|-------------|-------------------|----------------------------------------------------------------|
+| Production  | `logback.xml`     | Rolling file appender (`${user.home}/implant-takibi/logs/`)    |
+| Development | `logback-dev.xml` | Console with verbose output (activated by `./mvnw javafx:run`) |
 
-Log files are written to the application's working directory. The admin panel provides a one-click button to zip and export logs to the desktop for bug reporting.
+In production, log files go to `${user.home}/implant-takibi/logs/`. To use another folder, set `LOG_DIR` as a system property or an environment variable. The admin panel provides a one-click button to zip and export logs to the desktop for bug reporting.
 
 ---
 

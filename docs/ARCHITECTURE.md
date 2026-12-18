@@ -802,7 +802,7 @@ sequenceDiagram
 ```
 
 
-This pattern keeps the application responsive during slow queries and prevents the JavaFX thread from blocking on JDBC operations.
+This pattern keeps the window responsive while these queries run. The other database calls in the controllers (search, saving, deleting, the history page and the admin list) still run on the JavaFX thread. With a healthy database they take milliseconds; when the database cannot be reached, each one blocks the window for up to `connectionTimeout` (10 seconds).
 
 
 ---
@@ -905,18 +905,18 @@ flowchart LR
     SRC["Source\n.java + resources"] -->|"mvn compile"| CLASSES["Compiled\n.class files"]
     CLASSES -->|"maven-shade-plugin"| FAT["Shaded fat JAR\n(all deps bundled)\ntarget/implant_tracker-1.0.0-shaded.jar"]
     FAT -->|"copied to"| INPUT["target/jpackage-input/"]
-    INPUT -->|"jpackage-maven-plugin\n+ trimmed JRE"| PKG["Native installer"]
+    INPUT -->|"jpackage-maven-plugin\n+ Java runtime"| PKG["Native installer"]
 ```
 
 **Maven profiles**
 
 | Profile | Platform                    | Output                                        |
 |---------|-----------------------------|-----------------------------------------------|
-| `msi`   | Windows (requires WiX 3.11) | `target/dist/İmplant Takibi-1.0.0.msi`        |
+| `msi`   | Windows (requires WiX 3.11) | `target/dist/Implant Takibi-1.0.0.msi`        |
 | `deb`   | Debian / Ubuntu             | `target/dist/implant-takibi_1.0.0_amd64.deb`  |
 | `rpm`   | Red Hat / Fedora            | `target/dist/implant-takibi-1.0.0.x86_64.rpm` |
 
-The native installer bundles a trimmed JRE image produced by `jlink`, so end users do not need Java installed.
+The native installer bundles a Java runtime, so end users do not need Java installed. `jpackage` builds this runtime with `jlink` from the JDK's default set of modules. It is not trimmed to the modules the app uses; see [`DECISIONS.md`](DECISIONS.md#why-i-didnt-package-the-app-using-jlinks-custom-jre).
 
 The `Launcher` class provides a plain `main()` entry point that delegates to `Application.launch()`. This workaround is necessary because JavaFX requires the main class to not extend `Application` directly when running from a shaded JAR without module path awareness.
 
