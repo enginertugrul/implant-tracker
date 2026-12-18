@@ -17,6 +17,7 @@
 ## Table of Contents
 
 - [About the Project](#about-the-project)
+- [Download](#download)
 - [Project Goals](#project-goals)
 - [Screenshots](#screenshots)
 - [Features](#features)
@@ -43,6 +44,24 @@ The application includes patient management, appointment scheduling, calendar-ba
 > **Note:** The UI language is currently Turkish because the application was originally designed for the Turkish healthcare market.
 
 For a detailed account of each architectural decision and its rationale, see [`DECISIONS.md`](docs/DECISIONS.md).
+
+---
+
+## Download
+
+Get the installer from the [latest release](https://github.com/enginertugrul/implant-tracker/releases/latest):
+
+- Windows 10/11 (x64): `.msi`
+- Debian / Ubuntu (x64): `.deb`
+
+The installer includes Java, so you do not need to install it. You need:
+
+- **A MySQL 8 server with an empty database.** It can run on the same computer or on another one. See [Create the database](#2-create-the-database).
+- **A `config.properties` file with the database settings.** Start the app once: it creates the file, shows where it is, and closes. Fill in `db.url`, `db.user` and `db.password`, then start the app again. The file is in `%ProgramData%\ImplantTracker\` on Windows and in `~/.config/implant-tracker/` on Linux; see [Configuration](#configuration).
+
+On the next start, Flyway creates the tables, and the app opens the admin panel so you can create the first admin account.
+
+> **Backups** need `mysqldump` on the computer that runs the app. It comes with MySQL Server and the MySQL client tools. The app looks for it on `PATH` and, on Windows, also under `%ProgramFiles%\MySQL`.
 
 ---
 
