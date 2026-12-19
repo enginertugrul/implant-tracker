@@ -19,6 +19,7 @@
 - [About the Project](#about-the-project)
 - [Download](#download)
 - [Project Goals](#project-goals)
+- [Project History](#project-history)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -89,6 +90,32 @@ The project should therefore be viewed both as:
 * a functional desktop application
 * and a technical learning showcase
 
+
+---
+
+## Project History
+
+The app was built for a dental clinic, starting in January 2025. The clinic needed it urgently, so the first version was delivered in May 2025, and the Git history starts with that delivery. These versions were installed at the clinic:
+
+| Tag       | Date       | Main changes for the clinic                                       |
+|-----------|------------|-------------------------------------------------------------------|
+| `v0.1.0`  | 2025-05-02 | First delivery                                                    |
+| `v0.2.0`  | 2025-05-30 | Add and update appointments from the done page; resizable layouts |
+| `v0.3.0`  | 2025-07-03 | Admin panel                                                       |
+| `v0.4.0`  | 2025-09-19 | New database design (see below)                                   |
+| `v0.4.1`  | 2025-09-25 | Tables load page by page                                          |
+| `v0.4.3`  | 2025-10-12 | Lower memory use                                                  |
+| `v0.5.0`  | 2025-10-28 | Loading screen at start, smoother page changes                    |
+| `v0.6.0`  | 2025-12-03 | Warning for appointments on Sundays and national holidays         |
+| `v0.9.0`  | 2025-12-23 | Log export, database backup, hide to system tray                  |
+| `v0.10.1` | 2026-01-26 | Installers and Java 21, rounded panes, input feedback             |
+| `v0.11.0` | 2026-04-08 | Redesign of all pages; the clinic runs this version today         |
+
+The tags in between were not installed at the clinic. All version numbers were assigned in December 2026, following `Semantic Versioning` . `pom.xml` in those commits still shows the version of that time.
+
+**No migration script for `v0.4.0`.** This version replaced the tables completely. The clinic had only 15–20 appointments at that point, so instead of a one-off migration, the receptionist preferred to enter them again in the new version. Since `v0.4.0`, Flyway handles every schema change as a versioned migration.
+
+Version 1.0.0 is the first public release.
 
 ---
 
