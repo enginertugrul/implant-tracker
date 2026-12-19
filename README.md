@@ -55,6 +55,8 @@ Get the installer from the [latest release](https://github.com/enginertugrul/imp
 - Windows 10/11 (x64): `.msi`
 - Debian / Ubuntu (x64): `.deb`
 
+> **The installers are not code-signed.** When you open the `.msi`, Windows SmartScreen may show "Windows protected your PC". Select **More info**, then **Run anyway**. The prompt for administrator rights then shows "Unknown publisher"; select **Yes** to install.
+
 The installer includes Java, so you do not need to install it. You need:
 
 - **A MySQL 8 server with an empty database.** It can run on the same computer or on another one. See [Create the database](#2-create-the-database).
