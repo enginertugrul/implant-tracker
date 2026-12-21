@@ -138,7 +138,7 @@ Version 1.0.0 is the first public release.
 
 ![Appointment Tracking](docs/screenshots/home-and-alteration-demo.gif)
 
-> > The dashboard (Home Page) centralizes patient searches, appointment tracking, and actionable appointment alerts. This sequence demonstrates the tracking and alteration flow of appointments , featuring responsive UI components;  real-time input validation, and immediate table updates upon successful database transaction commits.
+> The dashboard (Home Page) centralizes patient searches, appointment tracking, and actionable appointment alerts. This sequence demonstrates the tracking and alteration flow of appointments, featuring responsive UI components, real-time input validation, and immediate table updates upon successful database transaction commits.
 
 ---
 

@@ -876,14 +876,16 @@ Two persistence units are defined:
 ### Maven Commands
 
 ```bash
+# On Windows, run .\mvnw.cmd instead of ./mvnw
+
 # Unit tests only (no database required)
-mvn test
+./mvnw test
 
 # Unit tests + integration tests (no external database required; H2 is embedded)
-mvn verify
+./mvnw verify
 
 # Skip all tests (not recommended)
-mvn clean package -DskipTests
+./mvnw clean package -DskipTests
 ```
 
 
@@ -902,7 +904,7 @@ The build pipeline has three stages: compile, shade, and package.
 
 ```mermaid
 flowchart LR
-    SRC["Source\n.java + resources"] -->|"mvn compile"| CLASSES["Compiled\n.class files"]
+    SRC["Source\n.java + resources"] -->|"maven-compiler-plugin"| CLASSES["Compiled\n.class files"]
     CLASSES -->|"maven-shade-plugin"| FAT["Shaded fat JAR\n(all deps bundled)\ntarget/implant_tracker-1.0.0-shaded.jar"]
     FAT -->|"copied to"| INPUT["target/jpackage-input/"]
     INPUT -->|"jpackage-maven-plugin\n+ Java runtime"| PKG["Native installer"]
