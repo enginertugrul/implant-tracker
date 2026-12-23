@@ -284,6 +284,7 @@ implant-tracker/
 │   ├── screenshots/             # Screenshots and GIFs used in this README
 │   ├── ARCHITECTURE.md
 │   └── DECISIONS.md
+├── licenses/                    # License texts of the bundled libraries and fonts
 ├── config.properties            # Local development settings (gitignored, you create it)
 ├── README.md
 └── pom.xml
@@ -451,7 +452,7 @@ Output: `target/dist/implant-takibi_1.0.0_amd64.deb`
 
 Output: `target/dist/implant-takibi-1.0.0.x86_64.rpm`
 
-> The build first assembles a shaded (fat) JAR via `maven-shade-plugin`, copies it to `target/jpackage-input/`, and then `jpackage` bundles it with a Java runtime into the final native installer. The runtime contains the JDK's default set of modules, not only the ones the app uses; see [`DECISIONS.md`](docs/DECISIONS.md#why-i-didnt-package-the-app-using-jlinks-custom-jre).
+> The build first assembles a shaded (fat) JAR via `maven-shade-plugin`, copies it to `target/jpackage-input/` together with the license files, and then `jpackage` bundles it with a Java runtime into the final native installer. The runtime contains the JDK's default set of modules, not only the ones the app uses; see [`DECISIONS.md`](docs/DECISIONS.md#why-i-didnt-package-the-app-using-jlinks-custom-jre).
 
 ---
 
@@ -517,7 +518,7 @@ This project is licensed under the **MIT License**. See the [`LICENSE`](LICENSE)
 
 
 ### Third-Party Software
-This application utilizes several open-source libraries and frameworks. Full details regarding third-party dependencies, including their respective licenses and copyright notices, can be found in the [`THIRD-PARTY.txt`](THIRD-PARTY.txt) file.
+The application uses open-source libraries, which keep their own licenses. [`THIRD-PARTY.txt`](THIRD-PARTY.txt) lists them with their versions and licenses. The license texts and copyright notices are in [`licenses/`](licenses/). The installers contain both.
 
 ---
 
