@@ -444,6 +444,14 @@
                                         <include>*-shaded.jar</include>
                                     </includes>
                                 </resource>
+                                <resource>
+                                    <directory>${project.basedir}</directory>
+                                    <includes>
+                                        <include>LICENSE</include>
+                                        <include>THIRD-PARTY.txt</include>
+                                        <include>licenses/**</include>
+                                    </includes>
+                                </resource>
                             </resources>
                         </configuration>
                     </execution>

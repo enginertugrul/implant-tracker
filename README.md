@@ -17,7 +17,9 @@
 ## Table of Contents
 
 - [About the Project](#about-the-project)
+- [Download](#download)
 - [Project Goals](#project-goals)
+- [Project History](#project-history)
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -43,6 +45,26 @@ The application includes patient management, appointment scheduling, calendar-ba
 > **Note:** The UI language is currently Turkish because the application was originally designed for the Turkish healthcare market.
 
 For a detailed account of each architectural decision and its rationale, see [`DECISIONS.md`](docs/DECISIONS.md).
+
+---
+
+## Download
+
+Get the installer from the [latest release](https://github.com/enginertugrul/implant-tracker/releases/latest):
+
+- Windows 10/11 (x64): `.msi`
+- Debian / Ubuntu (x64): `.deb`
+
+> **The installers are not code-signed.** When you open the `.msi`, Windows SmartScreen may show "Windows protected your PC". Select **More info**, then **Run anyway**. The prompt for administrator rights then shows "Unknown publisher"; select **Yes** to install.
+
+The installer includes Java, so you do not need to install it. You need:
+
+- **A MySQL 8 server with an empty database.** It can run on the same computer or on another one. See [Create the database](#2-create-the-database).
+- **A `config.properties` file with the database settings.** Start the app once: it creates the file, shows where it is, and closes. Fill in `db.url`, `db.user` and `db.password`, then start the app again. The file is in `%ProgramData%\ImplantTracker\` on Windows and in `~/.config/implant-tracker/` on Linux; see [Configuration](#configuration).
+
+On the next start, Flyway creates the tables, and the app opens the admin panel so you can create the first admin account.
+
+> **Backups** need `mysqldump` on the computer that runs the app. It comes with MySQL Server and the MySQL client tools. The app looks for it on `PATH` and, on Windows, also under `%ProgramFiles%\MySQL`.
 
 ---
 
@@ -73,6 +95,32 @@ The project should therefore be viewed both as:
 
 ---
 
+## Project History
+
+The app was built for a dental clinic, starting in January 2025. The clinic needed it urgently, so the first version was delivered in May 2025, and the Git history starts with that delivery. These versions were installed at the clinic:
+
+| Tag       | Date       | Main changes for the clinic                                       |
+|-----------|------------|-------------------------------------------------------------------|
+| `v0.1.0`  | 2025-05-02 | First delivery                                                    |
+| `v0.2.0`  | 2025-05-30 | Add and update appointments from the done page; resizable layouts |
+| `v0.3.0`  | 2025-07-03 | Admin panel                                                       |
+| `v0.4.0`  | 2025-09-19 | New database design (see below)                                   |
+| `v0.4.1`  | 2025-09-25 | Tables load page by page                                          |
+| `v0.4.3`  | 2025-10-12 | Lower memory use                                                  |
+| `v0.5.0`  | 2025-10-28 | Loading screen at start, smoother page changes                    |
+| `v0.6.0`  | 2025-12-03 | Warning for appointments on Sundays and national holidays         |
+| `v0.9.0`  | 2025-12-23 | Log export, database backup, hide to system tray                  |
+| `v0.10.1` | 2026-01-26 | Installers and Java 21, rounded panes, input feedback             |
+| `v0.11.0` | 2026-04-08 | Redesign of all pages; the clinic runs this version today         |
+
+The tags in between were not installed at the clinic. All version numbers were assigned in December 2026, following `Semantic Versioning` . `pom.xml` in those commits still shows the version of that time.
+
+**No migration script for `v0.4.0`.** This version replaced the tables completely. The clinic had only 15–20 appointments at that point, so instead of a one-off migration, the receptionist preferred to enter them again in the new version. Since `v0.4.0`, Flyway handles every schema change as a versioned migration.
+
+Version 1.0.0 is the first public release.
+
+---
+
 ## Screenshots
 
 
@@ -90,7 +138,7 @@ The project should therefore be viewed both as:
 
 ![Appointment Tracking](docs/screenshots/home-and-alteration-demo.gif)
 
-> > The dashboard (Home Page) centralizes patient searches, appointment tracking, and actionable appointment alerts. This sequence demonstrates the tracking and alteration flow of appointments , featuring responsive UI components;  real-time input validation, and immediate table updates upon successful database transaction commits.
+> The dashboard (Home Page) centralizes patient searches, appointment tracking, and actionable appointment alerts. This sequence demonstrates the tracking and alteration flow of appointments, featuring responsive UI components, real-time input validation, and immediate table updates upon successful database transaction commits.
 
 ---
 
@@ -220,11 +268,14 @@ implant-tracker/
 │   │   │   └── Launcher.java            # Plain main() to work around JavaFX module restrictions
 │   │   └── resources/
 │   │       ├── com/enginertugrul/implant_tracker/
-│   │       │   ├── fxml/        # FXML layout files per controller
-│   │       │   ├── css/         # Application stylesheets
-│   │       │   └── images/      # App icons and images (.ico, .png, .jpg) — tracked via Git LFS
+│   │       │   ├── fonts/       # Ubuntu font files
+│   │       │   ├── images/      # App icons and images (.ico, .png, .jpg); PNG and JPG files use Git LFS
+│   │       │   ├── styles/      # Stylesheets: interactive/ (pages), alert/ (dialogs), common/
+│   │       │   └── view/        # FXML files: interactive/ (pages), alert/ (dialogs)
 │   │       ├── db/migration/    # Flyway SQL migration scripts (V1__, V2__, ...)
+│   │       ├── sound/           # Alert sounds (.mp3)
 │   │       ├── config.properties.example # Template for config.properties
+│   │       ├── logback-dev.xml          # Development logging configuration (console)
 │   │       └── logback.xml              # Production logging configuration
 │   └── test/
 │       ├── java/                # Unit tests (*Test.java) and integration tests (*IT.java)
@@ -233,6 +284,7 @@ implant-tracker/
 │   ├── screenshots/             # Screenshots and GIFs used in this README
 │   ├── ARCHITECTURE.md
 │   └── DECISIONS.md
+├── licenses/                    # License texts of the bundled libraries and fonts
 ├── config.properties            # Local development settings (gitignored, you create it)
 ├── README.md
 └── pom.xml
@@ -248,7 +300,7 @@ Before running or building the project, ensure the following are installed and a
 |--------------|-----------------|----------------------------------------------------------------------------|
 | JDK          | 21              | Must be a full JDK, not just a JRE. Temurin / OpenJDK recommended.         |
 | MySQL Server | 8.0             | Running locally or accessible via network.                                 |
-| Maven        | 3.9             | Or use the `./mvnw` Maven Wrapper if present.                              |
+| Maven        | —               | Not needed: the Maven Wrapper (`./mvnw`) downloads Maven on the first run. |
 | Git LFS      | 3.0             | Required to correctly pull binary assets (`.png`, `.jpg`) in `resources/`. |
 
 Additional requirements for native packaging:
@@ -320,8 +372,10 @@ For all settings and file locations, see [Configuration](#configuration).
 ### 4. Build the project
 
 ```bash
-mvn clean package -DskipTests
+./mvnw clean package -DskipTests
 ```
+
+> **On Windows,** run `.\mvnw.cmd` instead of `./mvnw`, here and in the commands below.
 
 ---
 
@@ -330,7 +384,7 @@ mvn clean package -DskipTests
 Use the JavaFX Maven plugin to launch the application directly from source:
 
 ```bash
-mvn javafx:run
+./mvnw javafx:run
 ```
 
 This reads `config.properties` from the project root and uses the `logback-dev.xml` logging configuration, which outputs verbose logs to the console.
@@ -346,15 +400,15 @@ The test suite is split into **unit tests** (mocked dependencies, no database) a
 
 ```bash
 # Run unit tests only
-mvn test
+./mvnw test
 
 
 # Run unit tests and integration tests
-mvn verify
+./mvnw verify
 
 
 # Skip all tests (not recommended)
-mvn clean package -DskipTests
+./mvnw clean package -DskipTests
 ```
 
 Test classes follow these naming conventions:
@@ -374,18 +428,18 @@ The project uses `jpackage` via `jpackage-maven-plugin` to produce self-containe
 
 ### Windows (.msi)
 
-```bash
-mvn clean package -P msi
+```powershell
+.\mvnw.cmd clean package -P msi
 ```
 
-Output: `target/dist/İmplant Takibi-1.0.0.msi`
+Output: `target/dist/Implant Takibi-1.0.0.msi`
 
 > Requires the **WiX Toolset 3.11** to be installed and available on your `PATH`.
 
 ### Debian / Ubuntu (.deb)
 
 ```bash
-mvn clean package -P deb
+./mvnw clean package -P deb
 ```
 
 Output: `target/dist/implant-takibi_1.0.0_amd64.deb`
@@ -393,12 +447,12 @@ Output: `target/dist/implant-takibi_1.0.0_amd64.deb`
 ### Red Hat / Fedora (.rpm)
 
 ```bash
-mvn clean package -P rpm
+./mvnw clean package -P rpm
 ```
 
 Output: `target/dist/implant-takibi-1.0.0.x86_64.rpm`
 
-> The build first assembles a shaded (fat) JAR via `maven-shade-plugin`, copies it to `target/jpackage-input/`, and then `jpackage` bundles it with a trimmed JRE into the final native installer.
+> The build first assembles a shaded (fat) JAR via `maven-shade-plugin`, copies it to `target/jpackage-input/` together with the license files, and then `jpackage` bundles it with a Java runtime into the final native installer. The runtime contains the JDK's default set of modules, not only the ones the app uses; see [`DECISIONS.md`](docs/DECISIONS.md#why-i-didnt-package-the-app-using-jlinks-custom-jre).
 
 ---
 
@@ -408,7 +462,7 @@ Output: `target/dist/implant-takibi-1.0.0.x86_64.rpm`
 
 | Situation                        | File location                                                                                                                  |
 |----------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| `-Dimplant.config=<path>` is set | The given path. `mvn javafx:run` uses this option to read the file in the project root.                                        |
+| `-Dimplant.config=<path>` is set | The given path. `./mvnw javafx:run` uses this option to read the file in the project root.                                     |
 | Windows                          | `%ProgramData%\ImplantTracker\config.properties`, shared by all Windows accounts on the computer                               |
 | Linux                            | `~/.config/implant-tracker/config.properties`, or `$XDG_CONFIG_HOME/implant-tracker/config.properties` if that variable is set |
 
@@ -439,12 +493,12 @@ Configured in `DatabaseConfig.java`:
 
 ### Logging
 
-| Environment | Config file       | Output                                                      |
-|-------------|-------------------|-------------------------------------------------------------|
-| Production  | `logback.xml`     | Rolling file appender (`${user.home}/implant-takibi/logs/`) |
-| Development | `logback-dev.xml` | Console with verbose output (activated by `mvn javafx:run`) |
+| Environment | Config file       | Output                                                         |
+|-------------|-------------------|----------------------------------------------------------------|
+| Production  | `logback.xml`     | Rolling file appender (`${user.home}/implant-takibi/logs/`)    |
+| Development | `logback-dev.xml` | Console with verbose output (activated by `./mvnw javafx:run`) |
 
-Log files are written to the application's working directory. The admin panel provides a one-click button to zip and export logs to the desktop for bug reporting.
+In production, log files go to `${user.home}/implant-takibi/logs/`. To use another folder, set `LOG_DIR` as a system property or an environment variable. The admin panel provides a one-click button to zip and export logs to the desktop for bug reporting.
 
 ---
 
@@ -464,7 +518,7 @@ This project is licensed under the **MIT License**. See the [`LICENSE`](LICENSE)
 
 
 ### Third-Party Software
-This application utilizes several open-source libraries and frameworks. Full details regarding third-party dependencies, including their respective licenses and copyright notices, can be found in the [`THIRD-PARTY.txt`](THIRD-PARTY.txt) file.
+The application uses open-source libraries, which keep their own licenses. [`THIRD-PARTY.txt`](THIRD-PARTY.txt) lists them with their versions and licenses. The license texts and copyright notices are in [`licenses/`](licenses/). The installers contain both.
 
 ---
 
